@@ -1,5 +1,5 @@
 /* Rig Log service worker — offline cache, no network required after first visit. */
-const CACHE = "rig-log-v3";
+const CACHE = "rig-log-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -36,6 +36,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  // Network-only for cross-origin (NHTSA vPIC VIN decode and other APIs). Never cache them.
   if (url.origin !== location.origin) return;
   event.respondWith(
     caches.match(req).then((cached) => {

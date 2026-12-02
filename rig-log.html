@@ -645,6 +645,33 @@ a.stat-link:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 a.stat-link:active { transform: scale(0.98); }
 a.stat-link:focus-visible { outline: 2px solid var(--green-800); outline-offset: 2px; }
 
+/* VIN decoder on the equipment form */
+.vin-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.vin-row input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.vin-row .btn {
+  flex: 0 0 auto;
+  min-width: 6.6rem;
+}
+.vin-status {
+  font-weight: 500;
+  font-size: 0.8rem;
+  min-height: 1.15em;
+  color: var(--muted);
+}
+.vin-status.is-ok { color: var(--ok); }
+.vin-status.is-error { color: var(--danger); }
+.vin-status.is-pending { color: var(--muted); }
+
   </style>
 </head>
 <body>
@@ -1809,6 +1836,154 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   function findReminder(id) { return state.reminders.find((r) => r.id === id); }
   function findTask(id) { return state.tasks.find((t) => t.id === id); }
 
+
+  const VIN_FILL_FIELDS = ["year", "make", "model", "bodyType"];
+  const VIN_DECODE_MS = 8000;
+  let vinDecodeBusy = false;
+  let lastDecodedVin = "";
+
+  function normalizeVin(raw) {
+    return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+
+  function validateVin(vin) {
+    if (!vin) return "Enter a 17-character VIN to decode.";
+    if (/[IOQ]/.test(vin)) return "A VIN can't include the letters I, O, or Q.";
+    if (vin.length !== 17) return "A VIN should be 17 characters, with no I, O, or Q.";
+    if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) return "That VIN has characters that aren't allowed.";
+    return "";
+  }
+
+  function prettyVinVal(v) {
+    v = String(v || "").trim();
+    if (!v || /^not applicable$/i.test(v)) return "";
+    return v.replace(/[A-Za-z]+/g, (w) => {
+      if (w.length <= 1) return w.toUpperCase();
+      if (w === w.toUpperCase() || w === w.toLowerCase()) {
+        return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+      }
+      return w;
+    });
+  }
+
+  function vinAutofillAttr(e, name) {
+    const auto = (e && e.vinAutofill) || {};
+    const cur = String((e && e[name]) || "").trim();
+    return (auto[name] && auto[name] === cur) ? " data-autofilled=\"1\"" : "";
+  }
+
+  function setVinStatus(el, text, kind) {
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "vin-status" + (kind ? " is-" + kind : "");
+  }
+
+  function applyVinFields(form, fields) {
+    const filled = [];
+    VIN_FILL_FIELDS.forEach((name) => {
+      const val = fields[name];
+      if (!val) return;
+      const el = form.querySelector('[name="' + name + '"]');
+      if (!el) return;
+      const current = String(el.value || "").trim();
+      const auto = el.getAttribute("data-autofilled") === "1";
+      if (current && !auto) return;
+      el.value = val;
+      el.setAttribute("data-autofilled", "1");
+      filled.push(name);
+    });
+    return filled;
+  }
+
+  function vinFilledMessage(filled) {
+    const labels = { year: "year", make: "make", model: "model", bodyType: "body type" };
+    const list = filled.map((k) => labels[k] || k);
+    if (!list.length) return "Nothing new to fill — your entries were left as you typed them.";
+    let pretty;
+    if (list.length === 1) pretty = list[0];
+    else if (list.length === 2) pretty = list[0] + " and " + list[1];
+    else pretty = list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+    return "Filled " + pretty + " from VIN.";
+  }
+
+  async function decodeVinApi(vin) {
+    const url = "https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/" + encodeURIComponent(vin) + "?format=json";
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), VIN_DECODE_MS);
+    try {
+      const res = await fetch(url, { method: "GET", mode: "cors", cache: "no-store", signal: ctrl.signal });
+      if (!res.ok) throw new Error("http");
+      const data = await res.json();
+      const row = data && Array.isArray(data.Results) ? data.Results[0] : null;
+      if (!row) return { ok: false, error: "Couldn't decode that VIN. You can fill in the fields yourself." };
+      const fields = {
+        year: prettyVinVal(row.ModelYear),
+        make: prettyVinVal(row.Make),
+        model: prettyVinVal(row.Model),
+        bodyType: prettyVinVal(row.BodyClass),
+      };
+      const hasData = VIN_FILL_FIELDS.some((k) => fields[k]);
+      if (!hasData) {
+        return { ok: false, error: "Couldn't decode that VIN. You can fill in the fields yourself." };
+      }
+      return { ok: true, fields };
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        return { ok: false, error: "The decoder timed out. Try again, or fill in the fields yourself." };
+      }
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        return { ok: false, error: "You're offline, so the VIN couldn't be decoded. Try again when you're back online." };
+      }
+      return { ok: false, error: "Couldn't reach the VIN decoder. Try again, or fill in the fields yourself." };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function decodeVinFromForm(form, source) {
+    if (!form || vinDecodeBusy) return;
+    const input = form.querySelector('[name="vin"]');
+    const btn = form.querySelector('[data-action="decode-vin"]');
+    const status = form.querySelector(".vin-status");
+    if (!input) return;
+    const vin = normalizeVin(input.value).slice(0, 17);
+    if (input.value !== vin) input.value = vin;
+    if (source === "blur" && !vin) {
+      setVinStatus(status, "", "");
+      return;
+    }
+    const localErr = validateVin(vin);
+    if (localErr) {
+      setVinStatus(status, localErr, "error");
+      return;
+    }
+    if (source === "blur" && lastDecodedVin === vin) return;
+    vinDecodeBusy = true;
+    const prevLabel = btn ? btn.textContent : "Decode";
+    if (btn) { btn.disabled = true; btn.textContent = "Decoding…"; }
+    input.setAttribute("aria-busy", "true");
+    setVinStatus(status, "Decoding…", "pending");
+    try {
+      const result = await decodeVinApi(vin);
+      if (!result.ok) {
+        lastDecodedVin = "";
+        setVinStatus(status, result.error, "error");
+        return;
+      }
+      const filled = applyVinFields(form, result.fields);
+      lastDecodedVin = vin;
+      setVinStatus(status, vinFilledMessage(filled), filled.length ? "ok" : "pending");
+    } catch (err) {
+      lastDecodedVin = "";
+      setVinStatus(status, "Couldn't decode that VIN. You can fill in the fields yourself.", "error");
+    } finally {
+      vinDecodeBusy = false;
+      input.removeAttribute("aria-busy");
+      if (btn) { btn.disabled = false; btn.textContent = prevLabel || "Decode"; }
+    }
+  }
+
+
   /* ---------------- storage ---------------- */
   let idb = null;
   function openDB() {
@@ -2374,11 +2549,22 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     return `<form data-form="equipment" data-id="${esc(e.id || "")}">
       <label class="field">Name<input name="name" required maxlength="80" value="${esc(e.name || "")}" placeholder="Home Rig"></label>
       <label class="field">Category<select name="category">${catOptions(e.category)}</select></label>
+      <label class="field">VIN
+        <span class="help">17 characters. Decode to fill year, make, model, and body type.</span>
+        <span class="vin-row">
+          <input name="vin" maxlength="24" autocomplete="off" spellcheck="false" autocapitalize="characters" value="${esc(e.vin || "")}" placeholder="1FTFW1ET5DFC10312" aria-describedby="vin-status">
+          <button type="button" class="btn secondary" data-action="decode-vin">Decode</button>
+        </span>
+        <span class="vin-status" id="vin-status" aria-live="polite"></span>
+      </label>
       <div class="form-grid">
-        <label class="field">Year<input name="year" inputmode="numeric" value="${esc(e.year || "")}" placeholder="2016"></label>
-        <label class="field">Make<input name="make" value="${esc(e.make || "")}" placeholder="Winnebago"></label>
+        <label class="field">Year<input name="year" inputmode="numeric" value="${esc(e.year || "")}" placeholder="2016"${vinAutofillAttr(e, "year")}></label>
+        <label class="field">Make<input name="make" value="${esc(e.make || "")}" placeholder="Winnebago"${vinAutofillAttr(e, "make")}></label>
       </div>
-      <label class="field">Model<input name="model" value="${esc(e.model || "")}" placeholder="View"></label>
+      <div class="form-grid">
+        <label class="field">Model<input name="model" value="${esc(e.model || "")}" placeholder="View"${vinAutofillAttr(e, "model")}></label>
+        <label class="field">Body type<input name="bodyType" value="${esc(e.bodyType || "")}" placeholder="Pickup, Class A, …"${vinAutofillAttr(e, "bodyType")}></label>
+      </div>
       <div class="form-grid">
         <label class="field">Current mileage<input name="mileage" type="number" step="1" min="0" value="${e.mileage != null ? esc(e.mileage) : ""}"></label>
         <label class="field">Current hours<input name="hours" type="number" step="0.1" min="0" value="${e.hours != null ? esc(e.hours) : ""}"></label>
@@ -2407,7 +2593,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       <div class="row"><div>
         <div class="badge">${esc(e.category)}</div>
         <h3 style="margin-top:6px">${esc(e.name)}</h3>
-        <p class="muted small">${esc(sub || "No year / make / model")}</p>
+        <p class="muted small">${esc([sub, e.bodyType].filter(Boolean).join(" · ") || "No year / make / model")}</p>
+        ${e.vin ? `<p class="muted small">VIN ${esc(e.vin)}</p>` : ""}
         <p>${e.mileage != null ? fmtNum(e.mileage) + " miles" : "No mileage"} · ${e.hours != null ? fmtNum(e.hours, 1) + " hours" : "No hours"}</p>
       </div></div>
       ${e.notes ? `<p class="small" style="margin-top:8px">${esc(e.notes)}</p>` : ""}
@@ -2445,7 +2632,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const lines = [
       "Rig Log",
       e.name,
-      [e.year, e.make, e.model].filter(Boolean).join(" "),
+      [e.year, e.make, e.model, e.bodyType].filter(Boolean).join(" "),
+      e.vin ? "VIN: " + e.vin : "",
       e.mileage != null ? "Miles: " + e.mileage : "",
       e.hours != null ? "Hours: " + e.hours : "",
       origin + "#/equipment/" + e.id,
@@ -3104,6 +3292,16 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     e.year = String(fd.get("year") || "").trim();
     e.make = String(fd.get("make") || "").trim();
     e.model = String(fd.get("model") || "").trim();
+    e.bodyType = String(fd.get("bodyType") || "").trim();
+    e.vin = normalizeVin(fd.get("vin")).slice(0, 17);
+    const auto = {};
+    VIN_FILL_FIELDS.forEach((name) => {
+      const el = form.querySelector('[name="' + name + '"]');
+      if (el && el.getAttribute("data-autofilled") === "1") {
+        auto[name] = String(el.value || "").trim();
+      }
+    });
+    e.vinAutofill = auto;
     e.mileage = numOrNull(fd.get("mileage"));
     e.hours = numOrNull(fd.get("hours"));
     e.notes = String(fd.get("notes") || "").trim();
@@ -3485,6 +3683,11 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         await save();
         render();
         break;
+      case "decode-vin": {
+        const form = btn.closest("form");
+        await decodeVinFromForm(form, "button");
+        break;
+      }
       case "add-equipment":
         if (!canAddEquipment()) { toast("That is the asset limit on your plan."); go("#/upgrade"); }
         else go("#/equipment/new");
@@ -3694,9 +3897,34 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 
   window.addEventListener("hashchange", () => render());
   window.addEventListener("online", () => { maybeReverify().then(() => render()); });
+  function onInput(ev) {
+    const t = ev.target;
+    if (!t || !t.name) return;
+    const form = t.closest('form[data-form="equipment"]');
+    if (!form) return;
+    if (t.name === "vin") {
+      const next = normalizeVin(t.value).slice(0, 17);
+      if (t.value !== next) t.value = next;
+      lastDecodedVin = "";
+      return;
+    }
+    if (VIN_FILL_FIELDS.indexOf(t.name) >= 0 && t.getAttribute("data-autofilled") === "1") {
+      t.removeAttribute("data-autofilled");
+    }
+  }
+
+  function onFocusOut(ev) {
+    const t = ev.target;
+    if (!t || t.name !== "vin") return;
+    const form = t.closest('form[data-form="equipment"]');
+    if (form) decodeVinFromForm(form, "blur");
+  }
+
   document.addEventListener("click", onClick);
   document.addEventListener("submit", onSubmit);
   document.addEventListener("change", onChange);
+  document.addEventListener("input", onInput);
+  document.addEventListener("focusout", onFocusOut);
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredInstall = e;

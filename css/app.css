@@ -629,3 +629,30 @@ a.stat-link::after { content: "\203A"; position: absolute; right: 10px; top: 50%
 a.stat-link:hover { box-shadow: 0 2px 8px rgba(0,0,0,.08); }
 a.stat-link:active { transform: scale(0.98); }
 a.stat-link:focus-visible { outline: 2px solid var(--green-800); outline-offset: 2px; }
+
+/* VIN decoder on the equipment form */
+.vin-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.vin-row input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.vin-row .btn {
+  flex: 0 0 auto;
+  min-width: 6.6rem;
+}
+.vin-status {
+  font-weight: 500;
+  font-size: 0.8rem;
+  min-height: 1.15em;
+  color: var(--muted);
+}
+.vin-status.is-ok { color: var(--ok); }
+.vin-status.is-error { color: var(--danger); }
+.vin-status.is-pending { color: var(--muted); }
