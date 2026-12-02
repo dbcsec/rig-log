@@ -616,9 +616,9 @@
     body += `<div class="cat-row">${chips}</div>`;
     body += `<div class="stat-grid">
       <div class="stat"><div class="lbl">This month</div><div class="val">${money(thisSpend)}</div><div class="sub">${deltaHtml}</div></div>
-      <div class="stat ${overdueN ? "alert" : soonN ? "warn" : ""}"><div class="lbl">Reminders</div><div class="val">${overdueN + soonN}</div><div class="sub">${overdueN} overdue · ${soonN} due soon</div></div>
-      <div class="stat"><div class="lbl">Open tasks</div><div class="val">${openTasks}</div><div class="sub">On the work queue</div></div>
-      <div class="stat"><div class="lbl">Equipment</div><div class="val">${state.equipment.length}</div><div class="sub">${lim.assets === Infinity ? "Unlimited plan" : `of ${lim.assets} on ${lim.label}`}</div></div>
+      <a class="stat stat-link ${overdueN ? "alert" : soonN ? "warn" : ""}" href="#/reminders" aria-label="Reminders: ${overdueN} overdue, ${soonN} due soon. Open reminders"><div class="lbl">Reminders</div><div class="val">${overdueN + soonN}</div><div class="sub">${overdueN} overdue · ${soonN} due soon</div></a>
+      <a class="stat stat-link" href="#/tasks" aria-label="Open tasks: ${openTasks}. Open tasks"><div class="lbl">Open tasks</div><div class="val">${openTasks}</div><div class="sub">On the work queue</div></a>
+      <a class="stat stat-link" href="#/equipment" aria-label="Equipment: ${state.equipment.length}. Open equipment"><div class="lbl">Equipment</div><div class="val">${state.equipment.length}</div><div class="sub">${lim.assets === Infinity ? "Unlimited plan" : `of ${lim.assets} on ${lim.label}`}</div></a>
     </div>`;
     body += `<div class="card"><h2>6-month cost trend</h2>${barChart(trend, keys.map(monthLabel))}</div>`;
     body += `<div class="card"><h2>Cost by equipment</h2>${byEq.length ? hbars(byEq) : '<p class="muted small">Log a service or fill-up to see this.</p>'}</div>`;
