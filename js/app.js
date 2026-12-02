@@ -2208,7 +2208,13 @@
   if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !window.RIG_LOG_SINGLE) {
     var swUrl = new URL("sw.js", document.baseURI);
     var swScope = new URL("./", document.baseURI).href;
-    navigator.serviceWorker.register(swUrl.href, { scope: swScope }).catch(function () {});
+    var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function () {
+      if (hadController && !reloaded) { reloaded = true; location.reload(); }
+    });
+    navigator.serviceWorker.register(swUrl.href, { scope: swScope, updateViaCache: "none" })
+      .then(function (reg) { reg.update().catch(function () {}); })
+      .catch(function () {});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

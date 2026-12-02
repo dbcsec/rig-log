@@ -1,5 +1,5 @@
 /* Rig Log service worker — offline cache, no network required after first visit. */
-const CACHE = "rig-log-v4";
+const CACHE = "rig-log-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -20,7 +20,7 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE).then((cache) => cache.addAll(ASSETS.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())
   );
 });
 
@@ -38,16 +38,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   // Network-only for cross-origin (NHTSA vPIC VIN decode and other APIs). Never cache them.
   if (url.origin !== location.origin) return;
+  // Network-first so updates show up right away; fall back to cache when offline.
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(req, { cache: "no-cache" }).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((cache) => cache.put(req, copy));
+      }
+      return res;
+    }).catch(() => caches.match(req).then((c) => c || caches.match("./index.html")))
   );
 });
