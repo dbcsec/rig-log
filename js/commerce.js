@@ -1,0 +1,172 @@
+/* Redeem Gumroad keys or offline signed codes; checkout hook. */
+(function (root) {
+  const enc = new TextEncoder();
+
+  function cfg() { return root.RIG_CONFIG || {}; }
+
+  function isPlaceholderId(id) {
+    return !id || /PRODUCT_ID/i.test(String(id));
+  }
+
+  function configuredProducts() {
+    const c = cfg();
+    const out = [];
+    for (const tier of ["pro", "fleet"]) {
+      const ids = (c.tiers && c.tiers[tier] && c.tiers[tier].productIds) || [];
+      ids.forEach((id) => {
+        if (!isPlaceholderId(id)) out.push({ tier, id: String(id) });
+      });
+    }
+    return out;
+  }
+
+  function mapProductId(productId) {
+    const hit = configuredProducts().find((p) => p.id === productId);
+    return hit ? hit.tier : null;
+  }
+
+  function gumroadConfigured() {
+    return configuredProducts().length > 0;
+  }
+
+  function checkoutConfigured(tier, plan) {
+    const url = checkoutUrl(tier, plan);
+    return !!(url && !/PRO_|FLEET_/.test(url));
+  }
+
+  function checkoutUrl(tier, plan) {
+    const t = cfg().tiers && cfg().tiers[tier];
+    return t && t.checkout && t.checkout[plan] ? t.checkout[plan] : "";
+  }
+
+  /**
+   * Single hook for paid checkout. Opens the Gumroad URL for this tier + plan.
+   * Replace this function later to start a Stripe (or other) checkout session
+   * instead of opening a Gumroad permalink. Keep the return shape.
+   */
+  async function purchaseLicense(tier, plan, ctx) {
+    void ctx;
+    const url = checkoutUrl(tier, plan || "monthly");
+    if (!url) return { ok: false, status: "unconfigured" };
+    if (typeof window !== "undefined") {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+    return { ok: true, status: "opened-checkout", url };
+  }
+
+  function purchaseBlocked(purchase) {
+    const p = purchase || {};
+    if (p.refunded) return "This license was refunded.";
+    if (p.disputed || p.chargebacked || p.chargedback) return "This license is under dispute.";
+    if (p.subscription_cancelled_at) return "This subscription was cancelled.";
+    if (p.subscription_failed_at) return "This subscription payment failed.";
+    if (p.subscription_ended_at) return "This subscription has ended.";
+    return null;
+  }
+
+  async function verifyGumroadKey(licenseKey) {
+    const key = String(licenseKey || "").trim();
+    if (!key) return { ok: false, error: "Enter a license key." };
+    const products = configuredProducts();
+    if (!products.length) {
+      return {
+        ok: false,
+        error: "Gumroad product IDs are not set up yet. You can still use an offline unlock code.",
+        unconfigured: true,
+      };
+    }
+    const g = cfg().gumroad || {};
+    const useProxy = !!(g.proxyUrl && String(g.proxyUrl).trim());
+    const url = useProxy ? String(g.proxyUrl).trim() : (g.verifyUrl || "https://api.gumroad.com/v2/licenses/verify");
+    const increment = g.incrementUsesCount ? "true" : "false";
+    let lastError = "That license key is not valid.";
+    let networkError = false;
+
+    const tryOne = async (product_id) => {
+      const headers = { "Content-Type": useProxy ? "application/json" : "application/x-www-form-urlencoded" };
+      const body = useProxy
+        ? JSON.stringify({ license_key: key, product_id, increment_uses_count: increment === "true" })
+        : new URLSearchParams({ product_id, license_key: key, increment_uses_count: increment });
+      const res = await fetch(url, { method: "POST", headers, body });
+      return res.json().catch(() => null);
+    };
+
+    try {
+      for (const p of products) {
+        const data = await tryOne(p.id);
+        if (!data) continue;
+        if (data.success) {
+          const blocked = purchaseBlocked(data.purchase);
+          if (blocked) return { ok: false, error: blocked, purchase: data.purchase, revoked: true };
+          const productId = (data.purchase && data.purchase.product_id) || p.id;
+          const tier = data.tier || mapProductId(productId) || p.tier;
+          return {
+            ok: true,
+            tier,
+            source: "gumroad",
+            productId,
+            purchase: data.purchase,
+            uses: data.uses,
+            key,
+          };
+        }
+        if (data.message) lastError = data.message;
+      }
+    } catch (err) {
+      networkError = true;
+      lastError = "Could not reach Gumroad. Try again when you are online, or use an offline unlock code.";
+    }
+    return { ok: false, error: lastError, offline: networkError };
+  }
+
+  async function redeemCode(code) {
+    const raw = String(code || "").trim();
+    if (!raw) return { ok: false, error: "Enter a license key or unlock code." };
+    const License = root.RigLicense;
+    if (License && License.parse(raw)) {
+      const result = await License.verify(raw);
+      if (!result.ok) return result;
+      return { ok: true, tier: result.tier, source: "offline", token: result.token, key: raw };
+    }
+    return verifyGumroadKey(raw);
+  }
+
+  function effectiveLicense(lic, now, online) {
+    const empty = { tier: "free", status: "free", license: lic || {} };
+    if (!lic || !lic.tier || lic.tier === "free") return empty;
+    if (lic.revoked) return { tier: "free", status: "revoked", license: lic };
+    if (lic.source === "offline") return { tier: lic.tier, status: "active", license: lic };
+    const g = cfg().gumroad || {};
+    const graceMs = (g.graceDays || 14) * 86400000;
+    const reverifyMs = (g.reverifyHours || 24) * 3600 * 1000;
+    const last = lic.lastOnlineCheck || lic.verifiedAt || 0;
+    const age = (now || Date.now()) - last;
+    const isOnline = online == null ? (typeof navigator === "undefined" ? true : navigator.onLine) : online;
+    if (age > graceMs) return { tier: "free", status: "expired", license: lic };
+    if (!isOnline && age > reverifyMs) return { tier: lic.tier, status: "grace", license: lic };
+    return { tier: lic.tier, status: "active", license: lic };
+  }
+
+  function needsReverify(lic, now, online) {
+    if (!lic || lic.source !== "gumroad" || !lic.key) return false;
+    if (online == null ? (typeof navigator !== "undefined" && !navigator.onLine) : !online) return false;
+    const hours = (cfg().gumroad || {}).reverifyHours || 24;
+    const last = lic.lastOnlineCheck || 0;
+    return (now || Date.now()) - last >= hours * 3600 * 1000;
+  }
+
+  root.RigCommerce = {
+    purchaseLicense,
+    redeemCode,
+    verifyGumroadKey,
+    effectiveLicense,
+    needsReverify,
+    configuredProducts,
+    gumroadConfigured,
+    checkoutConfigured,
+    checkoutUrl,
+    isPlaceholderId,
+    mapProductId,
+    purchaseBlocked,
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
