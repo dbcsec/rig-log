@@ -1928,7 +1928,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.1"; // keep in step with CACHE in sw.js (rig-log-v9)
+  const APP_VERSION = "1.2.2"; // keep in step with CACHE in sw.js (rig-log-v10)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -4560,6 +4560,70 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const s = activeReminders().filter((r) => reminderStatus(r).soon).length;
     return todayStr() + ":" + o + ":" + s;
   }
+
+  // Call this from the tap handler, before any await. Browsers hide the
+  // permission prompt if requestPermission runs after an async gap.
+  // Supports both the callback form and the promise form.
+  function requestNotificationPermission() {
+    if (typeof Notification === "undefined") {
+      return Promise.resolve({ supported: false, permission: "unsupported" });
+    }
+    const current = Notification.permission;
+    if (current === "granted") {
+      return Promise.resolve({ supported: true, permission: "granted" });
+    }
+    if (current === "denied") {
+      return Promise.resolve({ supported: true, permission: "denied", alreadyDenied: true });
+    }
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (permission) => {
+        if (settled) return;
+        settled = true;
+        const perm = permission || (typeof Notification !== "undefined" ? Notification.permission : "denied");
+        resolve({ supported: true, permission: perm });
+      };
+      try {
+        const maybe = Notification.requestPermission(finish);
+        if (maybe && typeof maybe.then === "function") {
+          maybe.then(finish, () => finish(Notification.permission));
+        }
+      } catch (err) {
+        try {
+          const maybe = Notification.requestPermission();
+          if (maybe && typeof maybe.then === "function") maybe.then(finish, () => finish(Notification.permission));
+          else finish(Notification.permission);
+        } catch (err2) {
+          finish(typeof Notification !== "undefined" ? Notification.permission : "denied");
+        }
+      }
+    });
+  }
+
+  async function showSystemNotification(title, body) {
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    const icon = new URL("icons/icon-192.png", document.baseURI).href;
+    const opts = { body, icon };
+    if (navigator.serviceWorker) {
+      try {
+        let reg = typeof navigator.serviceWorker.getRegistration === "function"
+          ? await navigator.serviceWorker.getRegistration()
+          : null;
+        if (!reg && navigator.serviceWorker.controller) {
+          reg = await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise((_, reject) => setTimeout(() => reject(new Error("sw timeout")), 1500)),
+          ]);
+        }
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification(title, opts);
+          return;
+        }
+      } catch (e) { /* fall through to the page Notification API */ }
+    }
+    try { new Notification(title, opts); } catch (e) { /* Android Chrome throws Illegal constructor */ }
+  }
+
   async function checkNotifications() {
     if (!state.settings.notifyEnabled) return;
     const overdue = activeReminders().filter((r) => reminderStatus(r).overdue);
@@ -4576,14 +4640,21 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       b.textContent = "Reminders: " + body + ".";
       bannerHost.insertBefore(b, bannerHost.firstChild);
     }
-    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
-      try { new Notification("Rig Log", { body, icon: "icons/icon-192.png" }); } catch (e) { /* ignore */ }
-    }
+    await showSystemNotification("Rig Log", body);
     state.settings.lastNotifyKey = key;
     await save(); // background; the red notice shows if this fails
   }
 
-  async function toggleNotify() {
+  async function enableNotify(message, duration) {
+    const snapOn = snapshotState();
+    state.settings.notifyEnabled = true;
+    if (!(await commit(snapOn))) { render(); return; }
+    toast(message, duration);
+    render();
+    checkNotifications();
+  }
+
+  async function toggleNotify(permissionRequest) {
     if (state.settings.notifyEnabled) {
       const snap = snapshotState();
       state.settings.notifyEnabled = false;
@@ -4592,16 +4663,26 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       render();
       return;
     }
-    if (typeof Notification === "undefined") { toast("Notifications are not available here."); return; }
-    let perm = Notification.permission;
-    if (perm !== "granted") perm = await Notification.requestPermission();
-    if (perm !== "granted") { toast("Notification permission was not granted."); return; }
-    const snapOn = snapshotState();
-    state.settings.notifyEnabled = true;
-    if (!(await commit(snapOn))) { render(); return; }
-    toast("Notifications on while the app is open.");
+    // permissionRequest must already have been started in the tap handler
+    const info = permissionRequest ? await permissionRequest : await requestNotificationPermission();
+    if (info.permission === "granted") {
+      await enableNotify("Notifications on while the app is open.");
+      return;
+    }
+    if (!info.supported) {
+      const msg = (typeof isIOS === "function" && isIOS() && !isStandalone())
+        ? "To get phone notifications on iPhone, add Rig Log to your Home Screen first. The in-app reminder banner will still work while the app is open."
+        : "This browser can't show phone notifications. The in-app reminder banner will still work while the app is open.";
+      await enableNotify(msg, 8000);
+      return;
+    }
+    if (info.alreadyDenied) {
+      toast("Notifications are blocked for this site. In your browser's site settings, allow notifications for Rig Log, then try again.", 8000);
+      render();
+      return;
+    }
+    toast("Notifications were blocked. You can allow them later in your browser's site settings.", 8000);
     render();
-    checkNotifications();
   }
 
   /* ---------------- events ---------------- */
@@ -4621,9 +4702,15 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const id = btn.getAttribute("data-id");
     // Ignore repeat taps on a button whose action is still running.
     if (btn.dataset.busy === "1") { ev.preventDefault(); return; }
+    // Request notification permission in this same tap, before any await,
+    // otherwise the browser will not show the allow/block prompt.
+    let notifyPermission = null;
+    if (action === "toggle-notify" && !state.settings.notifyEnabled) {
+      notifyPermission = requestNotificationPermission();
+    }
     btn.dataset.busy = "1";
     if (BUSY_DISABLE.has(action)) btn.disabled = true;
-    Promise.resolve(handleAction(action, id, btn, ev)).catch((err) => {
+    Promise.resolve(handleAction(action, id, btn, ev, notifyPermission)).catch((err) => {
       console.error(err);
       showSaveError(err);
     }).finally(() => {
@@ -4632,7 +4719,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     });
   }
 
-  async function handleAction(action, id, btn, ev) {
+  async function handleAction(action, id, btn, ev, notifyPermission) {
     ev.preventDefault();
     switch (action) {
       case "back":
@@ -4784,7 +4871,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         break;
       }
       case "toggle-notify":
-        await toggleNotify();
+        await toggleNotify(notifyPermission);
         break;
       case "clear-license":
         if (!confirm("Clear the license and return to the Free plan?")) return;
