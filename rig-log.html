@@ -1851,7 +1851,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.3"; // keep in step with CACHE in sw.js (rig-log-v11)
+  const APP_VERSION = "1.2.4"; // keep in step with CACHE in sw.js (rig-log-v12)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -1936,8 +1936,15 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   }
   function numOrNull(v) {
     if (v == null || v === "") return null;
-    const n = Number(v);
+    if (typeof v === "number") return Number.isFinite(v) ? v : null;
+    const cleaned = String(v).trim().replace(/[$,\s]/g, "");
+    if (!cleaned) return null;
+    const n = Number(cleaned);
     return Number.isFinite(n) ? n : null;
+  }
+  function fmtGal(n) {
+    if (n == null || n === "" || Number.isNaN(Number(n))) return "—";
+    return Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   function initials(name) {
     const p = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -3022,8 +3029,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     }
     if (state.fuel.length) {
       body += `<div class="card"><h2>Fuel last 30 days</h2>
-        <div class="x-item"><div class="grow">${xmain("#/fuel", money(fuel.dollars), "Open fuel log. " + money(fuel.dollars) + ", " + fmtNum(fuel.gallons, 1) + " gallons in the last 30 days")}
-        <div class="meta">${fmtNum(fuel.gallons, 1)} gallons</div></div>${CHEV}</div></div>`;
+        <div class="x-item"><div class="grow">${xmain("#/fuel", money(fuel.dollars), "Open fuel log. " + money(fuel.dollars) + ", " + fmtGal(fuel.gallons) + " gallons in the last 30 days")}
+        <div class="meta">${fmtGal(fuel.gallons)} gallons</div></div>${CHEV}</div></div>`;
     }
     return body;
   }
@@ -3385,7 +3392,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     }
     const f30 = fuelLast30();
     html += `<div class="stat-grid">
-      <a class="stat stat-link" href="${fuelHref({ equipmentId: eqId, days: 30 })}" aria-label="Last 30 days: ${esc(money(f30.dollars))}, ${esc(fmtNum(f30.gallons, 1))} gallons. Show those fill-ups"><div class="lbl">Last 30 days</div><div class="val">${money(f30.dollars)}</div><div class="sub">${fmtNum(f30.gallons, 1)} gal</div></a>
+      <a class="stat stat-link" href="${fuelHref({ equipmentId: eqId, days: 30 })}" aria-label="Last 30 days: ${esc(money(f30.dollars))}, ${esc(fmtGal(f30.gallons))} gallons. Show those fill-ups"><div class="lbl">Last 30 days</div><div class="val">${money(f30.dollars)}</div><div class="sub">${fmtGal(f30.gallons)} gal</div></a>
       <a class="stat stat-link" href="#/fuel" aria-label="Fill-ups: ${sorted.length}. Show all fill-ups"><div class="lbl">Fill-ups</div><div class="val">${sorted.length}</div><div class="sub">${eqId || days ? "Show all" : "All rigs"}</div></a>
     </div>`;
     const rigs = state.equipment.filter((e) => (!eqId || e.id === eqId) && state.fuel.some((f) => f.equipmentId === e.id));
@@ -3394,7 +3401,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       const listHref = fuelHref({ equipmentId: e.id, days });
       html += `<div class="card"><h2>${xlink(hrefEq(e.id), e.name, "Open equipment " + e.name)}</h2>
         <div class="stat-grid thirds" style="margin-bottom:0">
-          <a class="stat stat-link" href="${esc(fuelHref({ equipmentId: e.id }))}" aria-label="${esc(e.name)} total fuel spend ${esc(money(sm.spend))}. Show its fill-ups"><div class="lbl">Spent</div><div class="val">${money(sm.spend)}</div><div class="sub">${fmtNum(sm.gallons, 1)} gal</div></a>
+          <a class="stat stat-link" href="${esc(fuelHref({ equipmentId: e.id }))}" aria-label="${esc(e.name)} total fuel spend ${esc(money(sm.spend))}. Show its fill-ups"><div class="lbl">Spent</div><div class="val">${money(sm.spend)}</div><div class="sub">${fmtGal(sm.gallons)} gal</div></a>
           <a class="stat stat-link" href="${esc(fuelHref({ equipmentId: e.id }))}" aria-label="${esc(e.name)} average MPG ${sm.mpg ? sm.mpg.toFixed(1) : "not available"}. Show its fill-ups"><div class="lbl">MPG</div><div class="val">${sm.mpg ? sm.mpg.toFixed(1) : "\u2014"}</div><div class="sub">${sm.mpg ? fmtNum(sm.miles) + " mi tracked" : "Need 2 odometer readings"}</div></a>
           <a class="stat stat-link" href="${esc(hrefEq(e.id))}" aria-label="${esc(e.name)} cost per mile ${sm.costPerMile != null ? esc(money(sm.costPerMile)) : "not available"}. Open equipment"><div class="lbl">Cost / mi</div><div class="val">${sm.costPerMile != null ? money(sm.costPerMile) : "\u2014"}</div><div class="sub">Open rig</div></a>
         </div></div>`;
@@ -3406,7 +3413,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     list.forEach((f) => {
       const pgal = (Number(f.gallons) > 0) ? (Number(f.cost) / Number(f.gallons)) : null;
       const mpg = mpgText(f);
-      const title = prettyDate(f.date) + " \u00b7 " + fmtNum(f.gallons, 2) + " gal";
+      const title = prettyDate(f.date) + " \u00b7 " + fmtGal(f.gallons) + " gal";
       html += `<div class="x-item">
         <div class="grow">${xmain("#/fuel/" + f.id, title, "Open fill-up " + title + " for " + eqName(f.equipmentId))}
         <div class="meta">${eqLink(f.equipmentId) || esc(eqName(f.equipmentId))} \u00b7 ${esc(fillTypeLabel(f))}${pgal ? " \u00b7 " + money(pgal) + "/gal" : ""}${mpg ? " \u00b7 " + mpg : ""}${f.odometer != null ? " \u00b7 " + fmtNum(f.odometer) + " mi" : ""}</div></div>
@@ -3436,10 +3443,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         </div>
       </div>
       <div class="form-grid">
-        <label class="field">Gallons<input type="number" name="gallons" min="0" step="0.001" required value="${f.gallons != null ? esc(f.gallons) : ""}"></label>
-        <label class="field">Cost ($)<input type="number" name="cost" min="0" step="0.01" required value="${f.cost != null ? esc(f.cost) : ""}"></label>
+        <label class="field">Gallons<input type="text" inputmode="decimal" name="gallons" min="0" step="0.01" required value="${f.gallons != null ? esc(Number(f.gallons).toFixed(2)) : ""}"></label>
+        <label class="field">Cost ($)<input type="text" inputmode="decimal" name="cost" min="0" step="0.01" required value="${f.cost != null ? esc(money(f.cost)) : ""}"></label>
       </div>
-      <label class="field">Odometer<input type="number" name="odometer" min="0" step="1" value="${f.odometer != null ? esc(f.odometer) : ""}"></label>
+      <label class="field">Odometer<input type="text" inputmode="numeric" name="odometer" min="0" value="${f.odometer != null ? esc(fmtNum(f.odometer)) : ""}"></label>
       <label class="field">Notes<textarea name="notes">${esc(f.notes || "")}</textarea></label>
       ${isEdit ? `<p class="help" id="fuel-mpg">MPG: ${esc(mpgLine)}</p>` : ""}
       <div class="btn-row">
@@ -3474,7 +3481,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       kind: e.kind, label: e.label || e.title, href: e.href, equipmentId: e.equipmentId, status: e.status, note: e.description,
     }));
     state.fuel.filter((f) => f.date === ymd).forEach((f) => {
-      items.push({ kind: "fuel", label: "Fill-up \u00b7 " + fmtNum(f.gallons, 2) + " gal \u00b7 " + fillTypeLabel(f), href: "#/fuel/" + f.id, equipmentId: f.equipmentId, status: "ok", note: money(f.cost) });
+      items.push({ kind: "fuel", label: "Fill-up \u00b7 " + fmtGal(f.gallons) + " gal \u00b7 " + fillTypeLabel(f), href: "#/fuel/" + f.id, equipmentId: f.equipmentId, status: "ok", note: money(f.cost) });
     });
     return items;
   }
@@ -3661,7 +3668,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     services.forEach((s) => lines.push(`${s.date}  ${eqName(s.equipmentId)}  ${s.title}  ${money(s.cost)}`));
     if (!services.length) lines.push("(none)");
     lines.push("", "FUEL");
-    fuel.forEach((f) => lines.push(`${f.date}  ${eqName(f.equipmentId)}  ${fillTypeLabel(f)}  ${fmtNum(f.gallons, 2)} gal  ${money(f.cost)}`));
+    fuel.forEach((f) => lines.push(`${f.date}  ${eqName(f.equipmentId)}  ${fillTypeLabel(f)}  ${fmtGal(f.gallons)} gal  ${money(f.cost)}`));
     if (!fuel.length) lines.push("(none)");
     return { title, services, fuel, svcTotal, fuelTotal, svcSheet, fuelSheet, lines };
   }
@@ -3679,7 +3686,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     table += `<p class="small muted">Services ${money(rep.svcTotal)} · Fuel ${money(rep.fuelTotal)} · Total ${money(rep.svcTotal + rep.fuelTotal)}</p>`;
     table += "<table><thead><tr><th>Date</th><th>Equipment</th><th>Item</th><th>Cost</th></tr></thead><tbody>";
     rep.services.forEach((s) => { table += `<tr><td>${esc(s.date)}</td><td>${esc(eqName(s.equipmentId))}</td><td>${esc(s.title)}</td><td>${money(s.cost)}</td></tr>`; });
-    rep.fuel.forEach((f) => { table += `<tr><td>${esc(f.date)}</td><td>${esc(eqName(f.equipmentId))}</td><td>Fuel ${fmtNum(f.gallons, 2)} gal · ${esc(fillTypeLabel(f))}</td><td>${money(f.cost)}</td></tr>`; });
+    rep.fuel.forEach((f) => { table += `<tr><td>${esc(f.date)}</td><td>${esc(eqName(f.equipmentId))}</td><td>Fuel ${fmtGal(f.gallons)} gal · ${esc(fillTypeLabel(f))}</td><td>${money(f.cost)}</td></tr>`; });
     table += "</tbody></table></div>";
     return `<p class="lede">Download a PDF, Excel, or CSV report. Everything is built on this device.</p>
       <label class="field">Equipment<select id="report-eq">${opts}</select></label>
@@ -4236,14 +4243,23 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const equipmentId = String(fd.get("equipmentId") || "");
     const gallons = numOrNull(fd.get("gallons"));
     if (!equipmentId || gallons == null) { toast("Equipment and gallons are required."); return; }
+    if (gallons < 0) { toast("Gallons can't be negative."); return; }
+    const costRaw = String(fd.get("cost") || "").trim();
+    const cost = numOrNull(costRaw);
+    if (costRaw && cost == null) { toast("Enter a valid cost."); return; }
+    if (cost != null && cost < 0) { toast("Cost can't be negative."); return; }
+    const odoRaw = String(fd.get("odometer") || "").trim();
+    const odometer = numOrNull(odoRaw);
+    if (odoRaw && odometer == null) { toast("Enter a valid odometer reading."); return; }
+    if (odometer != null && odometer < 0) { toast("Odometer can't be negative."); return; }
     const snap = snapshotState();
     if (isNew && form.dataset.token && findFuel(form.dataset.token)) { go("#/fuel"); return; }
     const f = isNew ? { id: form.dataset.token || uid(), createdAt: Date.now() } : state.fuel.find((x) => x.id === form.dataset.id);
     f.equipmentId = equipmentId;
     f.date = String(fd.get("date") || todayStr());
     f.gallons = gallons;
-    f.cost = numOrNull(fd.get("cost")) || 0;
-    f.odometer = numOrNull(fd.get("odometer"));
+    f.cost = cost || 0;
+    f.odometer = odometer;
     f.notes = String(fd.get("notes") || "").trim();
     f.fillType = readFillType(fd.get("fillType"));
     if (isNew) state.fuel.push(f);
@@ -4965,7 +4981,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         preview.innerHTML = `<h3>${esc(rep.title)}</h3><p class="small muted">Services ${money(rep.svcTotal)} · Fuel ${money(rep.fuelTotal)} · Total ${money(rep.svcTotal + rep.fuelTotal)}</p>
           <table><thead><tr><th>Date</th><th>Equipment</th><th>Item</th><th>Cost</th></tr></thead><tbody>${
             rep.services.map((s) => `<tr><td>${esc(s.date)}</td><td>${esc(eqName(s.equipmentId))}</td><td>${esc(s.title)}</td><td>${money(s.cost)}</td></tr>`).join("") +
-            rep.fuel.map((f) => `<tr><td>${esc(f.date)}</td><td>${esc(eqName(f.equipmentId))}</td><td>Fuel ${fmtNum(f.gallons, 2)} gal · ${esc(fillTypeLabel(f))}</td><td>${money(f.cost)}</td></tr>`).join("")
+            rep.fuel.map((f) => `<tr><td>${esc(f.date)}</td><td>${esc(eqName(f.equipmentId))}</td><td>Fuel ${fmtGal(f.gallons)} gal · ${esc(fillTypeLabel(f))}</td><td>${money(f.cost)}</td></tr>`).join("")
           }</tbody></table>`;
       }
       void main; void body;
