@@ -1,5 +1,5 @@
 /* Rig Log service worker — offline cache, no network required after first visit. */
-const CACHE = "rig-log-v8";
+const CACHE = "rig-log-v9";
 const ASSETS = [
   "./",
   "./index.html",

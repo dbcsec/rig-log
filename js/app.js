@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.0"; // keep in step with CACHE in sw.js (rig-log-v8)
+  const APP_VERSION = "1.2.1"; // keep in step with CACHE in sw.js (rig-log-v9)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -734,13 +734,41 @@
     return { dollars, gallons };
   }
 
-  function mpgFor(fill, prev) {
-    if (!fill || !prev) return null;
-    if (fill.equipmentId !== prev.equipmentId) return null;
+  function isFullFill(f) {
+    return !f || f.fillType !== "partial";
+  }
+  function fillTypeLabel(f) {
+    return isFullFill(f) ? "Full" : "Partial";
+  }
+  function readFillType(raw) {
+    return String(raw || "full").toLowerCase() === "partial" ? "partial" : "full";
+  }
+  function fillsForEq(eqId) {
+    return state.fuel.filter((f) => f.equipmentId === eqId)
+      .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+  }
+  // Full fill: miles since the previous Full, divided by gallons of every fill since then (partials included).
+  // Partial fill: no MPG. Existing records with no fillType count as Full.
+  function mpgFor(fill) {
+    if (!fill || !isFullFill(fill)) return null;
+    const fills = fillsForEq(fill.equipmentId);
+    const idx = fills.findIndex((f) => f.id === fill.id);
+    if (idx <= 0) return null;
+    let prev = null, prevIdx = -1;
+    for (let i = idx - 1; i >= 0; i--) {
+      if (isFullFill(fills[i])) { prev = fills[i]; prevIdx = i; break; }
+    }
+    if (!prev || prev.odometer == null || fill.odometer == null) return null;
     const miles = (Number(fill.odometer) || 0) - (Number(prev.odometer) || 0);
-    const gals = Number(fill.gallons) || 0;
+    let gals = 0;
+    for (let i = prevIdx + 1; i <= idx; i++) gals += Number(fills[i].gallons) || 0;
     if (miles <= 0 || gals <= 0) return null;
     return miles / gals;
+  }
+  function mpgText(fill) {
+    if (!isFullFill(fill)) return "n/a";
+    const mpg = mpgFor(fill);
+    return mpg ? mpg.toFixed(1) + " mpg" : "";
   }
 
   function readingsFor(eqId) {
@@ -1471,14 +1499,19 @@
       .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
     const spend = fills.reduce((a, f) => a + (Number(f.cost) || 0), 0);
     const gallons = fills.reduce((a, f) => a + (Number(f.gallons) || 0), 0);
-    const odo = fills.filter((f) => f.odometer != null);
+    const fulls = fills.filter((f) => isFullFill(f) && f.odometer != null);
     let mpg = null, costPerMile = null, miles = 0;
-    if (odo.length >= 2) {
-      miles = Number(odo[odo.length - 1].odometer) - Number(odo[0].odometer);
+    if (fulls.length >= 2) {
+      const first = fulls[0], last = fulls[fulls.length - 1];
+      miles = Number(last.odometer) - Number(first.odometer);
       if (miles > 0) {
-        const rest = odo.slice(1);
-        const gal = rest.reduce((a, f) => a + (Number(f.gallons) || 0), 0);
-        const cost = rest.reduce((a, f) => a + (Number(f.cost) || 0), 0);
+        const firstIdx = fills.findIndex((f) => f.id === first.id);
+        const lastIdx = fills.findIndex((f) => f.id === last.id);
+        let gal = 0, cost = 0;
+        for (let i = firstIdx + 1; i <= lastIdx; i++) {
+          gal += Number(fills[i].gallons) || 0;
+          cost += Number(fills[i].cost) || 0;
+        }
         if (gal > 0) mpg = miles / gal;
         costPerMile = cost / miles;
       }
@@ -1527,15 +1560,12 @@
     if (!list.length) return html + '<div class="card"><p class="muted small">No fill-ups match this filter.</p></div>';
     html += '<div class="card">';
     list.forEach((f) => {
-      const older = [...state.fuel].filter((x) => x.equipmentId === f.equipmentId && x.id !== f.id)
-        .filter((x) => x.date < f.date || (x.date === f.date && (x.createdAt || 0) < (f.createdAt || 0)))
-        .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0))[0];
-      const mpg = mpgFor(f, older);
       const pgal = (Number(f.gallons) > 0) ? (Number(f.cost) / Number(f.gallons)) : null;
+      const mpg = mpgText(f);
       const title = prettyDate(f.date) + " \u00b7 " + fmtNum(f.gallons, 2) + " gal";
       html += `<div class="x-item">
         <div class="grow">${xmain("#/fuel/" + f.id, title, "Open fill-up " + title + " for " + eqName(f.equipmentId))}
-        <div class="meta">${eqLink(f.equipmentId) || esc(eqName(f.equipmentId))}${pgal ? " \u00b7 " + money(pgal) + "/gal" : ""}${mpg ? " \u00b7 " + mpg.toFixed(1) + " mpg" : ""}${f.odometer != null ? " \u00b7 " + fmtNum(f.odometer) + " mi" : ""}</div></div>
+        <div class="meta">${eqLink(f.equipmentId) || esc(eqName(f.equipmentId))} \u00b7 ${esc(fillTypeLabel(f))}${pgal ? " \u00b7 " + money(pgal) + "/gal" : ""}${mpg ? " \u00b7 " + mpg : ""}${f.odometer != null ? " \u00b7 " + fmtNum(f.odometer) + " mi" : ""}</div></div>
         <div class="strong">${money(f.cost)}</div>
         <button class="btn small ghost" data-action="delete-fuel" data-id="${f.id}" aria-label="Delete fill-up ${esc(title)}">\u2715</button>
       </div>`;
@@ -1548,16 +1578,26 @@
     const f = edit || {};
     const isEdit = !!f.id;
     const defaultEq = f.equipmentId || (state.equipment[0] && state.equipment[0].id);
+    const isPartial = isEdit && !isFullFill(f);
+    const mpgLine = isEdit ? (mpgText(f) || "n/a") : "";
     const bar = isEdit ? linkBar([eqLink(f.equipmentId), xlink(fuelHref({ equipmentId: f.equipmentId }), "Fuel log for this rig", "Open fuel log for " + eqName(f.equipmentId))]) : "";
     return bar + `<form data-form="fuel" data-id="${esc(f.id || "")}">
       <label class="field">Equipment<select name="equipmentId" required>${eqOptions(defaultEq)}</select></label>
       <label class="field">Date<input type="date" name="date" required value="${esc(f.date || todayStr())}"></label>
+      <div class="field">
+        <span id="fill-type-label">Fill type</span>
+        <div class="fill-type-seg" role="radiogroup" aria-labelledby="fill-type-label">
+          <label><input type="radio" name="fillType" value="partial"${isPartial ? " checked" : ""}>Partial</label>
+          <label><input type="radio" name="fillType" value="full"${isPartial ? "" : " checked"}>Full</label>
+        </div>
+      </div>
       <div class="form-grid">
         <label class="field">Gallons<input type="number" name="gallons" min="0" step="0.001" required value="${f.gallons != null ? esc(f.gallons) : ""}"></label>
         <label class="field">Cost ($)<input type="number" name="cost" min="0" step="0.01" required value="${f.cost != null ? esc(f.cost) : ""}"></label>
       </div>
       <label class="field">Odometer<input type="number" name="odometer" min="0" step="1" value="${f.odometer != null ? esc(f.odometer) : ""}"></label>
       <label class="field">Notes<textarea name="notes">${esc(f.notes || "")}</textarea></label>
+      ${isEdit ? `<p class="help" id="fuel-mpg">MPG: ${esc(mpgLine)}</p>` : ""}
       <div class="btn-row">
         <button class="btn" type="submit">${isEdit ? "Save changes" : "Save fill-up"}</button>
         ${isEdit ? `<button class="btn danger secondary" type="button" data-action="delete-fuel" data-id="${esc(f.id)}">Delete</button>` : ""}
@@ -1590,7 +1630,7 @@
       kind: e.kind, label: e.label || e.title, href: e.href, equipmentId: e.equipmentId, status: e.status, note: e.description,
     }));
     state.fuel.filter((f) => f.date === ymd).forEach((f) => {
-      items.push({ kind: "fuel", label: "Fill-up \u00b7 " + fmtNum(f.gallons, 2) + " gal", href: "#/fuel/" + f.id, equipmentId: f.equipmentId, status: "ok", note: money(f.cost) });
+      items.push({ kind: "fuel", label: "Fill-up \u00b7 " + fmtNum(f.gallons, 2) + " gal \u00b7 " + fillTypeLabel(f), href: "#/fuel/" + f.id, equipmentId: f.equipmentId, status: "ok", note: money(f.cost) });
     });
     return items;
   }
@@ -1763,8 +1803,8 @@
     const svcSheet = [["Date", "Equipment", "Title", "Cost", "Mileage", "Hours", "Assigned", "Notes"]].concat(
       services.map((s) => [s.date, eqName(s.equipmentId), s.title, Number(s.cost) || 0, s.mileage ?? "", s.hours ?? "", memberName(s.assignedTo), s.notes || ""])
     );
-    const fuelSheet = [["Date", "Equipment", "Gallons", "Cost", "Odometer", "Notes"]].concat(
-      fuel.map((f) => [f.date, eqName(f.equipmentId), Number(f.gallons) || 0, Number(f.cost) || 0, f.odometer ?? "", f.notes || ""])
+    const fuelSheet = [["Date", "Equipment", "Fill type", "Gallons", "Cost", "Odometer", "Notes"]].concat(
+      fuel.map((f) => [f.date, eqName(f.equipmentId), fillTypeLabel(f), Number(f.gallons) || 0, Number(f.cost) || 0, f.odometer ?? "", f.notes || ""])
     );
     const lines = [
       "Rig Log report — " + title,
@@ -1777,7 +1817,7 @@
     services.forEach((s) => lines.push(`${s.date}  ${eqName(s.equipmentId)}  ${s.title}  ${money(s.cost)}`));
     if (!services.length) lines.push("(none)");
     lines.push("", "FUEL");
-    fuel.forEach((f) => lines.push(`${f.date}  ${eqName(f.equipmentId)}  ${fmtNum(f.gallons, 2)} gal  ${money(f.cost)}`));
+    fuel.forEach((f) => lines.push(`${f.date}  ${eqName(f.equipmentId)}  ${fillTypeLabel(f)}  ${fmtNum(f.gallons, 2)} gal  ${money(f.cost)}`));
     if (!fuel.length) lines.push("(none)");
     return { title, services, fuel, svcTotal, fuelTotal, svcSheet, fuelSheet, lines };
   }
@@ -1795,7 +1835,7 @@
     table += `<p class="small muted">Services ${money(rep.svcTotal)} · Fuel ${money(rep.fuelTotal)} · Total ${money(rep.svcTotal + rep.fuelTotal)}</p>`;
     table += "<table><thead><tr><th>Date</th><th>Equipment</th><th>Item</th><th>Cost</th></tr></thead><tbody>";
     rep.services.forEach((s) => { table += `<tr><td>${esc(s.date)}</td><td>${esc(eqName(s.equipmentId))}</td><td>${esc(s.title)}</td><td>${money(s.cost)}</td></tr>`; });
-    rep.fuel.forEach((f) => { table += `<tr><td>${esc(f.date)}</td><td>${esc(eqName(f.equipmentId))}</td><td>Fuel ${fmtNum(f.gallons, 2)} gal</td><td>${money(f.cost)}</td></tr>`; });
+    rep.fuel.forEach((f) => { table += `<tr><td>${esc(f.date)}</td><td>${esc(eqName(f.equipmentId))}</td><td>Fuel ${fmtNum(f.gallons, 2)} gal · ${esc(fillTypeLabel(f))}</td><td>${money(f.cost)}</td></tr>`; });
     table += "</tbody></table></div>";
     return `<p class="lede">Download a PDF, Excel, or CSV report. Everything is built on this device.</p>
       <label class="field">Equipment<select id="report-eq">${opts}</select></label>
@@ -2361,6 +2401,7 @@
     f.cost = numOrNull(fd.get("cost")) || 0;
     f.odometer = numOrNull(fd.get("odometer"));
     f.notes = String(fd.get("notes") || "").trim();
+    f.fillType = readFillType(fd.get("fillType"));
     if (isNew) state.fuel.push(f);
     const eq = findEq(f.equipmentId);
     if (eq && f.odometer != null) eq.mileage = f.odometer;
@@ -2993,7 +3034,7 @@
         preview.innerHTML = `<h3>${esc(rep.title)}</h3><p class="small muted">Services ${money(rep.svcTotal)} · Fuel ${money(rep.fuelTotal)} · Total ${money(rep.svcTotal + rep.fuelTotal)}</p>
           <table><thead><tr><th>Date</th><th>Equipment</th><th>Item</th><th>Cost</th></tr></thead><tbody>${
             rep.services.map((s) => `<tr><td>${esc(s.date)}</td><td>${esc(eqName(s.equipmentId))}</td><td>${esc(s.title)}</td><td>${money(s.cost)}</td></tr>`).join("") +
-            rep.fuel.map((f) => `<tr><td>${esc(f.date)}</td><td>${esc(eqName(f.equipmentId))}</td><td>Fuel ${fmtNum(f.gallons, 2)} gal</td><td>${money(f.cost)}</td></tr>`).join("")
+            rep.fuel.map((f) => `<tr><td>${esc(f.date)}</td><td>${esc(eqName(f.equipmentId))}</td><td>Fuel ${fmtNum(f.gallons, 2)} gal · ${esc(fillTypeLabel(f))}</td><td>${money(f.cost)}</td></tr>`).join("")
           }</tbody></table>`;
       }
       void main; void body;
