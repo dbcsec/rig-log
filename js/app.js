@@ -7,6 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
+  const APP_VERSION = "1.1.1"; // keep in step with CACHE in sw.js (rig-log-v7)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -1834,7 +1835,10 @@
     </div>
     <div class="card">
       <h2>Reset</h2>
-      <button class="btn danger secondary" data-action="reset-data">Delete all local data</button>
+      <div class="reset-row">
+        <button class="btn danger secondary" data-action="reset-data">Delete all local data</button>
+        <span class="app-version muted small" aria-label="Rig Log version ${esc(APP_VERSION)}">V ${esc(APP_VERSION)}</span>
+      </div>
     </div>`;
   }
 
@@ -1855,7 +1859,8 @@
     items.forEach((it, i) => {
       html += `<a class="menu-item" href="${it[0]}" style="${i === 0 ? "border-top:0" : ""}"><span class="ico">${ICON.more}</span><span class="grow"><span class="name">${esc(it[1])}</span><div class="meta">${esc(it[2])}</div></span></a>`;
     });
-    return html + "</div>";
+    html += "</div>";
+    return html + `<p class="app-version more-version muted small" aria-label="Rig Log version ${esc(APP_VERSION)}">V ${esc(APP_VERSION)}</p>`;
   }
 
 
@@ -1989,7 +1994,8 @@
     const snap = snapshotState();
     const written = await storeStaged(staged);
     if (!written) return; // notice already shown
-    const e = isNew ? { id: uid(), photos: [], documents: [], createdAt: Date.now() } : findEq(form.dataset.id);
+    if (isNew && findEq(form.dataset.token)) { go("#/equipment/" + form.dataset.token); return; }
+    const e = isNew ? { id: form.dataset.token || uid(), photos: [], documents: [], createdAt: Date.now() } : findEq(form.dataset.id);
     e.name = name;
     e.category = String(fd.get("category") || "RV");
     e.year = String(fd.get("year") || "").trim();
@@ -2017,8 +2023,9 @@
 
   async function addServiceFromForm(form) {
     const fd = new FormData(form);
+    if (form.dataset.token && findService(form.dataset.token)) { go("#/services/" + form.dataset.token); return; }
     const s = {
-      id: uid(),
+      id: form.dataset.token || uid(),
       equipmentId: String(fd.get("equipmentId") || ""),
       reminderId: String(fd.get("reminderId") || "") || null,
       title: String(fd.get("title") || "").trim(),
@@ -2063,7 +2070,8 @@
     if (!title || !equipmentId) { toast("Title and equipment are required."); return; }
     if (!dueDate && dueMileage == null && dueHours == null) { toast("Set a due date, mileage, or hours."); return; }
     const snap = snapshotState();
-    const r = isNew ? { id: uid(), createdAt: Date.now(), completed: false } : findReminder(form.dataset.id);
+    if (isNew && form.dataset.token && findReminder(form.dataset.token)) { go("#/reminders"); return; }
+    const r = isNew ? { id: form.dataset.token || uid(), createdAt: Date.now(), completed: false } : findReminder(form.dataset.id);
     r.title = title;
     r.equipmentId = equipmentId;
     r.type = String(fd.get("type") || "date");
@@ -2080,8 +2088,22 @@
     go("#/reminders");
   }
 
+  const completing = new Set();
   async function completeReminder(id, withService) {
+    if (!findReminder(id) || completing.has(id)) return;
+    completing.add(id);
+    try { await completeReminderOnce(id, withService); } finally { completing.delete(id); }
+  }
+  async function completeReminderOnce(id, withService) {
     if (!findReminder(id)) return;
+    {
+      // Already finished today? Don't log a second copy (repeating reminders stay on the list).
+      const rr = findReminder(id);
+      if (rr.lastDoneDate === todayStr() && state.services.some((s) => s.reminderId === id && s.date === todayStr())) {
+        toast("Already marked done today.");
+        return;
+      }
+    }
     const snap = snapshotState();
     const r = findReminder(id);
     const log = withService !== false;
@@ -2118,7 +2140,8 @@
     const title = String(fd.get("title") || "").trim();
     if (!title) { toast("Please title this task."); return; }
     const snap = snapshotState();
-    const t = isNew ? { id: uid(), createdAt: Date.now() } : findTask(form.dataset.id);
+    if (isNew && form.dataset.token && findTask(form.dataset.token)) { go("#/tasks"); return; }
+    const t = isNew ? { id: form.dataset.token || uid(), createdAt: Date.now() } : findTask(form.dataset.id);
     t.title = title;
     t.status = String(fd.get("status") || "todo");
     t.priority = String(fd.get("priority") || "medium");
@@ -2141,7 +2164,8 @@
     const gallons = numOrNull(fd.get("gallons"));
     if (!equipmentId || gallons == null) { toast("Equipment and gallons are required."); return; }
     const snap = snapshotState();
-    const f = isNew ? { id: uid(), createdAt: Date.now() } : state.fuel.find((x) => x.id === form.dataset.id);
+    if (isNew && form.dataset.token && findFuel(form.dataset.token)) { go("#/fuel"); return; }
+    const f = isNew ? { id: form.dataset.token || uid(), createdAt: Date.now() } : state.fuel.find((x) => x.id === form.dataset.id);
     f.equipmentId = equipmentId;
     f.date = String(fd.get("date") || todayStr());
     f.gallons = gallons;
@@ -2423,6 +2447,8 @@
   }
 
   /* ---------------- events ---------------- */
+  const BUSY_DISABLE = new Set(["complete-reminder", "quick-service", "delete-equipment", "delete-service", "delete-reminder",
+    "delete-task", "delete-fuel", "remove-media", "load-sample", "reset-data", "clear-license", "buy", "add-equipment", "delete-member"]);
   function onClick(ev) {
     const nav = ev.target.closest("[data-nav]");
     if (nav) {
@@ -2435,7 +2461,17 @@
     if (!btn) return;
     const action = btn.getAttribute("data-action");
     const id = btn.getAttribute("data-id");
-    handleAction(action, id, btn, ev);
+    // Ignore repeat taps on a button whose action is still running.
+    if (btn.dataset.busy === "1") { ev.preventDefault(); return; }
+    btn.dataset.busy = "1";
+    if (BUSY_DISABLE.has(action)) btn.disabled = true;
+    Promise.resolve(handleAction(action, id, btn, ev)).catch((err) => {
+      console.error(err);
+      showSaveError(err);
+    }).finally(() => {
+      delete btn.dataset.busy;
+      if (btn.isConnected) btn.disabled = false;
+    });
   }
 
   async function handleAction(action, id, btn, ev) {
@@ -2654,6 +2690,12 @@
     const form = ev.target.closest("form");
     if (!form) return;
     ev.preventDefault();
+    // One save at a time per form: repeat taps while a save is running are ignored.
+    if (form.dataset.busy === "1") return;
+    form.dataset.busy = "1";
+    if (!form.dataset.token) form.dataset.token = uid(); // new records use this as their id, so a repeat can never add a second one
+    const submitBtns = [...form.querySelectorAll('[type="submit"]')];
+    submitBtns.forEach((b) => { b.disabled = true; });
     const kind = form.getAttribute("data-form");
     try {
       if (kind === "equipment") await addEquipmentFromForm(form);
@@ -2681,6 +2723,9 @@
       console.error(err);
       if (["equipment", "service", "reminder", "task", "fuel", "redeem", "team-add"].includes(kind)) showSaveError(err);
       else toast(err.message || "Could not save that.", 5000);
+    } finally {
+      delete form.dataset.busy;
+      submitBtns.forEach((b) => { if (b.isConnected) b.disabled = false; });
     }
   }
 

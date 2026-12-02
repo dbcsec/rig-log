@@ -726,3 +726,8 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
 .cal-day.selected { background: var(--green-100); border-color: var(--green-800); font-weight: 750; }
 .cal-panel { margin-top: 12px; }
 .cal-event .chip { text-transform: capitalize; }
+
+/* App version */
+.reset-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+.app-version { white-space: nowrap; }
+.more-version { text-align: center; margin: 14px 0 0; }
