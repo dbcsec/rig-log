@@ -1197,7 +1197,7 @@
       let prices = "";
       if (t.price) {
         prices = `<div class="price">${money(t.price.monthly)}/mo
-          <span class="alt">or ${money(t.price.yearly)}/yr · or ${money(t.price.lifetime)} one-time</span></div>`;
+          <span class="alt">or ${money(t.price.yearly)}/yr${t.price.lifetime ? ` · or ${money(t.price.lifetime)} one-time` : ""}</span></div>`;
       } else {
         prices = `<div class="price">$0</div>`;
       }
@@ -1207,7 +1207,7 @@
         buys = `<div class="btn-row">
           <button class="btn small" data-action="buy" data-tier="${key}" data-plan="monthly">Buy monthly</button>
           <button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="yearly">Buy yearly</button>
-          <button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="lifetime">Buy one-time</button>
+          ${t.price.lifetime ? `<button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="lifetime">Buy one-time</button>` : ""}
         </div>`;
         if (!Commerce.checkoutConfigured(key, "monthly")) {
           buys += `<p class="help">Checkout links are placeholders until you add your Gumroad URLs in js/config.js. See GUMROAD.md.</p>`;

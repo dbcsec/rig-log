@@ -670,12 +670,11 @@ window.RIG_LOG_SINGLE = true;
           "Everything in Free",
           "Best for a personal rig and a toad or generator",
         ],
-        price: { monthly: 4.99, yearly: 39, lifetime: 24.99 },
-        productIds: ["PRO_PRODUCT_ID", "PRO_LIFETIME_PRODUCT_ID"],
+        price: { monthly: 4.99, yearly: 39 },
+        productIds: ["HGuPKSpqy9rVvdKQjWrLHg=="],
         checkout: {
-          monthly: "https://gumroad.com/l/PRO_MONTHLY",
-          yearly: "https://gumroad.com/l/PRO_YEARLY",
-          lifetime: "https://gumroad.com/l/PRO_LIFETIME",
+          monthly: "https://securityinsider.gumroad.com/l/jlbbsw?recurrence=monthly",
+          yearly: "https://securityinsider.gumroad.com/l/jlbbsw?recurrence=yearly",
         },
       },
       fleet: {
@@ -688,12 +687,11 @@ window.RIG_LOG_SINGLE = true;
           "Printable PDF and Excel reports",
           "Everything in Pro",
         ],
-        price: { monthly: 19.99, yearly: 179, lifetime: 99 },
-        productIds: ["FLEET_PRODUCT_ID", "FLEET_LIFETIME_PRODUCT_ID"],
+        price: { monthly: 19.99, yearly: 179 },
+        productIds: ["uDi-2JVS8JTZm5h7FLqYIw=="],
         checkout: {
-          monthly: "https://gumroad.com/l/FLEET_MONTHLY",
-          yearly: "https://gumroad.com/l/FLEET_YEARLY",
-          lifetime: "https://gumroad.com/l/FLEET_LIFETIME",
+          monthly: "https://securityinsider.gumroad.com/l/upfqsv?recurrence=monthly",
+          yearly: "https://securityinsider.gumroad.com/l/upfqsv?recurrence=yearly",
         },
       },
     },
@@ -2890,7 +2888,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       let prices = "";
       if (t.price) {
         prices = `<div class="price">${money(t.price.monthly)}/mo
-          <span class="alt">or ${money(t.price.yearly)}/yr · or ${money(t.price.lifetime)} one-time</span></div>`;
+          <span class="alt">or ${money(t.price.yearly)}/yr${t.price.lifetime ? ` · or ${money(t.price.lifetime)} one-time` : ""}</span></div>`;
       } else {
         prices = `<div class="price">$0</div>`;
       }
@@ -2900,7 +2898,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         buys = `<div class="btn-row">
           <button class="btn small" data-action="buy" data-tier="${key}" data-plan="monthly">Buy monthly</button>
           <button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="yearly">Buy yearly</button>
-          <button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="lifetime">Buy one-time</button>
+          ${t.price.lifetime ? `<button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="lifetime">Buy one-time</button>` : ""}
         </div>`;
         if (!Commerce.checkoutConfigured(key, "monthly")) {
           buys += `<p class="help">Checkout links are placeholders until you add your Gumroad URLs in js/config.js. See GUMROAD.md.</p>`;
