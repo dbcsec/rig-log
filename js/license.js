@@ -106,10 +106,10 @@
 
   async function verify(code) {
     const p = parse(code);
-    if (!p) return { ok: false, error: "That code is not the right format." };
+    if (!p) return { ok: false, error: "That key wasn\u2019t recognized. Check it matches the key in your Gumroad receipt." };
     const expected = await signToken(p.tier, p.token);
     if (!timingSafeEqual(expected, p.sig)) {
-      return { ok: false, error: "That code is not valid." };
+      return { ok: false, error: "That key wasn\u2019t recognized. Check it matches the key in your Gumroad receipt." };
     }
     return { ok: true, tier: p.tier, token: p.token };
   }

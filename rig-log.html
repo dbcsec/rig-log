@@ -192,7 +192,7 @@ button { cursor: pointer; background: none; border: none; }
 .toast {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   background: var(--ink);
   color: var(--cream);
@@ -321,7 +321,7 @@ button { cursor: pointer; background: none; border: none; }
   border-color: var(--green-200);
 }
 .btn.danger { background: var(--danger); }
-.btn.small { min-height: 40px; padding: 0 12px; font-size: 0.85rem; }
+.btn.small { min-height: 44px; padding: 0 12px; font-size: 0.85rem; }
 .btn.block { width: 100%; }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .btn-row .btn { flex: 1; }
@@ -482,7 +482,11 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.82re
 
 /* QR */
 .qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px; }
-.qr-wrap canvas, .qr-wrap img { background: #fff; padding: 8px; border-radius: 8px; }
+.qr-wrap { max-width: 100%; }
+.qr-wrap canvas, .qr-wrap img { background: #fff; padding: 8px; border-radius: 8px; max-width: 100%; height: auto; }
+.qr-label { width: 100%; text-align: center; overflow-wrap: anywhere; word-break: break-word; line-height: 1.4; }
+.qr-label .qr-name { font-weight: 700; }
+.qr-label .qr-url { font-size: 0.75rem; }
 
 /* Photos / docs */
 .media-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -533,7 +537,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.82re
 }
 .seg button {
   flex: 1;
-  min-height: 38px;
+  min-height: 44px;
   border-radius: 10px;
   font-weight: 650;
   font-size: 0.85rem;
@@ -585,7 +589,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
 @media print {
   body { overflow: auto; background: #fff; }
   #app { max-width: none; height: auto; display: block; }
-  .app-header, .tabbar, .fab, .btn-row, .no-print { display: none !important; }
+  .app-header, .tabbar, .fab, .btn-row, .report-actions, .no-print { display: none !important; }
   .main { padding: 0; overflow: visible; }
   .card, .report { box-shadow: none; border: none; }
 }
@@ -688,14 +692,14 @@ a.stat-link:focus-visible { outline: 2px solid var(--green-800); outline-offset:
 /* Files: photos, documents */
 .media-item { position: relative; display: inline-flex; align-items: center; gap: 6px; margin: 0 6px 6px 0; }
 .media-item.doc { display: flex; flex-wrap: wrap; }
-.photo-btn { padding: 0; border-radius: 8px; line-height: 0; min-width: 40px; min-height: 40px; }
+.photo-btn { padding: 0; border-radius: 8px; line-height: 0; min-width: 44px; min-height: 44px; }
 .photo-btn:active, .doc-chip:active, .doc-open:active { transform: scale(0.97); }
 .photo-btn:focus-visible, .doc-chip:focus-visible, .doc-open:focus-visible, .media-rm:focus-visible { outline: 2px solid var(--green-800); outline-offset: 2px; }
 .photo-thumb.missing { opacity: .35; }
-.doc-chip { min-height: 40px; cursor: pointer; text-align: left; }
-.doc-open { min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-size: 0.8rem; font-weight: 650; }
-.media-rm { min-width: 40px; min-height: 40px; border-radius: 8px; color: var(--danger); font-weight: 700; }
-.media-item:not(.doc) .media-rm { position: absolute; top: -8px; right: -8px; min-width: 32px; min-height: 32px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); }
+.doc-chip { min-height: 44px; cursor: pointer; text-align: left; }
+.doc-open { min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-size: 0.8rem; font-weight: 650; }
+.media-rm { min-width: 44px; min-height: 44px; border-radius: 8px; color: var(--danger); font-weight: 700; }
+.media-item:not(.doc) .media-rm { position: absolute; top: -14px; right: -14px; min-width: 44px; min-height: 44px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); }
 
 /* Cross-links: stretched main link, secondary links stay separately tappable (never nested) */
 .x-item, .x-card { position: relative; }
@@ -704,7 +708,7 @@ a.stat-link:focus-visible { outline: 2px solid var(--green-800); outline-offset:
 .x-item .grow, .x-card .grow { flex: 1; min-width: 0; }
 .x-item .meta { color: var(--muted); font-size: 0.82rem; }
 .x-main {
-  display: flex; align-items: center; min-height: 40px;
+  display: flex; align-items: center; min-height: 44px;
   font-weight: 650; color: inherit; text-decoration: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -723,10 +727,10 @@ a.stat-link:focus-visible { outline: 2px solid var(--green-800); outline-offset:
 .x-link:active { opacity: .6; }
 .x-link:focus-visible { outline: 2px solid var(--green-800); outline-offset: -2px; border-radius: 6px; }
 .x-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 2px; font-size: 0.85rem; }
-.x-linkbar { margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 40px; font-size: 0.88rem; }
+.x-linkbar { margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; font-size: 0.88rem; }
 .card h2 .x-link { margin: -10px -6px; font-size: inherit; text-decoration: none; }
 .card h2 .x-link::after { content: " \203A"; }
-a.hbar.x-row { color: inherit; text-decoration: none; min-height: 40px; cursor: pointer; border-radius: 8px; padding: 0 4px; margin: 0 -4px; -webkit-tap-highlight-color: transparent; }
+a.hbar.x-row { color: inherit; text-decoration: none; min-height: 44px; cursor: pointer; border-radius: 8px; padding: 0 4px; margin: 0 -4px; -webkit-tap-highlight-color: transparent; }
 a.hbar.x-row:active { background: var(--green-50); }
 a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset: 1px; }
 .task.x-card .meta { margin-top: 2px; }
@@ -734,7 +738,7 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
 
 /* Calendar tap targets */
 .cal-nav { min-width: 44px; font-size: 1.3rem; }
-.cal-day { min-height: 48px; min-width: 40px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .08s ease, background .15s ease; }
+.cal-day { min-height: 48px; min-width: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .08s ease, background .15s ease; }
 .cal-day:not(.out):hover { background: var(--green-50); }
 .cal-day:not(.out):active { transform: scale(0.94); background: var(--green-100); }
 .cal-day:focus-visible { outline: 2px solid var(--green-800); outline-offset: 1px; }
@@ -746,6 +750,34 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
 .reset-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
 .app-version { white-space: nowrap; }
 .more-version { text-align: center; margin: 14px 0 0; }
+
+/* Whole-row links with a chevron */
+.chev { align-self: center; flex-shrink: 0; color: var(--muted); font-size: 1.5rem; line-height: 1; font-weight: 600; padding: 0 2px; }
+.x-item .x-main, .x-card .x-main { min-height: 44px; }
+.q-item.x-card:has(.x-main:active), .x-item:has(.x-main:active) { background: var(--green-100); }
+.x-card { transition: background .12s ease; }
+.welcome h2 { margin-bottom: 6px; }
+.welcome .btn-row { margin-top: 14px; }
+
+.task-actions { align-items: center; }
+.save-note { min-width: 64px; }
+.save-note.error { color: var(--danger); font-weight: 650; }
+
+.install-card { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-color: var(--green-200); background: var(--green-50); }
+.install-card .grow { flex: 1; min-width: 180px; }
+
+.form-error { color: var(--danger); background: var(--danger-bg); border-radius: var(--radius-sm); padding: 10px 12px; margin: 0 0 10px; font-size: 0.92rem; font-weight: 600; }
+.form-error[hidden] { display: none; }
+.toast { display: flex; align-items: center; gap: 12px; width: max-content; }
+.toast.has-action { pointer-events: auto; padding-right: 6px; border-radius: 14px; }
+.toast .toast-btn { min-height: 44px; min-width: 56px; padding: 0 14px; border-radius: 10px; font-weight: 750; color: inherit; text-decoration: underline; }
+
+.report-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+.report-actions .btn { width: 100%; white-space: normal; text-align: center; line-height: 1.2; padding-top: 6px; padding-bottom: 6px; }
+
+/* Danger buttons that are "secondary" were dark text on solid red; make them a clear red outline */
+.btn.danger.secondary { background: var(--card); color: var(--danger); border-color: var(--danger); }
+[data-theme="dark"] .btn.danger.secondary { color: #f97066; border-color: #f97066; }
 
   </style>
 </head>
@@ -926,10 +958,10 @@ window.RIG_LOG_SINGLE = true;
 
   async function verify(code) {
     const p = parse(code);
-    if (!p) return { ok: false, error: "That code is not the right format." };
+    if (!p) return { ok: false, error: "That key wasn\u2019t recognized. Check it matches the key in your Gumroad receipt." };
     const expected = await signToken(p.tier, p.token);
     if (!timingSafeEqual(expected, p.sig)) {
-      return { ok: false, error: "That code is not valid." };
+      return { ok: false, error: "That key wasn\u2019t recognized. Check it matches the key in your Gumroad receipt." };
     }
     return { ok: true, tier: p.tier, token: p.token };
   }
@@ -1041,7 +1073,8 @@ window.RIG_LOG_SINGLE = true;
     const useProxy = !!(g.proxyUrl && String(g.proxyUrl).trim());
     const url = useProxy ? String(g.proxyUrl).trim() : (g.verifyUrl || "https://api.gumroad.com/v2/licenses/verify");
     const increment = g.incrementUsesCount ? "true" : "false";
-    let lastError = "That license key is not valid.";
+    const FRIENDLY_KEY_ERROR = "That key wasn\u2019t recognized. Check it matches the key in your Gumroad receipt.";
+    let lastError = FRIENDLY_KEY_ERROR;
     let networkError = false;
 
     const tryOne = async (product_id) => {
@@ -1072,7 +1105,7 @@ window.RIG_LOG_SINGLE = true;
             key,
           };
         }
-        if (data.message) lastError = data.message;
+        // Gumroad's own wording ("That license does not exist for the provided product.") is confusing; keep the friendly line.
       }
     } catch (err) {
       networkError = true;
@@ -1236,13 +1269,25 @@ window.RIG_LOG_SINGLE = true;
     return (c ^ 0xffffffff) >>> 0;
   }
 
+  // Compression is optional. The old version wrote to the stream before anything was reading from it,
+  // which could stall forever on bigger files and made "Download Excel" hang. Now we read and write at
+  // the same time, give up after 2 seconds, and fall back to storing the file uncompressed.
   async function deflateRaw(bytes) {
     if (typeof CompressionStream === "undefined") return null;
-    const cs = new CompressionStream("deflate-raw");
-    const writer = cs.writable.getWriter();
-    await writer.write(bytes);
-    await writer.close();
-    return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+    try {
+      const work = (async () => {
+        const cs = new CompressionStream("deflate-raw");
+        const reading = new Response(cs.readable).arrayBuffer();
+        const writer = cs.writable.getWriter();
+        writer.write(bytes).catch(() => {});
+        writer.close().catch(() => {});
+        return new Uint8Array(await reading);
+      })();
+      const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 2000));
+      return await Promise.race([work, timeout]);
+    } catch (e) {
+      return null;
+    }
   }
 
   function u16(n) { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, n, true); return b; }
@@ -1255,6 +1300,9 @@ window.RIG_LOG_SINGLE = true;
     for (const p of parts) { out.set(p, o); o += p.length; }
     return out;
   }
+
+  const DOS_TIME = 0;
+  const DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1; // 2026-01-01; zip needs a valid date
 
   async function zipFiles(files) {
     // files: [{name, data: Uint8Array|string}]
@@ -1269,12 +1317,12 @@ window.RIG_LOG_SINGLE = true;
       let method = 8;
       if (!compressed || compressed.length >= data.length) { compressed = data; method = 0; }
       const local = concat([
-        u32(0x04034b50), u16(20), u16(0), u16(method), u16(0), u16(0),
+        u32(0x04034b50), u16(20), u16(0x0800), u16(method), u16(DOS_TIME), u16(DOS_DATE),
         u32(crc), u32(compressed.length), u32(data.length),
         u16(name.length), u16(0), name, compressed,
       ]);
       const central = concat([
-        u32(0x02014b50), u16(20), u16(20), u16(0), u16(method), u16(0), u16(0),
+        u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(method), u16(DOS_TIME), u16(DOS_DATE),
         u32(crc), u32(compressed.length), u32(data.length),
         u16(name.length), u16(0), u16(0), u16(0), u16(0), u32(0),
         u32(offset), name,
@@ -1307,7 +1355,7 @@ window.RIG_LOG_SINGLE = true;
         if (val == null || val === "") {
           out += `<c r="${cell}"/>`;
         } else if (typeof val === "number" && Number.isFinite(val)) {
-          out += `<c r="${cell}" t="n"><v>${val}</v></c>`;
+          out += `<c r="${cell}"><v>${val}</v></c>`;
         } else {
           out += `<c r="${cell}" t="inlineStr"><is><t>${xmlEscape(String(val))}</t></is></c>`;
         }
@@ -1335,11 +1383,15 @@ window.RIG_LOG_SINGLE = true;
     const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}
+<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>`;
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
     const ctypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
 <Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
 ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}
 </Types>`;
@@ -1352,15 +1404,38 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       { name: "_rels/.rels", data: rels },
       { name: "xl/workbook.xml", data: workbook },
       { name: "xl/_rels/workbook.xml.rels", data: wbRels },
+      { name: "xl/styles.xml", data: styles },
     ];
     sheets.forEach((s, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows) }));
     const bytes = await zipFiles(files);
     download(filename, new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    return bytes;
   }
 
   /* --- Minimal PDF (text, multipage) --- */
+  // PDF text uses the built-in Courier font with WinAnsi encoding (one byte per character). Fancy
+  // punctuation is mapped to its WinAnsi byte; anything the font cannot show becomes "?".
+  const WINANSI = {
+    "\u20AC": 0x80, "\u201A": 0x82, "\u0192": 0x83, "\u201E": 0x84, "\u2026": 0x85, "\u2020": 0x86, "\u2021": 0x87,
+    "\u02C6": 0x88, "\u2030": 0x89, "\u0160": 0x8a, "\u2039": 0x8b, "\u0152": 0x8c, "\u017D": 0x8e,
+    "\u2018": 0x91, "\u2019": 0x92, "\u201C": 0x93, "\u201D": 0x94, "\u2022": 0x95, "\u2013": 0x96, "\u2014": 0x97,
+    "\u02DC": 0x98, "\u2122": 0x99, "\u0161": 0x9a, "\u203A": 0x9b, "\u0153": 0x9c, "\u017E": 0x9e, "\u0178": 0x9f,
+    "\u2212": 0x2d, "\u00A0": 0x20, "\u2009": 0x20, "\u202F": 0x20, "\u2192": 0x2d, "\u00B7": 0xb7,
+  };
+  function winAnsi(s) {
+    let out = "";
+    for (const ch of String(s ?? "")) {
+      const c = ch.codePointAt(0);
+      if (c === 9 || c === 10 || c === 13) out += " ";
+      else if (c >= 0x20 && c < 0x7f) out += ch;
+      else if (WINANSI[ch] != null) out += String.fromCharCode(WINANSI[ch]);
+      else if (c >= 0xa0 && c <= 0xff) out += ch;
+      else out += "?";
+    }
+    return out;
+  }
   function pdfEscape(s) {
-    return String(s ?? "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    return winAnsi(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
   }
 
   function downloadPDF(filename, { title, lines, footer }) {
@@ -1388,7 +1463,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       stream += `1 0 0 1 ${margin} ${pageH - margin - 8} Tm\n(${pdfEscape(title || "Rig Log")}) Tj\n`;
       stream += "/F1 9 Tf\n0 -18 Td\n";
       const sub = footer || new Date().toLocaleDateString();
-      stream += `(${pdfEscape(sub)}  —  page ${pi + 1} of ${chunks.length}) Tj\n`;
+      stream += `(${pdfEscape(sub + "  \u2014  page " + (pi + 1) + " of " + chunks.length)}) Tj\n`;
       stream += `/F1 ${fontSize} Tf\n0 -20 Td\n`;
       chunk.forEach((ln, i) => {
         const t = String(ln ?? "").slice(0, 110);
@@ -1396,8 +1471,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         stream += `(${pdfEscape(t)}) Tj\n`;
       });
       stream += "ET\n";
-      const bytes = enc.encode(stream);
-      const cid = add(`<< /Length ${bytes.length} >>\nstream\n${stream}endstream`);
+      const cid = add(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
       contentIds.push(cid);
     });
 
@@ -1406,7 +1480,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       pageIds.push(pid);
     });
 
-    const fontId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>");
+    const fontId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
     void fontId;
     objects[1] = `<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map((id) => id + " 0 R").join(" ")}] >>`;
 
@@ -1423,7 +1497,11 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
     }
     pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-    download(filename, new Blob([pdf], { type: "application/pdf" }));
+    // Every character is already a single byte (0-255), so write the bytes straight out.
+    const out = new Uint8Array(pdf.length);
+    for (let i = 0; i < pdf.length; i++) out[i] = pdf.charCodeAt(i) & 0xff;
+    download(filename, new Blob([out], { type: "application/pdf" }));
+    return out;
   }
 
   global.RigExport = { download, toCSV, downloadCSV, toICS, downloadICS, downloadXLSX, downloadPDF, addDaysYmd };
@@ -1561,7 +1639,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const info = RS_BLOCKS[(version - 1) * 4 + ECC_INDEX[ecc]];
     const totalData = info[1] * info[2] + info[3] * info[4];
     const ccBits = version < 10 ? 8 : 16;
-    return totalData - Math.ceil((4 + ccBits) / 8) - 1;
+    return Math.floor((totalData * 8 - 4 - ccBits) / 8);
   }
 
   function pickVersion(text, ecc) {
@@ -1611,7 +1689,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         }
     }
     finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
-    for (let i = 0; i < n; i++) mod[6][i] = mod[i][6] = i % 2 === 0;
+    // Timing lines run only between the finder patterns (they used to overwrite the finders' edges).
+    for (let i = 8; i < n - 8; i++) mod[6][i] = mod[i][6] = i % 2 === 0;
     const ap = ALIGN_POS[version] || [];
     for (const r of ap) for (const c of ap) {
       if ((r < 8 && c < 8) || (r < 8 && c > n - 9) || (r > n - 9 && c < 8)) continue;
@@ -1650,17 +1729,17 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   function placeFormat(mod, ecc, mask) {
     const bits = BCH15((ECC_BITS[ecc] << 3) | mask);
     const n = mod.length;
-    for (let i = 0; i < 15; i++) {
-      const bit = (bits >> i) & 1;
-      // Copy 1: row 8 (skip timing col 6) then col 8 (skip timing row 6)
-      if (i < 6) mod[8][i] = bit;
-      else if (i < 8) mod[8][i + 1] = bit;
-      else if (i === 8) mod[7][8] = bit;
-      else mod[14 - i][8] = bit;
-      // Copy 2: col 8 from the bottom, then row 8 toward the right
-      if (i < 7) mod[n - 1 - i][8] = bit;
-      else mod[8][n - 15 + i] = bit;
-    }
+    const bit = (i) => ((bits >>> i) & 1) === 1;
+    // Copy 1, around the top-left finder (row, column).
+    for (let i = 0; i <= 5; i++) mod[i][8] = bit(i);
+    mod[7][8] = bit(6);
+    mod[8][8] = bit(7);
+    mod[8][7] = bit(8);
+    for (let i = 9; i < 15; i++) mod[8][14 - i] = bit(i);
+    // Copy 2, split between the top-right and bottom-left finders.
+    for (let i = 0; i < 8; i++) mod[8][n - 1 - i] = bit(i);
+    for (let i = 8; i < 15; i++) mod[n - 15 + i][8] = bit(i);
+    mod[n - 8][8] = true; // the always-dark module
   }
 
   function placeVersion(mod, version) {
@@ -1693,7 +1772,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
           }
           bitIdx++;
           if (maskFn(r, col)) bit ^= 1;
-          mod[r][col] = bit;
+          mod[r][col] = bit === 1;
           if (bitIdx >= totalBits && bitIdx > bytes.length * 8) {
             /* leftover remainder bits already 0 */
           }
@@ -1786,7 +1865,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = opts.light || "#ffffff";
     ctx.fillRect(0, 0, px, px);
-    ctx.fillStyle = opts.dark || "#14532d";
+    ctx.fillStyle = opts.dark || "#111111";
     for (let r = 0; r < n; r++)
       for (let c = 0; c < n; c++)
         if (qr.modules[r][c])
@@ -1807,13 +1886,13 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.1.1"; // keep in step with CACHE in sw.js (rig-log-v7)
+  const APP_VERSION = "1.2.0"; // keep in step with CACHE in sw.js (rig-log-v8)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
-  const DUE_SOON_DAYS = 14;
-  const DUE_SOON_MILES = 500;
-  const DUE_SOON_HOURS = 25;
+  const DUE_SOON_DAYS = 7;
+  const DUE_SOON_MILES = 250;
+  const DUE_SOON_HOURS = 10;
   const TABS = [
     { id: "home", href: "#/", label: "Home", icon: "home" },
     { id: "equipment", href: "#/equipment", label: "Rigs", icon: "rigs" },
@@ -2229,6 +2308,21 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     return ok;
   }
 
+  // Mileage/hours reminders used to keep the form's default due date (so they showed up on the calendar
+  // and in predictions on a date nobody chose). Clear it, but only when the reminder is by mileage/hours
+  // AND has its own mileage/hours target. Date reminders keep their dates.
+  function cleanReminderDates(st) {
+    let changed = 0;
+    (st.reminders || []).forEach((r) => {
+      if (!r || !r.dueDate) return;
+      if ((r.type === "mileage" && r.dueMileage != null) || (r.type === "hours" && r.dueHours != null)) {
+        r.dueDate = null;
+        changed++;
+      }
+    });
+    return changed;
+  }
+
   async function load() {
     let data;
     let readFailed = false;
@@ -2250,6 +2344,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         if (!Array.isArray(state[k])) state[k] = [];
       });
     } else state = base;
+    cleanReminderDates(state);
     applyTheme();
   }
 
@@ -2664,13 +2759,34 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (location.hash === h) render();
     else location.hash = h;
   }
-  function toast(msg, ms) {
+  let toastInfo = null; // { msg, action, until } so a toast survives the re-render that usually follows it
+  let toastAction = null;
+  function paintToast() {
     const el = document.getElementById("toast");
     if (!el) return;
-    el.textContent = msg;
+    if (!toastInfo || Date.now() >= toastInfo.until) { el.classList.remove("show", "has-action"); return; }
+    el.textContent = "";
+    const span = document.createElement("span");
+    span.textContent = toastInfo.msg;
+    el.appendChild(span);
+    if (toastInfo.action) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "toast-btn";
+      b.setAttribute("data-action", "toast-action");
+      b.textContent = toastInfo.action.label;
+      el.appendChild(b);
+    }
+    el.classList.toggle("has-action", !!toastInfo.action);
     el.classList.add("show");
+  }
+  function toast(msg, ms, action) {
+    const dur = ms || (action ? 8000 : 2400);
+    toastInfo = { msg, action: action || null, until: Date.now() + dur };
+    toastAction = action || null;
+    paintToast();
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), ms || 2400);
+    toastTimer = setTimeout(() => { toastInfo = null; toastAction = null; paintToast(); }, dur);
   }
 
   const TITLES = {
@@ -2770,6 +2886,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const e = findEq(id);
     return e ? xlink(hrefEq(e.id), e.name, "Open equipment " + e.name) : "";
   }
+  const CHEV = '<span class="chev" aria-hidden="true">\u203A</span>';
   function xmain(href, text, label) {
     return `<a class="x-main" href="${esc(href)}" aria-label="${esc(label || text)}">${esc(text)}</a>`;
   }
@@ -2859,43 +2976,61 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       licBanner = `<div class="banner danger">This license is no longer active. <button class="btn small ghost" data-nav="#/upgrade">See plans</button></div>`;
     }
 
-    let body = licBanner;
-    body += `<div class="row" style="margin-bottom:10px"><div class="chip">${esc(lim.label)} · ${lim.assets === Infinity ? "Unlimited" : lim.assets} asset${lim.assets === 1 ? "" : "s"}</div>
-      <button class="btn small ghost" data-nav="#/upgrade">Upgrade</button></div>`;
-    body += `<div class="cat-row">${chips}</div>`;
-    body += `<div class="stat-grid">
+    const statGrid = `<div class="stat-grid">
       <a class="stat stat-link" href="#/analytics" aria-label="This month: ${esc(money(thisSpend))}. Open analytics"><div class="lbl">This month</div><div class="val">${money(thisSpend)}</div><div class="sub">${deltaHtml}</div></a>
       <a class="stat stat-link ${overdueN ? "alert" : soonN ? "warn" : ""}" href="#/reminders" aria-label="Reminders: ${overdueN} overdue, ${soonN} due soon. Open reminders"><div class="lbl">Reminders</div><div class="val">${overdueN + soonN}</div><div class="sub">${overdueN} overdue · ${soonN} due soon</div></a>
       <a class="stat stat-link" href="#/tasks" aria-label="Open tasks: ${openTasks}. Open tasks"><div class="lbl">Open tasks</div><div class="val">${openTasks}</div><div class="sub">On the work queue</div></a>
       <a class="stat stat-link" href="#/equipment" aria-label="Equipment: ${state.equipment.length}. Open equipment"><div class="lbl">Equipment</div><div class="val">${state.equipment.length}</div><div class="sub">${lim.assets === Infinity ? "Unlimited plan" : `of ${lim.assets} on ${lim.label}`}</div></a>
     </div>`;
-    body += `<div class="card"><h2>6-month cost trend</h2>${barChart(trend, keys.map(monthLabel))}</div>`;
-    body += `<div class="card"><h2>Cost by equipment</h2>${byEq.length ? hbars(byEq) : '<p class="muted small">Log a service or fill-up to see this.</p>'}</div>`;
-    body += `<div class="card"><h2>Recent services</h2>`;
-    if (!recent.length) body += '<p class="muted small">No services logged yet.</p>';
-    recent.forEach((s) => {
-      body += `<div class="x-item">
-        <div class="grow">${xmain("#/services/" + s.id, s.title, "Open service " + s.title + ", " + prettyDate(s.date))}
-        <div class="meta">${eqLink(s.equipmentId) || esc(eqName(s.equipmentId))} · ${prettyDate(s.date)}</div></div>
-        <div class="strong num">${money(s.cost)}</div></div>`;
-    });
-    body += `</div>`;
-    body += `<div class="card"><h2>Fuel last 30 days</h2>
-      <div class="row"><div><div class="strong">${money(fuel.dollars)}</div><div class="meta muted small">${fmtNum(fuel.gallons, 1)} gallons</div></div>
-      <button class="btn small secondary" data-nav="#/fuel">View fuel</button></div></div>`;
+    let body = licBanner + installCard("banner");
+    if (!state.equipment.length) {
+      // First visit: a clean welcome instead of empty charts and zeros.
+      body += `<div class="card welcome">
+        <h2>Welcome to Rig Log</h2>
+        <p class="muted">Keep service, fuel, reminders and tasks for your RV, toad, generator or anything else in one place. Everything stays on this phone.</p>
+        <div class="btn-row">
+          <button class="btn" data-nav="#/equipment/new">Add equipment</button>
+          <button class="btn secondary" data-action="load-sample">Load sample data</button>
+        </div></div>`;
+      body += `<div class="row" style="margin-bottom:10px"><div class="chip">${esc(lim.label)} · ${lim.assets === Infinity ? "Unlimited" : lim.assets} asset${lim.assets === 1 ? "" : "s"}</div>
+        <button class="btn small ghost" data-nav="#/upgrade">Upgrade</button></div>`;
+      body += statGrid;
+      return body;
+    }
+    body += `<div class="row" style="margin-bottom:10px"><div class="chip">${esc(lim.label)} · ${lim.assets === Infinity ? "Unlimited" : lim.assets} asset${lim.assets === 1 ? "" : "s"}</div>
+      <button class="btn small ghost" data-nav="#/upgrade">Upgrade</button></div>`;
+    body += `<div class="cat-row">${chips}</div>`;
+    body += statGrid;
+    // Needs attention: every row opens its item. No buttons inside the rows.
     body += `<div class="card"><div class="row"><h2 style="margin:0">Needs attention</h2><button class="btn small" data-nav="#/services/new">Log service</button></div>`;
     if (!attention.length) body += '<p class="muted small" style="margin-top:8px">You are caught up.</p>';
     attention.forEach((it) => {
       body += `<div class="q-item x-card ${it.status}" style="margin-top:8px">
         <div class="grow">${xmain(it.href, it.title, "Open " + it.kind + " " + it.title)}
-        <div class="meta">${[it.equipmentId ? eqLink(it.equipmentId) : "", esc(it.detail || "")].filter(Boolean).join(" · ")}</div></div>
-        ${it.kind === "reminder" ? `<button class="btn small" data-action="quick-service" data-id="${it.id}" aria-label="Log service for ${esc(it.title)}">Log</button>` : ""}
+        <div class="meta">${[it.equipmentId ? eqLink(it.equipmentId) : "", esc(it.detail || "")].filter(Boolean).join(" · ")}</div></div>${CHEV}
       </div>`;
     });
     body += `</div>`;
-    if (!state.equipment.length) {
-      body += emptyBlock("Start your log", "Add your RV, toad, or generator — or load a sample to look around.", "#/equipment/new", "Add equipment");
-      body += `<button class="btn secondary block" data-action="load-sample">Load sample data</button>`;
+    // Events: one tappable row into the calendar.
+    const soonEvents = calendarEvents(todayStr(), addDays(todayStr(), 14));
+    body += `<div class="card"><div class="x-item"><div class="grow">${xmain("#/calendar", "Show events", "Open the calendar and events")}
+      <div class="meta">${soonEvents.length ? plural(soonEvents.length, "event") + " in the next 14 days" : "Nothing scheduled in the next 14 days"}</div></div>${CHEV}</div></div>`;
+    if (trend.some((v) => v > 0)) body += `<div class="card"><h2>6-month cost trend</h2>${barChart(trend, keys.map(monthLabel))}</div>`;
+    if (byEq.length) body += `<div class="card"><h2>Cost by equipment</h2>${hbars(byEq)}</div>`;
+    if (recent.length) {
+      body += `<div class="card"><h2>Recent services</h2>`;
+      recent.forEach((s) => {
+        body += `<div class="x-item">
+          <div class="grow">${xmain("#/services/" + s.id, s.title, "Open service " + s.title + ", " + prettyDate(s.date))}
+          <div class="meta">${eqLink(s.equipmentId) || esc(eqName(s.equipmentId))} · ${prettyDate(s.date)}</div></div>
+          <div class="strong num">${money(s.cost)}</div>${CHEV}</div>`;
+      });
+      body += `</div>`;
+    }
+    if (state.fuel.length) {
+      body += `<div class="card"><h2>Fuel last 30 days</h2>
+        <div class="x-item"><div class="grow">${xmain("#/fuel", money(fuel.dollars), "Open fuel log. " + money(fuel.dollars) + ", " + fmtNum(fuel.gallons, 1) + " gallons in the last 30 days")}
+        <div class="meta">${fmtNum(fuel.gallons, 1)} gallons</div></div>${CHEV}</div></div>`;
     }
     return body;
   }
@@ -2985,7 +3120,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (fleetOn()) {
       const payload = equipmentQrText(e);
       html += `<div class="card"><h2>QR code</h2><div class="qr-wrap" data-qr="${esc(payload)}"><canvas id="qr-${e.id}"></canvas>
-        <p class="muted small">${esc(payload).replace(/\n/g, " · ")}</p>
+        ${equipmentQrLabel(e)}
         <button class="btn small secondary" data-action="download-qr" data-id="${e.id}">Download PNG</button></div></div>`;
     } else {
       html += `<div class="card locked"><h2>QR code</h2><p class="locked-note">QR codes are a Fleet feature. <button class="btn small" data-nav="#/upgrade">Upgrade to Fleet</button></p></div>`;
@@ -3005,18 +3140,19 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     return html;
   }
 
+  // The code holds just the link, so any phone camera reads it as a link and offers to open it.
   function equipmentQrText(e) {
     const origin = (location.origin && location.origin !== "null") ? location.origin + location.pathname : "rig-log.html";
-    const lines = [
-      "Rig Log",
-      e.name,
-      [e.year, e.make, e.model, e.bodyType].filter(Boolean).join(" "),
-      e.vin ? "VIN: " + e.vin : "",
-      e.mileage != null ? "Miles: " + e.mileage : "",
-      e.hours != null ? "Hours: " + e.hours : "",
-      origin + "#/equipment/" + e.id,
-    ];
-    return lines.filter(Boolean).join("\n");
+    return origin + "#/equipment/" + e.id;
+  }
+
+  // Readable label shown under the code: wraps instead of running off the card.
+  function equipmentQrLabel(e) {
+    const desc = [e.year, e.make, e.model, e.bodyType].filter(Boolean).join(" ");
+    return `<div class="qr-label"><div class="qr-name">${esc(e.name)}</div>
+      ${desc ? `<div class="muted small">${esc(desc)}</div>` : ""}
+      ${e.vin ? `<div class="muted small">VIN ${esc(e.vin)}</div>` : ""}
+      <div class="muted small qr-url">${esc(equipmentQrText(e))}</div></div>`;
   }
 
   function viewServices() {
@@ -3099,14 +3235,26 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       });
       return s + "</div>";
     }
-    if (!list.length) html += emptyBlock("No reminders", "Track oil changes, inspections, and service intervals.", "#/reminders/new", "Add reminder");
-    else html += section("Overdue", overdue, "overdue") + section("Due soon", soon, "soon") + section("Upcoming", rest, "");
+    if (!list.length && !completedItems().length) html += emptyBlock("No reminders", "Track oil changes, inspections, and service intervals.", "#/reminders/new", "Add reminder");
+    else if (!list.length) html += `<div class="card"><p class="muted">Nothing is waiting on you.</p></div>`;
+    if (list.length) html += section("Overdue", overdue, "overdue") + section("Due soon", soon, "soon") + section("Upcoming", rest, "");
+    const done = completedItems();
+    if (done.length) {
+      html += `<details class="card completed" id="completed-section"><summary><span class="strong">Completed</span> <span class="muted small">(${done.length})</span></summary>`;
+      done.forEach((c) => {
+        html += `<div class="q-item x-card done">
+          <div class="grow">${xmain("#/reminders/" + c.reminderId, c.title, "Open reminder " + c.title)}<div class="meta">${eqLink(c.equipmentId) || esc(eqName(c.equipmentId))} · Done ${c.date ? esc(prettyDate(c.date)) : ""}</div></div>
+        </div>`;
+      });
+      html += "</details>";
+    }
     return html;
   }
 
   function viewReminderForm(edit) {
     if (!state.equipment.length) return emptyBlock("Add equipment first", "Reminders are tied to a rig.", "#/equipment/new", "Add equipment");
     const r = edit || { type: "date", dueDate: addDays(todayStr(), 30) };
+    const rtype = ["date", "mileage", "hours"].includes(r.type) ? r.type : "date";
     const bar = r.id ? linkBar([eqLink(r.equipmentId), lastServiceLink(r.equipmentId, r.title), xlink("#/predictions", "Predictions", "Open predictions")]) : "";
     return bar + `<form data-form="reminder" data-id="${esc(r.id || "")}">
       <label class="field">Title<input name="title" required value="${esc(r.title || "")}" placeholder="Oil change"></label>
@@ -3118,21 +3266,23 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
           <option value="hours" ${r.type === "hours" ? "selected" : ""}>Hours</option>
         </select>
       </label>
-      <label class="field">Due date<input type="date" name="dueDate" value="${esc(r.dueDate || "")}"></label>
-      <div class="form-grid">
-        <label class="field">Due mileage<input type="number" name="dueMileage" min="0" value="${r.dueMileage != null ? esc(r.dueMileage) : ""}"></label>
-        <label class="field">Due hours<input type="number" name="dueHours" min="0" step="0.1" value="${r.dueHours != null ? esc(r.dueHours) : ""}"></label>
+      <div data-rtype="date" ${rtype === "date" ? "" : "hidden"}>
+        <label class="field">Due date<input type="date" name="dueDate" value="${rtype === "date" ? esc(r.dueDate || "") : ""}"></label>
+        <label class="field">Repeat every (days), optional<input type="number" name="intervalDays" min="0" inputmode="numeric" value="${r.intervalDays != null ? esc(r.intervalDays) : ""}"></label>
       </div>
-      <p class="help">Optional intervals roll the next due date when you mark this done.</p>
-      <div class="form-grid">
-        <label class="field">Repeat every (days)<input type="number" name="intervalDays" min="0" value="${r.intervalDays != null ? esc(r.intervalDays) : ""}"></label>
-        <label class="field">Every (miles)<input type="number" name="intervalMiles" min="0" value="${r.intervalMiles != null ? esc(r.intervalMiles) : ""}"></label>
+      <div data-rtype="mileage" ${rtype === "mileage" ? "" : "hidden"}>
+        <label class="field">Due at mileage<input type="number" name="dueMileage" min="0" inputmode="numeric" value="${r.dueMileage != null ? esc(r.dueMileage) : ""}"></label>
+        <label class="field">Repeat every (miles), optional<input type="number" name="intervalMiles" min="0" inputmode="numeric" value="${r.intervalMiles != null ? esc(r.intervalMiles) : ""}"></label>
       </div>
-      <label class="field">Every (hours)<input type="number" name="intervalHours" min="0" step="0.1" value="${r.intervalHours != null ? esc(r.intervalHours) : ""}"></label>
+      <div data-rtype="hours" ${rtype === "hours" ? "" : "hidden"}>
+        <label class="field">Due at hours<input type="number" name="dueHours" min="0" step="0.1" inputmode="decimal" value="${r.dueHours != null ? esc(r.dueHours) : ""}"></label>
+        <label class="field">Repeat every (hours), optional<input type="number" name="intervalHours" min="0" step="0.1" inputmode="decimal" value="${r.intervalHours != null ? esc(r.intervalHours) : ""}"></label>
+      </div>
+      <p class="help">A repeat interval sets the next due point when you mark this done.</p>
       <label class="field">Notes<textarea name="notes">${esc(r.notes || "")}</textarea></label>
       <div class="btn-row">
         <button class="btn" type="submit">Save</button>
-        ${r.id ? `<button class="btn secondary" type="button" data-action="complete-reminder" data-id="${r.id}">Mark done</button>
+        ${r.id ? `${r.completed ? "" : `<button class="btn secondary" type="button" data-action="complete-reminder" data-id="${r.id}">Mark done</button>`}
                   <button class="btn danger secondary" type="button" data-action="delete-reminder" data-id="${r.id}">Delete</button>` : ""}
       </div>
     </form>`;
@@ -3164,7 +3314,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   function viewTaskForm(edit) {
     const t = edit || { status: "todo", priority: "medium", dueDate: "" };
     const bar = t.id && t.equipmentId ? linkBar([eqLink(t.equipmentId), lastServiceLink(t.equipmentId, "")]) : "";
-    return bar + `<form data-form="task" data-id="${esc(t.id || "")}">
+    return bar + `<form data-form="task" data-id="${esc(t.id || "")}"${t.id ? ' data-autosave="1"' : ""}>
       <label class="field">Title<input name="title" required value="${esc(t.title || "")}"></label>
       <div class="form-grid">
         <label class="field">Status<select name="status">
@@ -3182,10 +3332,16 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       <label class="field">Equipment<select name="equipmentId"><option value="">None</option>${eqOptions(t.equipmentId)}</select></label>
       ${fleetOn() ? `<label class="field">Assigned to<select name="assignedTo">${teamOptions(t.assignedTo)}</select></label>` : '<input type="hidden" name="assignedTo" value="">'}
       <label class="field">Notes<textarea name="notes">${esc(t.notes || "")}</textarea></label>
-      <div class="btn-row">
-        <button class="btn" type="submit">Save</button>
-        ${t.id ? `<button class="btn danger secondary" type="button" data-action="delete-task" data-id="${t.id}">Delete</button>` : ""}
+      ${t.id ? `<div class="btn-row task-actions">
+        ${t.status === "done"
+          ? `<button class="btn" type="button" data-action="task-reopen" data-id="${t.id}">Reopen</button>`
+          : `<button class="btn" type="button" data-action="task-done" data-id="${t.id}">Mark as done</button>`}
+        <button class="btn danger secondary" type="button" data-action="delete-task" data-id="${t.id}">Delete</button>
+        <span class="save-note muted small" id="task-save-note" role="status" aria-live="polite"></span>
       </div>
+      <p class="help">Changes save on their own.</p>` : `<div class="btn-row">
+        <button class="btn" type="submit">Add task</button>
+      </div>`}
     </form>`;
   }
 
@@ -3296,7 +3452,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       html += `<div class="q-item x-card ${it.status}">
         ${badge(it.status)}
         <div class="grow">${xmain(it.href, it.title, "Open " + it.kind + " " + it.title)}
-        <div class="meta">${[it.equipmentId ? eqLink(it.equipmentId) : "", esc(it.detail || ""), esc(it.kind)].filter(Boolean).join(" · ")}</div></div>
+        <div class="meta">${[it.equipmentId ? eqLink(it.equipmentId) : "", esc(it.detail || ""), esc(it.kind)].filter(Boolean).join(" · ")}</div></div>${CHEV}
       </div>`;
     });
     return html;
@@ -3520,11 +3676,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     rep.services.forEach((s) => { table += `<tr><td>${esc(s.date)}</td><td>${esc(eqName(s.equipmentId))}</td><td>${esc(s.title)}</td><td>${money(s.cost)}</td></tr>`; });
     rep.fuel.forEach((f) => { table += `<tr><td>${esc(f.date)}</td><td>${esc(eqName(f.equipmentId))}</td><td>Fuel ${fmtNum(f.gallons, 2)} gal</td><td>${money(f.cost)}</td></tr>`; });
     table += "</tbody></table></div>";
-    return `<p class="lede">Printable report, PDF, CSV, or Excel. Everything is built on this device.</p>
+    return `<p class="lede">Download a PDF, Excel, or CSV report. Everything is built on this device.</p>
       <label class="field">Equipment<select id="report-eq">${opts}</select></label>
-      <div class="btn-row">
-        <button class="btn small" data-action="report-print">Print / PDF</button>
-        <button class="btn small secondary" data-action="report-pdf">Download PDF</button>
+      <div class="report-actions">
+        <button class="btn small" data-action="report-pdf">Download PDF</button>
         <button class="btn small secondary" data-action="report-xlsx">Download Excel</button>
         <button class="btn small secondary" data-action="report-csv">Download CSV</button>
       </div>
@@ -3600,6 +3755,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
           <label class="field">Gumroad license key or offline unlock code
             <input name="code" required autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX or RIG-PRO-…">
           </label>
+          <p class="form-error" id="redeem-error" role="alert" hidden></p>
           <button class="btn block" type="submit">Activate</button>
         </form>
         <p class="help" style="margin-top:8px">Gumroad keys are checked online (uses are not incremented). Offline codes work without a network. You can clear a license in Settings.</p>
@@ -3608,7 +3764,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 
   function viewSettings() {
     const n = state.equipment.length + state.services.length + state.reminders.length + state.tasks.length + state.fuel.length;
-    return `<div class="card">
+    return installCard("settings") + `<div class="card">
       <div class="row"><div><div class="strong">Dark mode</div><div class="muted small">Easy on the eyes at the campground.</div></div>
         <button class="btn small secondary" data-action="toggle-theme">${state.settings.darkMode ? "On" : "Off"}</button></div>
       <hr class="sep">
@@ -3642,6 +3798,32 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     </div>`;
   }
 
+  /* ---------------- install to home screen ---------------- */
+  function isStandalone() {
+    try { if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true; } catch (e) { /* ignore */ }
+    return window.navigator.standalone === true;
+  }
+  function isIOS() {
+    const ua = navigator.userAgent || "";
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  function installDismissed() { try { return localStorage.getItem("riglog-install-dismissed") === "1"; } catch (e) { return false; } }
+  // Android/Chrome: a real Install button once the browser says the app can be installed.
+  // iPhone/iPad Safari has no install button, so show the steps. Hidden once installed.
+  function installCard(where) {
+    if (isStandalone() || !/^https?:$/.test(location.protocol)) return "";
+    if (where === "banner" && installDismissed()) return "";
+    let inner = "";
+    if (deferredInstall) {
+      inner = `<div class="grow"><strong>Install Rig Log</strong><div class="muted small">Add it to your home screen so it opens like an app and works offline.</div></div>
+        <button class="btn small" data-action="install-app">Install</button>`;
+    } else if (isIOS()) {
+      inner = `<div class="grow"><strong>Add Rig Log to your Home Screen</strong><div class="muted small">In Safari, tap the Share button, then \u201cAdd to Home Screen\u201d.</div></div>`;
+    } else return "";
+    const dismiss = where === "banner" ? `<button class="btn small ghost" data-action="dismiss-install" aria-label="Hide the install tip">Not now</button>` : "";
+    return `<div class="card install-card" data-install="${where}">${inner}${dismiss}</div>`;
+  }
+
   function viewMore() {
     const items = [
       ["#/services", "Services", "Log and browse work"],
@@ -3655,7 +3837,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       ["#/upgrade", "Upgrade", limits().label + " plan"],
       ["#/settings", "Settings", "Backup, theme, notifications"],
     ];
-    let html = '<div class="card menu">';
+    let html = installCard("more") + '<div class="card menu">';
     items.forEach((it, i) => {
       html += `<a class="menu-item" href="${it[0]}" style="${i === 0 ? "border-top:0" : ""}"><span class="ico">${ICON.more}</span><span class="grow"><span class="name">${esc(it[1])}</span><div class="meta">${esc(it[2])}</div></span></a>`;
     });
@@ -3708,11 +3890,12 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       <nav class="tabbar" aria-label="Primary">${tabHtml}</nav>
       <div class="toast" id="toast" role="status"></div>
     `;
+    paintToast();
     if (kind === "equipment-detail" && fleetOn()) {
       const e = findEq(rt.param);
       if (e && QR) {
         const canvas = document.getElementById("qr-" + e.id);
-        try { QR.drawCanvas(equipmentQrText(e), { canvas, scale: 5, margin: 2 }); } catch (err) { console.warn(err); }
+        try { QR.drawCanvas(equipmentQrText(e), { canvas, scale: 5, margin: 4 }); } catch (err) { console.warn(err); }
       }
     }
     const main = document.getElementById("main");
@@ -3864,23 +4047,28 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (!isNew && !findReminder(form.dataset.id)) return;
     const title = String(fd.get("title") || "").trim();
     const equipmentId = String(fd.get("equipmentId") || "");
-    const dueDate = String(fd.get("dueDate") || "") || null;
-    const dueMileage = numOrNull(fd.get("dueMileage"));
-    const dueHours = numOrNull(fd.get("dueHours"));
+    const type = ["date", "mileage", "hours"].includes(String(fd.get("type"))) ? String(fd.get("type")) : "date";
+    // Only the fields for the chosen "Remind by" are kept; the others are cleared so a leftover date
+    // (or mileage) can never show up on the calendar, in predictions, or in the .ics file.
+    const dueDate = type === "date" ? String(fd.get("dueDate") || "") || null : null;
+    const dueMileage = type === "mileage" ? numOrNull(fd.get("dueMileage")) : null;
+    const dueHours = type === "hours" ? numOrNull(fd.get("dueHours")) : null;
     if (!title || !equipmentId) { toast("Title and equipment are required."); return; }
-    if (!dueDate && dueMileage == null && dueHours == null) { toast("Set a due date, mileage, or hours."); return; }
+    if (type === "date" && !dueDate) { toast("Pick a due date."); return; }
+    if (type === "mileage" && dueMileage == null) { toast("Enter the mileage this is due at."); return; }
+    if (type === "hours" && dueHours == null) { toast("Enter the hours this is due at."); return; }
     const snap = snapshotState();
     if (isNew && form.dataset.token && findReminder(form.dataset.token)) { go("#/reminders"); return; }
-    const r = isNew ? { id: form.dataset.token || uid(), createdAt: Date.now(), completed: false } : findReminder(form.dataset.id);
+    const r = isNew ? { id: form.dataset.token || uid(), createdAt: Date.now(), completed: false, history: [] } : findReminder(form.dataset.id);
     r.title = title;
     r.equipmentId = equipmentId;
-    r.type = String(fd.get("type") || "date");
+    r.type = type;
     r.dueDate = dueDate;
     r.dueMileage = dueMileage;
     r.dueHours = dueHours;
-    r.intervalDays = numOrNull(fd.get("intervalDays"));
-    r.intervalMiles = numOrNull(fd.get("intervalMiles"));
-    r.intervalHours = numOrNull(fd.get("intervalHours"));
+    r.intervalDays = type === "date" ? numOrNull(fd.get("intervalDays")) : null;
+    r.intervalMiles = type === "mileage" ? numOrNull(fd.get("intervalMiles")) : null;
+    r.intervalHours = type === "hours" ? numOrNull(fd.get("intervalHours")) : null;
     r.notes = String(fd.get("notes") || "").trim();
     if (isNew) state.reminders.push(r);
     if (!(await commit(snap))) return;
@@ -3895,65 +4083,145 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     try { await completeReminderOnce(id, withService); } finally { completing.delete(id); }
   }
   async function completeReminderOnce(id, withService) {
-    if (!findReminder(id)) return;
-    {
-      // Already finished today? Don't log a second copy (repeating reminders stay on the list).
-      const rr = findReminder(id);
-      if (rr.lastDoneDate === todayStr() && state.services.some((s) => s.reminderId === id && s.date === todayStr())) {
-        toast("Already marked done today.");
-        return;
-      }
+    const r = findReminder(id);
+    if (!r) return;
+    if (r.completed) { toast("That reminder is already done."); return; }
+    const today = todayStr();
+    // Already finished today? Don't log a second copy.
+    if (r.lastDoneDate === today && state.services.some((s) => s.reminderId === id && s.date === today)) {
+      toast("Already marked done today.");
+      return;
     }
     const snap = snapshotState();
-    const r = findReminder(id);
-    const log = withService !== false;
-    if (log) {
-      const cost = typicalCost(r.equipmentId, r.title) || 0;
-      const eq = findEq(r.equipmentId);
+    const before = JSON.parse(JSON.stringify(r)); // for Undo
+    const eq = findEq(r.equipmentId);
+    const type = ["date", "mileage", "hours"].includes(r.type) ? r.type : "date";
+    let serviceId = null;
+    if (withService !== false) {
       const s = {
-        id: uid(), equipmentId: r.equipmentId, reminderId: r.id, title: r.title, date: todayStr(),
-        cost, mileage: eq ? eq.mileage : null, hours: eq ? eq.hours : null,
+        id: uid(), equipmentId: r.equipmentId, reminderId: r.id, title: r.title, date: today,
+        cost: typicalCost(r.equipmentId, r.title) || 0, mileage: eq ? eq.mileage : null, hours: eq ? eq.hours : null,
         notes: "Logged when reminder was marked done.", photos: [], documents: [], createdAt: Date.now(),
       };
       state.services.push(s);
+      serviceId = s.id;
     }
-    const rolled = !!(r.intervalDays || r.intervalMiles || r.intervalHours);
-    if (r.intervalDays && r.dueDate) r.dueDate = addDays(todayStr(), r.intervalDays);
-    else if (r.intervalDays) r.dueDate = addDays(todayStr(), r.intervalDays);
-    if (r.intervalMiles && findEq(r.equipmentId) && findEq(r.equipmentId).mileage != null) {
-      r.dueMileage = Number(findEq(r.equipmentId).mileage) + r.intervalMiles;
-    } else if (r.intervalMiles && r.dueMileage != null) r.dueMileage = r.dueMileage + r.intervalMiles;
-    if (r.intervalHours && findEq(r.equipmentId) && findEq(r.equipmentId).hours != null) {
-      r.dueHours = Number(findEq(r.equipmentId).hours) + r.intervalHours;
-    } else if (r.intervalHours && r.dueHours != null) r.dueHours = r.dueHours + r.intervalHours;
+    // Remember the finished occurrence so it shows under Completed as "Done <date>".
+    if (!Array.isArray(r.history)) r.history = [];
+    r.history.push({ id: uid(), date: today, serviceId, dueDate: r.dueDate || null, dueMileage: r.dueMileage ?? null, dueHours: r.dueHours ?? null });
+    // Next occurrence, only for the kind of repeat this reminder uses.
+    let rolled = false;
+    if (r.intervalDays && type === "date") { r.dueDate = addDays(today, r.intervalDays); rolled = true; }
+    if (r.intervalMiles && type === "mileage") {
+      if (eq && eq.mileage != null) r.dueMileage = Number(eq.mileage) + r.intervalMiles;
+      else if (r.dueMileage != null) r.dueMileage = Number(r.dueMileage) + r.intervalMiles;
+      rolled = true;
+    }
+    if (r.intervalHours && type === "hours") {
+      if (eq && eq.hours != null) r.dueHours = Number(eq.hours) + r.intervalHours;
+      else if (r.dueHours != null) r.dueHours = Number(r.dueHours) + r.intervalHours;
+      rolled = true;
+    }
+    // A mileage/hours reminder must never keep a calendar date.
+    if (type !== "date") r.dueDate = null;
     if (!rolled) r.completed = true;
-    r.lastDoneDate = todayStr();
+    r.lastDoneDate = today;
     if (!(await commit(snap))) return;
-    toast(rolled ? "Marked done and rolled to the next due." : "Reminder done.");
+    toast(rolled ? "Marked done. Next one is set." : "Reminder done.", 8000, {
+      label: "Undo",
+      run: () => undoReminderDone(before, serviceId),
+    });
+    if (/^#\/reminders\/[^/]+/.test(location.hash)) go("#/reminders"); else render();
+  }
+
+  async function undoReminderDone(before, serviceId) {
+    const idx = state.reminders.findIndex((x) => x.id === before.id);
+    if (idx < 0) return;
+    const snap = snapshotState();
+    state.reminders[idx] = before;
+    if (serviceId) state.services = state.services.filter((s) => s.id !== serviceId);
+    if (!(await commit(snap))) return;
+    toast("Undone. The reminder is back.");
     render();
   }
 
-  async function addTaskFromForm(form) {
+  // Finished occurrences, newest first: every history entry, plus older one-time reminders marked done
+  // before history was kept.
+  function completedItems() {
+    const out = [];
+    state.reminders.forEach((r) => {
+      const h = Array.isArray(r.history) ? r.history : [];
+      h.forEach((x) => out.push({ key: x.id, reminderId: r.id, title: r.title, equipmentId: r.equipmentId, date: x.date, serviceId: x.serviceId }));
+      if (r.completed && !h.length) out.push({ key: r.id, reminderId: r.id, title: r.title, equipmentId: r.equipmentId, date: r.lastDoneDate || "", serviceId: null });
+    });
+    return out.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  }
+
+  function readTaskFields(form) {
     const fd = new FormData(form);
+    return {
+      title: String(fd.get("title") || "").trim(),
+      status: ["todo", "progress", "done"].includes(String(fd.get("status"))) ? String(fd.get("status")) : "todo",
+      priority: String(fd.get("priority") || "medium"),
+      dueDate: String(fd.get("dueDate") || "") || null,
+      equipmentId: String(fd.get("equipmentId") || "") || null,
+      assignedTo: String(fd.get("assignedTo") || "") || null,
+      notes: String(fd.get("notes") || "").trim(),
+    };
+  }
+  function applyTaskFields(t, f) {
+    const wasDone = t.status === "done";
+    Object.assign(t, { title: f.title, status: f.status, priority: f.priority, dueDate: f.dueDate, equipmentId: f.equipmentId, assignedTo: f.assignedTo, notes: f.notes });
+    if (f.status === "done") { if (!wasDone || !t.completedAt) t.completedAt = Date.now(); } // keep the first finish time
+    else delete t.completedAt;
+  }
+
+  async function addTaskFromForm(form) {
     const isNew = !form.dataset.id;
-    if (!isNew && !findTask(form.dataset.id)) return;
-    const title = String(fd.get("title") || "").trim();
-    if (!title) { toast("Please title this task."); return; }
+    if (!isNew) { // Enter pressed on an existing task: save it and go back to the list
+      if (await saveTaskEdits(form)) go("#/tasks");
+      return;
+    }
+    const f = readTaskFields(form);
+    if (!f.title) { toast("Please title this task."); return; }
     const snap = snapshotState();
-    if (isNew && form.dataset.token && findTask(form.dataset.token)) { go("#/tasks"); return; }
-    const t = isNew ? { id: form.dataset.token || uid(), createdAt: Date.now() } : findTask(form.dataset.id);
-    t.title = title;
-    t.status = String(fd.get("status") || "todo");
-    t.priority = String(fd.get("priority") || "medium");
-    t.dueDate = String(fd.get("dueDate") || "") || null;
-    t.equipmentId = String(fd.get("equipmentId") || "") || null;
-    t.assignedTo = String(fd.get("assignedTo") || "") || null;
-    t.notes = String(fd.get("notes") || "").trim();
-    if (t.status === "done") t.completedAt = Date.now();
-    if (isNew) state.tasks.push(t);
+    if (form.dataset.token && findTask(form.dataset.token)) { go("#/tasks"); return; }
+    const t = { id: form.dataset.token || uid(), createdAt: Date.now() };
+    applyTaskFields(t, f);
+    state.tasks.push(t);
     if (!(await commit(snap))) return;
-    toast("Task saved.");
+    toast("Task added.");
     go("#/tasks");
+  }
+
+  // Existing tasks save themselves. Saves run one after another so quick edits never overwrite each other.
+  let taskSaveChain = Promise.resolve(true);
+  function saveTaskEdits(form, overrides) {
+    const run = () => doSaveTaskEdits(form, overrides);
+    taskSaveChain = taskSaveChain.then(run, run);
+    return taskSaveChain;
+  }
+  function setTaskNote(text, isError) {
+    const n = document.getElementById("task-save-note");
+    if (!n) return;
+    n.textContent = text;
+    n.classList.toggle("error", !!isError);
+    clearTimeout(setTaskNote.timer);
+    if (text && !isError) setTaskNote.timer = setTimeout(() => { if (n.isConnected) n.textContent = ""; }, 2000);
+  }
+  async function doSaveTaskEdits(form, overrides) {
+    const t = findTask(form.dataset.id);
+    if (!t) return false;
+    // A form that has already been replaced on screen holds stale values: never let it overwrite newer data.
+    if (!overrides && !form.isConnected) return true;
+    const f = Object.assign(readTaskFields(form), overrides || {});
+    if (!f.title) { setTaskNote("Give the task a title to save.", true); return false; }
+    const snap = snapshotState();
+    applyTaskFields(t, f);
+    const ok = await commit(snap); // on failure the red save-error banner appears and the data is put back
+    if (ok) setTaskNote("Saved");
+    else setTaskNote("Not saved", true);
+    return ok;
   }
 
   async function addFuelFromForm(form) {
@@ -3984,7 +4252,13 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const fd = new FormData(form);
     const code = String(fd.get("code") || "").trim();
     const result = await Commerce.redeemCode(code);
-    if (!result.ok) { toast(result.error || "That code is not valid."); return; }
+    if (!result.ok) {
+      // Show the problem right under the box (a floating toast can cover the page text).
+      const msg = result.error || "That key wasn\u2019t recognized. Check it matches the key in your Gumroad receipt.";
+      const el = document.getElementById("redeem-error");
+      if (el) { el.textContent = msg; el.hidden = false; } else toast(msg, 5000);
+      return;
+    }
     const snap = snapshotState();
     state.settings.license = {
       tier: result.tier,
@@ -4114,6 +4388,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     next.settings = Object.assign(base.settings, data.settings || {});
     next.settings.license = Object.assign(base.settings.license, (data.settings || {}).license || {});
     ["equipment", "services", "reminders", "tasks", "fuel"].forEach((k) => { if (!Array.isArray(next[k])) next[k] = []; });
+    cleanReminderDates(next);
     const written = [];
     let dropped = 0;
     try {
@@ -4248,7 +4523,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 
   /* ---------------- events ---------------- */
   const BUSY_DISABLE = new Set(["complete-reminder", "quick-service", "delete-equipment", "delete-service", "delete-reminder",
-    "delete-task", "delete-fuel", "remove-media", "load-sample", "reset-data", "clear-license", "buy", "add-equipment", "delete-member"]);
+    "delete-task", "task-done", "task-reopen", "delete-fuel", "remove-media", "load-sample", "reset-data", "clear-license", "buy", "add-equipment", "delete-member"]);
   function onClick(ev) {
     const nav = ev.target.closest("[data-nav]");
     if (nav) {
@@ -4470,6 +4745,34 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         render();
         break;
       }
+      case "task-done": {
+        const form = btn.closest("form");
+        if (form && (await saveTaskEdits(form, { status: "done" }))) { toast("Task marked done."); go("#/tasks"); }
+        break;
+      }
+      case "task-reopen": {
+        const form = btn.closest("form");
+        if (form && (await saveTaskEdits(form, { status: "todo" }))) { toast("Task reopened."); render(); }
+        break;
+      }
+      case "install-app": {
+        const ev = deferredInstall;
+        if (!ev) { render(); break; }
+        deferredInstall = null;
+        try { await ev.prompt(); await ev.userChoice; } catch (e) { /* user closed it */ }
+        render();
+        break;
+      }
+      case "dismiss-install":
+        try { localStorage.setItem("riglog-install-dismissed", "1"); } catch (e) { /* ignore */ }
+        render();
+        break;
+      case "toast-action": {
+        const act = toastAction;
+        toastInfo = null; toastAction = null; paintToast();
+        if (act && act.run) await act.run();
+        break;
+      }
       case "report-print": await doReport("print"); break;
       case "report-pdf": await doReport("pdf"); break;
       case "report-xlsx": await doReport("xlsx"); break;
@@ -4477,7 +4780,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       case "download-qr": {
         const e = findEq(id);
         if (!e || !QR) return;
-        const canvas = QR.drawCanvas(equipmentQrText(e), { scale: 8, margin: 2 });
+        const canvas = QR.drawCanvas(equipmentQrText(e), { scale: 8, margin: 4 });
         canvas.toBlob((blob) => Export.download((e.name || "equipment") + "-qr.png", blob));
         break;
       }
@@ -4529,7 +4832,30 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     }
   }
 
+  // "Remind by" decides which due field is shown. The fields that no longer apply are hidden and emptied,
+  // so a leftover default date can't stick to a mileage or hours reminder.
+  function applyReminderType(form) {
+    const sel = form.querySelector('select[name="type"]');
+    if (!sel) return;
+    const type = sel.value;
+    form.querySelectorAll("[data-rtype]").forEach((box) => {
+      const show = box.getAttribute("data-rtype") === type;
+      box.hidden = !show;
+      if (!show) box.querySelectorAll("input").forEach((i) => { i.value = ""; });
+    });
+    const d = form.querySelector('input[name="dueDate"]');
+    if (type === "date" && d && !d.value) d.value = addDays(todayStr(), 30);
+  }
+
   function onChange(ev) {
+    const af = ev.target && ev.target.closest ? ev.target.closest('form[data-autosave="1"]') : null;
+    if (af && ev.target.name) {
+      const statusChanged = ev.target.name === "status";
+      saveTaskEdits(af).then((ok) => { if (ok && statusChanged && af.isConnected) render(); });
+    }
+    if (ev.target && ev.target.name === "type" && ev.target.closest && ev.target.closest('form[data-form="reminder"]')) {
+      applyReminderType(ev.target.closest("form"));
+    }
     if (ev.target && ev.target.id === "import-file" && ev.target.files && ev.target.files[0]) {
       const picked = ev.target.files[0];
       ev.target.value = "";
@@ -4597,6 +4923,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   window.addEventListener("online", () => { maybeReverify().then(() => render()); });
   function onInput(ev) {
     const t = ev.target;
+    if (t && t.closest && t.closest('form[data-form="redeem"]')) {
+      const el = document.getElementById("redeem-error");
+      if (el) el.hidden = true;
+    }
     if (!t || !t.name) return;
     const form = t.closest('form[data-form="equipment"]');
     if (!form) return;
@@ -4626,7 +4956,9 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredInstall = e;
+    if (document.getElementById("main")) render();
   });
+  window.addEventListener("appinstalled", () => { deferredInstall = null; if (document.getElementById("main")) render(); });
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !window.RIG_LOG_SINGLE) {
     var swUrl = new URL("sw.js", document.baseURI);

@@ -129,7 +129,7 @@
     const info = RS_BLOCKS[(version - 1) * 4 + ECC_INDEX[ecc]];
     const totalData = info[1] * info[2] + info[3] * info[4];
     const ccBits = version < 10 ? 8 : 16;
-    return totalData - Math.ceil((4 + ccBits) / 8) - 1;
+    return Math.floor((totalData * 8 - 4 - ccBits) / 8);
   }
 
   function pickVersion(text, ecc) {
@@ -179,7 +179,8 @@
         }
     }
     finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
-    for (let i = 0; i < n; i++) mod[6][i] = mod[i][6] = i % 2 === 0;
+    // Timing lines run only between the finder patterns (they used to overwrite the finders' edges).
+    for (let i = 8; i < n - 8; i++) mod[6][i] = mod[i][6] = i % 2 === 0;
     const ap = ALIGN_POS[version] || [];
     for (const r of ap) for (const c of ap) {
       if ((r < 8 && c < 8) || (r < 8 && c > n - 9) || (r > n - 9 && c < 8)) continue;
@@ -218,17 +219,17 @@
   function placeFormat(mod, ecc, mask) {
     const bits = BCH15((ECC_BITS[ecc] << 3) | mask);
     const n = mod.length;
-    for (let i = 0; i < 15; i++) {
-      const bit = (bits >> i) & 1;
-      // Copy 1: row 8 (skip timing col 6) then col 8 (skip timing row 6)
-      if (i < 6) mod[8][i] = bit;
-      else if (i < 8) mod[8][i + 1] = bit;
-      else if (i === 8) mod[7][8] = bit;
-      else mod[14 - i][8] = bit;
-      // Copy 2: col 8 from the bottom, then row 8 toward the right
-      if (i < 7) mod[n - 1 - i][8] = bit;
-      else mod[8][n - 15 + i] = bit;
-    }
+    const bit = (i) => ((bits >>> i) & 1) === 1;
+    // Copy 1, around the top-left finder (row, column).
+    for (let i = 0; i <= 5; i++) mod[i][8] = bit(i);
+    mod[7][8] = bit(6);
+    mod[8][8] = bit(7);
+    mod[8][7] = bit(8);
+    for (let i = 9; i < 15; i++) mod[8][14 - i] = bit(i);
+    // Copy 2, split between the top-right and bottom-left finders.
+    for (let i = 0; i < 8; i++) mod[8][n - 1 - i] = bit(i);
+    for (let i = 8; i < 15; i++) mod[n - 15 + i][8] = bit(i);
+    mod[n - 8][8] = true; // the always-dark module
   }
 
   function placeVersion(mod, version) {
@@ -261,7 +262,7 @@
           }
           bitIdx++;
           if (maskFn(r, col)) bit ^= 1;
-          mod[r][col] = bit;
+          mod[r][col] = bit === 1;
           if (bitIdx >= totalBits && bitIdx > bytes.length * 8) {
             /* leftover remainder bits already 0 */
           }
@@ -354,7 +355,7 @@
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = opts.light || "#ffffff";
     ctx.fillRect(0, 0, px, px);
-    ctx.fillStyle = opts.dark || "#14532d";
+    ctx.fillStyle = opts.dark || "#111111";
     for (let r = 0; r < n; r++)
       for (let c = 0; c < n; c++)
         if (qr.modules[r][c])

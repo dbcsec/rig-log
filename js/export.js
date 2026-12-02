@@ -100,13 +100,25 @@
     return (c ^ 0xffffffff) >>> 0;
   }
 
+  // Compression is optional. The old version wrote to the stream before anything was reading from it,
+  // which could stall forever on bigger files and made "Download Excel" hang. Now we read and write at
+  // the same time, give up after 2 seconds, and fall back to storing the file uncompressed.
   async function deflateRaw(bytes) {
     if (typeof CompressionStream === "undefined") return null;
-    const cs = new CompressionStream("deflate-raw");
-    const writer = cs.writable.getWriter();
-    await writer.write(bytes);
-    await writer.close();
-    return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+    try {
+      const work = (async () => {
+        const cs = new CompressionStream("deflate-raw");
+        const reading = new Response(cs.readable).arrayBuffer();
+        const writer = cs.writable.getWriter();
+        writer.write(bytes).catch(() => {});
+        writer.close().catch(() => {});
+        return new Uint8Array(await reading);
+      })();
+      const timeout = new Promise((resolve) => setTimeout(() => resolve(null), 2000));
+      return await Promise.race([work, timeout]);
+    } catch (e) {
+      return null;
+    }
   }
 
   function u16(n) { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, n, true); return b; }
@@ -119,6 +131,9 @@
     for (const p of parts) { out.set(p, o); o += p.length; }
     return out;
   }
+
+  const DOS_TIME = 0;
+  const DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1; // 2026-01-01; zip needs a valid date
 
   async function zipFiles(files) {
     // files: [{name, data: Uint8Array|string}]
@@ -133,12 +148,12 @@
       let method = 8;
       if (!compressed || compressed.length >= data.length) { compressed = data; method = 0; }
       const local = concat([
-        u32(0x04034b50), u16(20), u16(0), u16(method), u16(0), u16(0),
+        u32(0x04034b50), u16(20), u16(0x0800), u16(method), u16(DOS_TIME), u16(DOS_DATE),
         u32(crc), u32(compressed.length), u32(data.length),
         u16(name.length), u16(0), name, compressed,
       ]);
       const central = concat([
-        u32(0x02014b50), u16(20), u16(20), u16(0), u16(method), u16(0), u16(0),
+        u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(method), u16(DOS_TIME), u16(DOS_DATE),
         u32(crc), u32(compressed.length), u32(data.length),
         u16(name.length), u16(0), u16(0), u16(0), u16(0), u32(0),
         u32(offset), name,
@@ -171,7 +186,7 @@
         if (val == null || val === "") {
           out += `<c r="${cell}"/>`;
         } else if (typeof val === "number" && Number.isFinite(val)) {
-          out += `<c r="${cell}" t="n"><v>${val}</v></c>`;
+          out += `<c r="${cell}"><v>${val}</v></c>`;
         } else {
           out += `<c r="${cell}" t="inlineStr"><is><t>${xmlEscape(String(val))}</t></is></c>`;
         }
@@ -199,11 +214,15 @@
     const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}
+<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>`;
+    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
     const ctypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
 <Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
 ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}
 </Types>`;
@@ -216,15 +235,38 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       { name: "_rels/.rels", data: rels },
       { name: "xl/workbook.xml", data: workbook },
       { name: "xl/_rels/workbook.xml.rels", data: wbRels },
+      { name: "xl/styles.xml", data: styles },
     ];
     sheets.forEach((s, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows) }));
     const bytes = await zipFiles(files);
     download(filename, new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    return bytes;
   }
 
   /* --- Minimal PDF (text, multipage) --- */
+  // PDF text uses the built-in Courier font with WinAnsi encoding (one byte per character). Fancy
+  // punctuation is mapped to its WinAnsi byte; anything the font cannot show becomes "?".
+  const WINANSI = {
+    "\u20AC": 0x80, "\u201A": 0x82, "\u0192": 0x83, "\u201E": 0x84, "\u2026": 0x85, "\u2020": 0x86, "\u2021": 0x87,
+    "\u02C6": 0x88, "\u2030": 0x89, "\u0160": 0x8a, "\u2039": 0x8b, "\u0152": 0x8c, "\u017D": 0x8e,
+    "\u2018": 0x91, "\u2019": 0x92, "\u201C": 0x93, "\u201D": 0x94, "\u2022": 0x95, "\u2013": 0x96, "\u2014": 0x97,
+    "\u02DC": 0x98, "\u2122": 0x99, "\u0161": 0x9a, "\u203A": 0x9b, "\u0153": 0x9c, "\u017E": 0x9e, "\u0178": 0x9f,
+    "\u2212": 0x2d, "\u00A0": 0x20, "\u2009": 0x20, "\u202F": 0x20, "\u2192": 0x2d, "\u00B7": 0xb7,
+  };
+  function winAnsi(s) {
+    let out = "";
+    for (const ch of String(s ?? "")) {
+      const c = ch.codePointAt(0);
+      if (c === 9 || c === 10 || c === 13) out += " ";
+      else if (c >= 0x20 && c < 0x7f) out += ch;
+      else if (WINANSI[ch] != null) out += String.fromCharCode(WINANSI[ch]);
+      else if (c >= 0xa0 && c <= 0xff) out += ch;
+      else out += "?";
+    }
+    return out;
+  }
   function pdfEscape(s) {
-    return String(s ?? "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    return winAnsi(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
   }
 
   function downloadPDF(filename, { title, lines, footer }) {
@@ -252,7 +294,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       stream += `1 0 0 1 ${margin} ${pageH - margin - 8} Tm\n(${pdfEscape(title || "Rig Log")}) Tj\n`;
       stream += "/F1 9 Tf\n0 -18 Td\n";
       const sub = footer || new Date().toLocaleDateString();
-      stream += `(${pdfEscape(sub)}  —  page ${pi + 1} of ${chunks.length}) Tj\n`;
+      stream += `(${pdfEscape(sub + "  \u2014  page " + (pi + 1) + " of " + chunks.length)}) Tj\n`;
       stream += `/F1 ${fontSize} Tf\n0 -20 Td\n`;
       chunk.forEach((ln, i) => {
         const t = String(ln ?? "").slice(0, 110);
@@ -260,8 +302,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         stream += `(${pdfEscape(t)}) Tj\n`;
       });
       stream += "ET\n";
-      const bytes = enc.encode(stream);
-      const cid = add(`<< /Length ${bytes.length} >>\nstream\n${stream}endstream`);
+      const cid = add(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
       contentIds.push(cid);
     });
 
@@ -270,7 +311,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       pageIds.push(pid);
     });
 
-    const fontId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>");
+    const fontId = add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
     void fontId;
     objects[1] = `<< /Type /Pages /Count ${pageIds.length} /Kids [${pageIds.map((id) => id + " 0 R").join(" ")}] >>`;
 
@@ -287,7 +328,11 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
     }
     pdf += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-    download(filename, new Blob([pdf], { type: "application/pdf" }));
+    // Every character is already a single byte (0-255), so write the bytes straight out.
+    const out = new Uint8Array(pdf.length);
+    for (let i = 0; i < pdf.length; i++) out[i] = pdf.charCodeAt(i) & 0xff;
+    download(filename, new Blob([out], { type: "application/pdf" }));
+    return out;
   }
 
   global.RigExport = { download, toCSV, downloadCSV, toICS, downloadICS, downloadXLSX, downloadPDF, addDaysYmd };

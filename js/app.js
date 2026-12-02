@@ -7,13 +7,13 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.1.1"; // keep in step with CACHE in sw.js (rig-log-v7)
+  const APP_VERSION = "1.2.0"; // keep in step with CACHE in sw.js (rig-log-v8)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
-  const DUE_SOON_DAYS = 14;
-  const DUE_SOON_MILES = 500;
-  const DUE_SOON_HOURS = 25;
+  const DUE_SOON_DAYS = 7;
+  const DUE_SOON_MILES = 250;
+  const DUE_SOON_HOURS = 10;
   const TABS = [
     { id: "home", href: "#/", label: "Home", icon: "home" },
     { id: "equipment", href: "#/equipment", label: "Rigs", icon: "rigs" },
@@ -429,6 +429,21 @@
     return ok;
   }
 
+  // Mileage/hours reminders used to keep the form's default due date (so they showed up on the calendar
+  // and in predictions on a date nobody chose). Clear it, but only when the reminder is by mileage/hours
+  // AND has its own mileage/hours target. Date reminders keep their dates.
+  function cleanReminderDates(st) {
+    let changed = 0;
+    (st.reminders || []).forEach((r) => {
+      if (!r || !r.dueDate) return;
+      if ((r.type === "mileage" && r.dueMileage != null) || (r.type === "hours" && r.dueHours != null)) {
+        r.dueDate = null;
+        changed++;
+      }
+    });
+    return changed;
+  }
+
   async function load() {
     let data;
     let readFailed = false;
@@ -450,6 +465,7 @@
         if (!Array.isArray(state[k])) state[k] = [];
       });
     } else state = base;
+    cleanReminderDates(state);
     applyTheme();
   }
 
@@ -864,13 +880,34 @@
     if (location.hash === h) render();
     else location.hash = h;
   }
-  function toast(msg, ms) {
+  let toastInfo = null; // { msg, action, until } so a toast survives the re-render that usually follows it
+  let toastAction = null;
+  function paintToast() {
     const el = document.getElementById("toast");
     if (!el) return;
-    el.textContent = msg;
+    if (!toastInfo || Date.now() >= toastInfo.until) { el.classList.remove("show", "has-action"); return; }
+    el.textContent = "";
+    const span = document.createElement("span");
+    span.textContent = toastInfo.msg;
+    el.appendChild(span);
+    if (toastInfo.action) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "toast-btn";
+      b.setAttribute("data-action", "toast-action");
+      b.textContent = toastInfo.action.label;
+      el.appendChild(b);
+    }
+    el.classList.toggle("has-action", !!toastInfo.action);
     el.classList.add("show");
+  }
+  function toast(msg, ms, action) {
+    const dur = ms || (action ? 8000 : 2400);
+    toastInfo = { msg, action: action || null, until: Date.now() + dur };
+    toastAction = action || null;
+    paintToast();
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), ms || 2400);
+    toastTimer = setTimeout(() => { toastInfo = null; toastAction = null; paintToast(); }, dur);
   }
 
   const TITLES = {
@@ -970,6 +1007,7 @@
     const e = findEq(id);
     return e ? xlink(hrefEq(e.id), e.name, "Open equipment " + e.name) : "";
   }
+  const CHEV = '<span class="chev" aria-hidden="true">\u203A</span>';
   function xmain(href, text, label) {
     return `<a class="x-main" href="${esc(href)}" aria-label="${esc(label || text)}">${esc(text)}</a>`;
   }
@@ -1059,43 +1097,61 @@
       licBanner = `<div class="banner danger">This license is no longer active. <button class="btn small ghost" data-nav="#/upgrade">See plans</button></div>`;
     }
 
-    let body = licBanner;
-    body += `<div class="row" style="margin-bottom:10px"><div class="chip">${esc(lim.label)} · ${lim.assets === Infinity ? "Unlimited" : lim.assets} asset${lim.assets === 1 ? "" : "s"}</div>
-      <button class="btn small ghost" data-nav="#/upgrade">Upgrade</button></div>`;
-    body += `<div class="cat-row">${chips}</div>`;
-    body += `<div class="stat-grid">
+    const statGrid = `<div class="stat-grid">
       <a class="stat stat-link" href="#/analytics" aria-label="This month: ${esc(money(thisSpend))}. Open analytics"><div class="lbl">This month</div><div class="val">${money(thisSpend)}</div><div class="sub">${deltaHtml}</div></a>
       <a class="stat stat-link ${overdueN ? "alert" : soonN ? "warn" : ""}" href="#/reminders" aria-label="Reminders: ${overdueN} overdue, ${soonN} due soon. Open reminders"><div class="lbl">Reminders</div><div class="val">${overdueN + soonN}</div><div class="sub">${overdueN} overdue · ${soonN} due soon</div></a>
       <a class="stat stat-link" href="#/tasks" aria-label="Open tasks: ${openTasks}. Open tasks"><div class="lbl">Open tasks</div><div class="val">${openTasks}</div><div class="sub">On the work queue</div></a>
       <a class="stat stat-link" href="#/equipment" aria-label="Equipment: ${state.equipment.length}. Open equipment"><div class="lbl">Equipment</div><div class="val">${state.equipment.length}</div><div class="sub">${lim.assets === Infinity ? "Unlimited plan" : `of ${lim.assets} on ${lim.label}`}</div></a>
     </div>`;
-    body += `<div class="card"><h2>6-month cost trend</h2>${barChart(trend, keys.map(monthLabel))}</div>`;
-    body += `<div class="card"><h2>Cost by equipment</h2>${byEq.length ? hbars(byEq) : '<p class="muted small">Log a service or fill-up to see this.</p>'}</div>`;
-    body += `<div class="card"><h2>Recent services</h2>`;
-    if (!recent.length) body += '<p class="muted small">No services logged yet.</p>';
-    recent.forEach((s) => {
-      body += `<div class="x-item">
-        <div class="grow">${xmain("#/services/" + s.id, s.title, "Open service " + s.title + ", " + prettyDate(s.date))}
-        <div class="meta">${eqLink(s.equipmentId) || esc(eqName(s.equipmentId))} · ${prettyDate(s.date)}</div></div>
-        <div class="strong num">${money(s.cost)}</div></div>`;
-    });
-    body += `</div>`;
-    body += `<div class="card"><h2>Fuel last 30 days</h2>
-      <div class="row"><div><div class="strong">${money(fuel.dollars)}</div><div class="meta muted small">${fmtNum(fuel.gallons, 1)} gallons</div></div>
-      <button class="btn small secondary" data-nav="#/fuel">View fuel</button></div></div>`;
+    let body = licBanner + installCard("banner");
+    if (!state.equipment.length) {
+      // First visit: a clean welcome instead of empty charts and zeros.
+      body += `<div class="card welcome">
+        <h2>Welcome to Rig Log</h2>
+        <p class="muted">Keep service, fuel, reminders and tasks for your RV, toad, generator or anything else in one place. Everything stays on this phone.</p>
+        <div class="btn-row">
+          <button class="btn" data-nav="#/equipment/new">Add equipment</button>
+          <button class="btn secondary" data-action="load-sample">Load sample data</button>
+        </div></div>`;
+      body += `<div class="row" style="margin-bottom:10px"><div class="chip">${esc(lim.label)} · ${lim.assets === Infinity ? "Unlimited" : lim.assets} asset${lim.assets === 1 ? "" : "s"}</div>
+        <button class="btn small ghost" data-nav="#/upgrade">Upgrade</button></div>`;
+      body += statGrid;
+      return body;
+    }
+    body += `<div class="row" style="margin-bottom:10px"><div class="chip">${esc(lim.label)} · ${lim.assets === Infinity ? "Unlimited" : lim.assets} asset${lim.assets === 1 ? "" : "s"}</div>
+      <button class="btn small ghost" data-nav="#/upgrade">Upgrade</button></div>`;
+    body += `<div class="cat-row">${chips}</div>`;
+    body += statGrid;
+    // Needs attention: every row opens its item. No buttons inside the rows.
     body += `<div class="card"><div class="row"><h2 style="margin:0">Needs attention</h2><button class="btn small" data-nav="#/services/new">Log service</button></div>`;
     if (!attention.length) body += '<p class="muted small" style="margin-top:8px">You are caught up.</p>';
     attention.forEach((it) => {
       body += `<div class="q-item x-card ${it.status}" style="margin-top:8px">
         <div class="grow">${xmain(it.href, it.title, "Open " + it.kind + " " + it.title)}
-        <div class="meta">${[it.equipmentId ? eqLink(it.equipmentId) : "", esc(it.detail || "")].filter(Boolean).join(" · ")}</div></div>
-        ${it.kind === "reminder" ? `<button class="btn small" data-action="quick-service" data-id="${it.id}" aria-label="Log service for ${esc(it.title)}">Log</button>` : ""}
+        <div class="meta">${[it.equipmentId ? eqLink(it.equipmentId) : "", esc(it.detail || "")].filter(Boolean).join(" · ")}</div></div>${CHEV}
       </div>`;
     });
     body += `</div>`;
-    if (!state.equipment.length) {
-      body += emptyBlock("Start your log", "Add your RV, toad, or generator — or load a sample to look around.", "#/equipment/new", "Add equipment");
-      body += `<button class="btn secondary block" data-action="load-sample">Load sample data</button>`;
+    // Events: one tappable row into the calendar.
+    const soonEvents = calendarEvents(todayStr(), addDays(todayStr(), 14));
+    body += `<div class="card"><div class="x-item"><div class="grow">${xmain("#/calendar", "Show events", "Open the calendar and events")}
+      <div class="meta">${soonEvents.length ? plural(soonEvents.length, "event") + " in the next 14 days" : "Nothing scheduled in the next 14 days"}</div></div>${CHEV}</div></div>`;
+    if (trend.some((v) => v > 0)) body += `<div class="card"><h2>6-month cost trend</h2>${barChart(trend, keys.map(monthLabel))}</div>`;
+    if (byEq.length) body += `<div class="card"><h2>Cost by equipment</h2>${hbars(byEq)}</div>`;
+    if (recent.length) {
+      body += `<div class="card"><h2>Recent services</h2>`;
+      recent.forEach((s) => {
+        body += `<div class="x-item">
+          <div class="grow">${xmain("#/services/" + s.id, s.title, "Open service " + s.title + ", " + prettyDate(s.date))}
+          <div class="meta">${eqLink(s.equipmentId) || esc(eqName(s.equipmentId))} · ${prettyDate(s.date)}</div></div>
+          <div class="strong num">${money(s.cost)}</div>${CHEV}</div>`;
+      });
+      body += `</div>`;
+    }
+    if (state.fuel.length) {
+      body += `<div class="card"><h2>Fuel last 30 days</h2>
+        <div class="x-item"><div class="grow">${xmain("#/fuel", money(fuel.dollars), "Open fuel log. " + money(fuel.dollars) + ", " + fmtNum(fuel.gallons, 1) + " gallons in the last 30 days")}
+        <div class="meta">${fmtNum(fuel.gallons, 1)} gallons</div></div>${CHEV}</div></div>`;
     }
     return body;
   }
@@ -1185,7 +1241,7 @@
     if (fleetOn()) {
       const payload = equipmentQrText(e);
       html += `<div class="card"><h2>QR code</h2><div class="qr-wrap" data-qr="${esc(payload)}"><canvas id="qr-${e.id}"></canvas>
-        <p class="muted small">${esc(payload).replace(/\n/g, " · ")}</p>
+        ${equipmentQrLabel(e)}
         <button class="btn small secondary" data-action="download-qr" data-id="${e.id}">Download PNG</button></div></div>`;
     } else {
       html += `<div class="card locked"><h2>QR code</h2><p class="locked-note">QR codes are a Fleet feature. <button class="btn small" data-nav="#/upgrade">Upgrade to Fleet</button></p></div>`;
@@ -1205,18 +1261,19 @@
     return html;
   }
 
+  // The code holds just the link, so any phone camera reads it as a link and offers to open it.
   function equipmentQrText(e) {
     const origin = (location.origin && location.origin !== "null") ? location.origin + location.pathname : "rig-log.html";
-    const lines = [
-      "Rig Log",
-      e.name,
-      [e.year, e.make, e.model, e.bodyType].filter(Boolean).join(" "),
-      e.vin ? "VIN: " + e.vin : "",
-      e.mileage != null ? "Miles: " + e.mileage : "",
-      e.hours != null ? "Hours: " + e.hours : "",
-      origin + "#/equipment/" + e.id,
-    ];
-    return lines.filter(Boolean).join("\n");
+    return origin + "#/equipment/" + e.id;
+  }
+
+  // Readable label shown under the code: wraps instead of running off the card.
+  function equipmentQrLabel(e) {
+    const desc = [e.year, e.make, e.model, e.bodyType].filter(Boolean).join(" ");
+    return `<div class="qr-label"><div class="qr-name">${esc(e.name)}</div>
+      ${desc ? `<div class="muted small">${esc(desc)}</div>` : ""}
+      ${e.vin ? `<div class="muted small">VIN ${esc(e.vin)}</div>` : ""}
+      <div class="muted small qr-url">${esc(equipmentQrText(e))}</div></div>`;
   }
 
   function viewServices() {
@@ -1299,14 +1356,26 @@
       });
       return s + "</div>";
     }
-    if (!list.length) html += emptyBlock("No reminders", "Track oil changes, inspections, and service intervals.", "#/reminders/new", "Add reminder");
-    else html += section("Overdue", overdue, "overdue") + section("Due soon", soon, "soon") + section("Upcoming", rest, "");
+    if (!list.length && !completedItems().length) html += emptyBlock("No reminders", "Track oil changes, inspections, and service intervals.", "#/reminders/new", "Add reminder");
+    else if (!list.length) html += `<div class="card"><p class="muted">Nothing is waiting on you.</p></div>`;
+    if (list.length) html += section("Overdue", overdue, "overdue") + section("Due soon", soon, "soon") + section("Upcoming", rest, "");
+    const done = completedItems();
+    if (done.length) {
+      html += `<details class="card completed" id="completed-section"><summary><span class="strong">Completed</span> <span class="muted small">(${done.length})</span></summary>`;
+      done.forEach((c) => {
+        html += `<div class="q-item x-card done">
+          <div class="grow">${xmain("#/reminders/" + c.reminderId, c.title, "Open reminder " + c.title)}<div class="meta">${eqLink(c.equipmentId) || esc(eqName(c.equipmentId))} · Done ${c.date ? esc(prettyDate(c.date)) : ""}</div></div>
+        </div>`;
+      });
+      html += "</details>";
+    }
     return html;
   }
 
   function viewReminderForm(edit) {
     if (!state.equipment.length) return emptyBlock("Add equipment first", "Reminders are tied to a rig.", "#/equipment/new", "Add equipment");
     const r = edit || { type: "date", dueDate: addDays(todayStr(), 30) };
+    const rtype = ["date", "mileage", "hours"].includes(r.type) ? r.type : "date";
     const bar = r.id ? linkBar([eqLink(r.equipmentId), lastServiceLink(r.equipmentId, r.title), xlink("#/predictions", "Predictions", "Open predictions")]) : "";
     return bar + `<form data-form="reminder" data-id="${esc(r.id || "")}">
       <label class="field">Title<input name="title" required value="${esc(r.title || "")}" placeholder="Oil change"></label>
@@ -1318,21 +1387,23 @@
           <option value="hours" ${r.type === "hours" ? "selected" : ""}>Hours</option>
         </select>
       </label>
-      <label class="field">Due date<input type="date" name="dueDate" value="${esc(r.dueDate || "")}"></label>
-      <div class="form-grid">
-        <label class="field">Due mileage<input type="number" name="dueMileage" min="0" value="${r.dueMileage != null ? esc(r.dueMileage) : ""}"></label>
-        <label class="field">Due hours<input type="number" name="dueHours" min="0" step="0.1" value="${r.dueHours != null ? esc(r.dueHours) : ""}"></label>
+      <div data-rtype="date" ${rtype === "date" ? "" : "hidden"}>
+        <label class="field">Due date<input type="date" name="dueDate" value="${rtype === "date" ? esc(r.dueDate || "") : ""}"></label>
+        <label class="field">Repeat every (days), optional<input type="number" name="intervalDays" min="0" inputmode="numeric" value="${r.intervalDays != null ? esc(r.intervalDays) : ""}"></label>
       </div>
-      <p class="help">Optional intervals roll the next due date when you mark this done.</p>
-      <div class="form-grid">
-        <label class="field">Repeat every (days)<input type="number" name="intervalDays" min="0" value="${r.intervalDays != null ? esc(r.intervalDays) : ""}"></label>
-        <label class="field">Every (miles)<input type="number" name="intervalMiles" min="0" value="${r.intervalMiles != null ? esc(r.intervalMiles) : ""}"></label>
+      <div data-rtype="mileage" ${rtype === "mileage" ? "" : "hidden"}>
+        <label class="field">Due at mileage<input type="number" name="dueMileage" min="0" inputmode="numeric" value="${r.dueMileage != null ? esc(r.dueMileage) : ""}"></label>
+        <label class="field">Repeat every (miles), optional<input type="number" name="intervalMiles" min="0" inputmode="numeric" value="${r.intervalMiles != null ? esc(r.intervalMiles) : ""}"></label>
       </div>
-      <label class="field">Every (hours)<input type="number" name="intervalHours" min="0" step="0.1" value="${r.intervalHours != null ? esc(r.intervalHours) : ""}"></label>
+      <div data-rtype="hours" ${rtype === "hours" ? "" : "hidden"}>
+        <label class="field">Due at hours<input type="number" name="dueHours" min="0" step="0.1" inputmode="decimal" value="${r.dueHours != null ? esc(r.dueHours) : ""}"></label>
+        <label class="field">Repeat every (hours), optional<input type="number" name="intervalHours" min="0" step="0.1" inputmode="decimal" value="${r.intervalHours != null ? esc(r.intervalHours) : ""}"></label>
+      </div>
+      <p class="help">A repeat interval sets the next due point when you mark this done.</p>
       <label class="field">Notes<textarea name="notes">${esc(r.notes || "")}</textarea></label>
       <div class="btn-row">
         <button class="btn" type="submit">Save</button>
-        ${r.id ? `<button class="btn secondary" type="button" data-action="complete-reminder" data-id="${r.id}">Mark done</button>
+        ${r.id ? `${r.completed ? "" : `<button class="btn secondary" type="button" data-action="complete-reminder" data-id="${r.id}">Mark done</button>`}
                   <button class="btn danger secondary" type="button" data-action="delete-reminder" data-id="${r.id}">Delete</button>` : ""}
       </div>
     </form>`;
@@ -1364,7 +1435,7 @@
   function viewTaskForm(edit) {
     const t = edit || { status: "todo", priority: "medium", dueDate: "" };
     const bar = t.id && t.equipmentId ? linkBar([eqLink(t.equipmentId), lastServiceLink(t.equipmentId, "")]) : "";
-    return bar + `<form data-form="task" data-id="${esc(t.id || "")}">
+    return bar + `<form data-form="task" data-id="${esc(t.id || "")}"${t.id ? ' data-autosave="1"' : ""}>
       <label class="field">Title<input name="title" required value="${esc(t.title || "")}"></label>
       <div class="form-grid">
         <label class="field">Status<select name="status">
@@ -1382,10 +1453,16 @@
       <label class="field">Equipment<select name="equipmentId"><option value="">None</option>${eqOptions(t.equipmentId)}</select></label>
       ${fleetOn() ? `<label class="field">Assigned to<select name="assignedTo">${teamOptions(t.assignedTo)}</select></label>` : '<input type="hidden" name="assignedTo" value="">'}
       <label class="field">Notes<textarea name="notes">${esc(t.notes || "")}</textarea></label>
-      <div class="btn-row">
-        <button class="btn" type="submit">Save</button>
-        ${t.id ? `<button class="btn danger secondary" type="button" data-action="delete-task" data-id="${t.id}">Delete</button>` : ""}
+      ${t.id ? `<div class="btn-row task-actions">
+        ${t.status === "done"
+          ? `<button class="btn" type="button" data-action="task-reopen" data-id="${t.id}">Reopen</button>`
+          : `<button class="btn" type="button" data-action="task-done" data-id="${t.id}">Mark as done</button>`}
+        <button class="btn danger secondary" type="button" data-action="delete-task" data-id="${t.id}">Delete</button>
+        <span class="save-note muted small" id="task-save-note" role="status" aria-live="polite"></span>
       </div>
+      <p class="help">Changes save on their own.</p>` : `<div class="btn-row">
+        <button class="btn" type="submit">Add task</button>
+      </div>`}
     </form>`;
   }
 
@@ -1496,7 +1573,7 @@
       html += `<div class="q-item x-card ${it.status}">
         ${badge(it.status)}
         <div class="grow">${xmain(it.href, it.title, "Open " + it.kind + " " + it.title)}
-        <div class="meta">${[it.equipmentId ? eqLink(it.equipmentId) : "", esc(it.detail || ""), esc(it.kind)].filter(Boolean).join(" · ")}</div></div>
+        <div class="meta">${[it.equipmentId ? eqLink(it.equipmentId) : "", esc(it.detail || ""), esc(it.kind)].filter(Boolean).join(" · ")}</div></div>${CHEV}
       </div>`;
     });
     return html;
@@ -1720,11 +1797,10 @@
     rep.services.forEach((s) => { table += `<tr><td>${esc(s.date)}</td><td>${esc(eqName(s.equipmentId))}</td><td>${esc(s.title)}</td><td>${money(s.cost)}</td></tr>`; });
     rep.fuel.forEach((f) => { table += `<tr><td>${esc(f.date)}</td><td>${esc(eqName(f.equipmentId))}</td><td>Fuel ${fmtNum(f.gallons, 2)} gal</td><td>${money(f.cost)}</td></tr>`; });
     table += "</tbody></table></div>";
-    return `<p class="lede">Printable report, PDF, CSV, or Excel. Everything is built on this device.</p>
+    return `<p class="lede">Download a PDF, Excel, or CSV report. Everything is built on this device.</p>
       <label class="field">Equipment<select id="report-eq">${opts}</select></label>
-      <div class="btn-row">
-        <button class="btn small" data-action="report-print">Print / PDF</button>
-        <button class="btn small secondary" data-action="report-pdf">Download PDF</button>
+      <div class="report-actions">
+        <button class="btn small" data-action="report-pdf">Download PDF</button>
         <button class="btn small secondary" data-action="report-xlsx">Download Excel</button>
         <button class="btn small secondary" data-action="report-csv">Download CSV</button>
       </div>
@@ -1800,6 +1876,7 @@
           <label class="field">Gumroad license key or offline unlock code
             <input name="code" required autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX or RIG-PRO-…">
           </label>
+          <p class="form-error" id="redeem-error" role="alert" hidden></p>
           <button class="btn block" type="submit">Activate</button>
         </form>
         <p class="help" style="margin-top:8px">Gumroad keys are checked online (uses are not incremented). Offline codes work without a network. You can clear a license in Settings.</p>
@@ -1808,7 +1885,7 @@
 
   function viewSettings() {
     const n = state.equipment.length + state.services.length + state.reminders.length + state.tasks.length + state.fuel.length;
-    return `<div class="card">
+    return installCard("settings") + `<div class="card">
       <div class="row"><div><div class="strong">Dark mode</div><div class="muted small">Easy on the eyes at the campground.</div></div>
         <button class="btn small secondary" data-action="toggle-theme">${state.settings.darkMode ? "On" : "Off"}</button></div>
       <hr class="sep">
@@ -1842,6 +1919,32 @@
     </div>`;
   }
 
+  /* ---------------- install to home screen ---------------- */
+  function isStandalone() {
+    try { if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) return true; } catch (e) { /* ignore */ }
+    return window.navigator.standalone === true;
+  }
+  function isIOS() {
+    const ua = navigator.userAgent || "";
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  function installDismissed() { try { return localStorage.getItem("riglog-install-dismissed") === "1"; } catch (e) { return false; } }
+  // Android/Chrome: a real Install button once the browser says the app can be installed.
+  // iPhone/iPad Safari has no install button, so show the steps. Hidden once installed.
+  function installCard(where) {
+    if (isStandalone() || !/^https?:$/.test(location.protocol)) return "";
+    if (where === "banner" && installDismissed()) return "";
+    let inner = "";
+    if (deferredInstall) {
+      inner = `<div class="grow"><strong>Install Rig Log</strong><div class="muted small">Add it to your home screen so it opens like an app and works offline.</div></div>
+        <button class="btn small" data-action="install-app">Install</button>`;
+    } else if (isIOS()) {
+      inner = `<div class="grow"><strong>Add Rig Log to your Home Screen</strong><div class="muted small">In Safari, tap the Share button, then \u201cAdd to Home Screen\u201d.</div></div>`;
+    } else return "";
+    const dismiss = where === "banner" ? `<button class="btn small ghost" data-action="dismiss-install" aria-label="Hide the install tip">Not now</button>` : "";
+    return `<div class="card install-card" data-install="${where}">${inner}${dismiss}</div>`;
+  }
+
   function viewMore() {
     const items = [
       ["#/services", "Services", "Log and browse work"],
@@ -1855,7 +1958,7 @@
       ["#/upgrade", "Upgrade", limits().label + " plan"],
       ["#/settings", "Settings", "Backup, theme, notifications"],
     ];
-    let html = '<div class="card menu">';
+    let html = installCard("more") + '<div class="card menu">';
     items.forEach((it, i) => {
       html += `<a class="menu-item" href="${it[0]}" style="${i === 0 ? "border-top:0" : ""}"><span class="ico">${ICON.more}</span><span class="grow"><span class="name">${esc(it[1])}</span><div class="meta">${esc(it[2])}</div></span></a>`;
     });
@@ -1908,11 +2011,12 @@
       <nav class="tabbar" aria-label="Primary">${tabHtml}</nav>
       <div class="toast" id="toast" role="status"></div>
     `;
+    paintToast();
     if (kind === "equipment-detail" && fleetOn()) {
       const e = findEq(rt.param);
       if (e && QR) {
         const canvas = document.getElementById("qr-" + e.id);
-        try { QR.drawCanvas(equipmentQrText(e), { canvas, scale: 5, margin: 2 }); } catch (err) { console.warn(err); }
+        try { QR.drawCanvas(equipmentQrText(e), { canvas, scale: 5, margin: 4 }); } catch (err) { console.warn(err); }
       }
     }
     const main = document.getElementById("main");
@@ -2064,23 +2168,28 @@
     if (!isNew && !findReminder(form.dataset.id)) return;
     const title = String(fd.get("title") || "").trim();
     const equipmentId = String(fd.get("equipmentId") || "");
-    const dueDate = String(fd.get("dueDate") || "") || null;
-    const dueMileage = numOrNull(fd.get("dueMileage"));
-    const dueHours = numOrNull(fd.get("dueHours"));
+    const type = ["date", "mileage", "hours"].includes(String(fd.get("type"))) ? String(fd.get("type")) : "date";
+    // Only the fields for the chosen "Remind by" are kept; the others are cleared so a leftover date
+    // (or mileage) can never show up on the calendar, in predictions, or in the .ics file.
+    const dueDate = type === "date" ? String(fd.get("dueDate") || "") || null : null;
+    const dueMileage = type === "mileage" ? numOrNull(fd.get("dueMileage")) : null;
+    const dueHours = type === "hours" ? numOrNull(fd.get("dueHours")) : null;
     if (!title || !equipmentId) { toast("Title and equipment are required."); return; }
-    if (!dueDate && dueMileage == null && dueHours == null) { toast("Set a due date, mileage, or hours."); return; }
+    if (type === "date" && !dueDate) { toast("Pick a due date."); return; }
+    if (type === "mileage" && dueMileage == null) { toast("Enter the mileage this is due at."); return; }
+    if (type === "hours" && dueHours == null) { toast("Enter the hours this is due at."); return; }
     const snap = snapshotState();
     if (isNew && form.dataset.token && findReminder(form.dataset.token)) { go("#/reminders"); return; }
-    const r = isNew ? { id: form.dataset.token || uid(), createdAt: Date.now(), completed: false } : findReminder(form.dataset.id);
+    const r = isNew ? { id: form.dataset.token || uid(), createdAt: Date.now(), completed: false, history: [] } : findReminder(form.dataset.id);
     r.title = title;
     r.equipmentId = equipmentId;
-    r.type = String(fd.get("type") || "date");
+    r.type = type;
     r.dueDate = dueDate;
     r.dueMileage = dueMileage;
     r.dueHours = dueHours;
-    r.intervalDays = numOrNull(fd.get("intervalDays"));
-    r.intervalMiles = numOrNull(fd.get("intervalMiles"));
-    r.intervalHours = numOrNull(fd.get("intervalHours"));
+    r.intervalDays = type === "date" ? numOrNull(fd.get("intervalDays")) : null;
+    r.intervalMiles = type === "mileage" ? numOrNull(fd.get("intervalMiles")) : null;
+    r.intervalHours = type === "hours" ? numOrNull(fd.get("intervalHours")) : null;
     r.notes = String(fd.get("notes") || "").trim();
     if (isNew) state.reminders.push(r);
     if (!(await commit(snap))) return;
@@ -2095,65 +2204,145 @@
     try { await completeReminderOnce(id, withService); } finally { completing.delete(id); }
   }
   async function completeReminderOnce(id, withService) {
-    if (!findReminder(id)) return;
-    {
-      // Already finished today? Don't log a second copy (repeating reminders stay on the list).
-      const rr = findReminder(id);
-      if (rr.lastDoneDate === todayStr() && state.services.some((s) => s.reminderId === id && s.date === todayStr())) {
-        toast("Already marked done today.");
-        return;
-      }
+    const r = findReminder(id);
+    if (!r) return;
+    if (r.completed) { toast("That reminder is already done."); return; }
+    const today = todayStr();
+    // Already finished today? Don't log a second copy.
+    if (r.lastDoneDate === today && state.services.some((s) => s.reminderId === id && s.date === today)) {
+      toast("Already marked done today.");
+      return;
     }
     const snap = snapshotState();
-    const r = findReminder(id);
-    const log = withService !== false;
-    if (log) {
-      const cost = typicalCost(r.equipmentId, r.title) || 0;
-      const eq = findEq(r.equipmentId);
+    const before = JSON.parse(JSON.stringify(r)); // for Undo
+    const eq = findEq(r.equipmentId);
+    const type = ["date", "mileage", "hours"].includes(r.type) ? r.type : "date";
+    let serviceId = null;
+    if (withService !== false) {
       const s = {
-        id: uid(), equipmentId: r.equipmentId, reminderId: r.id, title: r.title, date: todayStr(),
-        cost, mileage: eq ? eq.mileage : null, hours: eq ? eq.hours : null,
+        id: uid(), equipmentId: r.equipmentId, reminderId: r.id, title: r.title, date: today,
+        cost: typicalCost(r.equipmentId, r.title) || 0, mileage: eq ? eq.mileage : null, hours: eq ? eq.hours : null,
         notes: "Logged when reminder was marked done.", photos: [], documents: [], createdAt: Date.now(),
       };
       state.services.push(s);
+      serviceId = s.id;
     }
-    const rolled = !!(r.intervalDays || r.intervalMiles || r.intervalHours);
-    if (r.intervalDays && r.dueDate) r.dueDate = addDays(todayStr(), r.intervalDays);
-    else if (r.intervalDays) r.dueDate = addDays(todayStr(), r.intervalDays);
-    if (r.intervalMiles && findEq(r.equipmentId) && findEq(r.equipmentId).mileage != null) {
-      r.dueMileage = Number(findEq(r.equipmentId).mileage) + r.intervalMiles;
-    } else if (r.intervalMiles && r.dueMileage != null) r.dueMileage = r.dueMileage + r.intervalMiles;
-    if (r.intervalHours && findEq(r.equipmentId) && findEq(r.equipmentId).hours != null) {
-      r.dueHours = Number(findEq(r.equipmentId).hours) + r.intervalHours;
-    } else if (r.intervalHours && r.dueHours != null) r.dueHours = r.dueHours + r.intervalHours;
+    // Remember the finished occurrence so it shows under Completed as "Done <date>".
+    if (!Array.isArray(r.history)) r.history = [];
+    r.history.push({ id: uid(), date: today, serviceId, dueDate: r.dueDate || null, dueMileage: r.dueMileage ?? null, dueHours: r.dueHours ?? null });
+    // Next occurrence, only for the kind of repeat this reminder uses.
+    let rolled = false;
+    if (r.intervalDays && type === "date") { r.dueDate = addDays(today, r.intervalDays); rolled = true; }
+    if (r.intervalMiles && type === "mileage") {
+      if (eq && eq.mileage != null) r.dueMileage = Number(eq.mileage) + r.intervalMiles;
+      else if (r.dueMileage != null) r.dueMileage = Number(r.dueMileage) + r.intervalMiles;
+      rolled = true;
+    }
+    if (r.intervalHours && type === "hours") {
+      if (eq && eq.hours != null) r.dueHours = Number(eq.hours) + r.intervalHours;
+      else if (r.dueHours != null) r.dueHours = Number(r.dueHours) + r.intervalHours;
+      rolled = true;
+    }
+    // A mileage/hours reminder must never keep a calendar date.
+    if (type !== "date") r.dueDate = null;
     if (!rolled) r.completed = true;
-    r.lastDoneDate = todayStr();
+    r.lastDoneDate = today;
     if (!(await commit(snap))) return;
-    toast(rolled ? "Marked done and rolled to the next due." : "Reminder done.");
+    toast(rolled ? "Marked done. Next one is set." : "Reminder done.", 8000, {
+      label: "Undo",
+      run: () => undoReminderDone(before, serviceId),
+    });
+    if (/^#\/reminders\/[^/]+/.test(location.hash)) go("#/reminders"); else render();
+  }
+
+  async function undoReminderDone(before, serviceId) {
+    const idx = state.reminders.findIndex((x) => x.id === before.id);
+    if (idx < 0) return;
+    const snap = snapshotState();
+    state.reminders[idx] = before;
+    if (serviceId) state.services = state.services.filter((s) => s.id !== serviceId);
+    if (!(await commit(snap))) return;
+    toast("Undone. The reminder is back.");
     render();
   }
 
-  async function addTaskFromForm(form) {
+  // Finished occurrences, newest first: every history entry, plus older one-time reminders marked done
+  // before history was kept.
+  function completedItems() {
+    const out = [];
+    state.reminders.forEach((r) => {
+      const h = Array.isArray(r.history) ? r.history : [];
+      h.forEach((x) => out.push({ key: x.id, reminderId: r.id, title: r.title, equipmentId: r.equipmentId, date: x.date, serviceId: x.serviceId }));
+      if (r.completed && !h.length) out.push({ key: r.id, reminderId: r.id, title: r.title, equipmentId: r.equipmentId, date: r.lastDoneDate || "", serviceId: null });
+    });
+    return out.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  }
+
+  function readTaskFields(form) {
     const fd = new FormData(form);
+    return {
+      title: String(fd.get("title") || "").trim(),
+      status: ["todo", "progress", "done"].includes(String(fd.get("status"))) ? String(fd.get("status")) : "todo",
+      priority: String(fd.get("priority") || "medium"),
+      dueDate: String(fd.get("dueDate") || "") || null,
+      equipmentId: String(fd.get("equipmentId") || "") || null,
+      assignedTo: String(fd.get("assignedTo") || "") || null,
+      notes: String(fd.get("notes") || "").trim(),
+    };
+  }
+  function applyTaskFields(t, f) {
+    const wasDone = t.status === "done";
+    Object.assign(t, { title: f.title, status: f.status, priority: f.priority, dueDate: f.dueDate, equipmentId: f.equipmentId, assignedTo: f.assignedTo, notes: f.notes });
+    if (f.status === "done") { if (!wasDone || !t.completedAt) t.completedAt = Date.now(); } // keep the first finish time
+    else delete t.completedAt;
+  }
+
+  async function addTaskFromForm(form) {
     const isNew = !form.dataset.id;
-    if (!isNew && !findTask(form.dataset.id)) return;
-    const title = String(fd.get("title") || "").trim();
-    if (!title) { toast("Please title this task."); return; }
+    if (!isNew) { // Enter pressed on an existing task: save it and go back to the list
+      if (await saveTaskEdits(form)) go("#/tasks");
+      return;
+    }
+    const f = readTaskFields(form);
+    if (!f.title) { toast("Please title this task."); return; }
     const snap = snapshotState();
-    if (isNew && form.dataset.token && findTask(form.dataset.token)) { go("#/tasks"); return; }
-    const t = isNew ? { id: form.dataset.token || uid(), createdAt: Date.now() } : findTask(form.dataset.id);
-    t.title = title;
-    t.status = String(fd.get("status") || "todo");
-    t.priority = String(fd.get("priority") || "medium");
-    t.dueDate = String(fd.get("dueDate") || "") || null;
-    t.equipmentId = String(fd.get("equipmentId") || "") || null;
-    t.assignedTo = String(fd.get("assignedTo") || "") || null;
-    t.notes = String(fd.get("notes") || "").trim();
-    if (t.status === "done") t.completedAt = Date.now();
-    if (isNew) state.tasks.push(t);
+    if (form.dataset.token && findTask(form.dataset.token)) { go("#/tasks"); return; }
+    const t = { id: form.dataset.token || uid(), createdAt: Date.now() };
+    applyTaskFields(t, f);
+    state.tasks.push(t);
     if (!(await commit(snap))) return;
-    toast("Task saved.");
+    toast("Task added.");
     go("#/tasks");
+  }
+
+  // Existing tasks save themselves. Saves run one after another so quick edits never overwrite each other.
+  let taskSaveChain = Promise.resolve(true);
+  function saveTaskEdits(form, overrides) {
+    const run = () => doSaveTaskEdits(form, overrides);
+    taskSaveChain = taskSaveChain.then(run, run);
+    return taskSaveChain;
+  }
+  function setTaskNote(text, isError) {
+    const n = document.getElementById("task-save-note");
+    if (!n) return;
+    n.textContent = text;
+    n.classList.toggle("error", !!isError);
+    clearTimeout(setTaskNote.timer);
+    if (text && !isError) setTaskNote.timer = setTimeout(() => { if (n.isConnected) n.textContent = ""; }, 2000);
+  }
+  async function doSaveTaskEdits(form, overrides) {
+    const t = findTask(form.dataset.id);
+    if (!t) return false;
+    // A form that has already been replaced on screen holds stale values: never let it overwrite newer data.
+    if (!overrides && !form.isConnected) return true;
+    const f = Object.assign(readTaskFields(form), overrides || {});
+    if (!f.title) { setTaskNote("Give the task a title to save.", true); return false; }
+    const snap = snapshotState();
+    applyTaskFields(t, f);
+    const ok = await commit(snap); // on failure the red save-error banner appears and the data is put back
+    if (ok) setTaskNote("Saved");
+    else setTaskNote("Not saved", true);
+    return ok;
   }
 
   async function addFuelFromForm(form) {
@@ -2184,7 +2373,13 @@
     const fd = new FormData(form);
     const code = String(fd.get("code") || "").trim();
     const result = await Commerce.redeemCode(code);
-    if (!result.ok) { toast(result.error || "That code is not valid."); return; }
+    if (!result.ok) {
+      // Show the problem right under the box (a floating toast can cover the page text).
+      const msg = result.error || "That key wasn\u2019t recognized. Check it matches the key in your Gumroad receipt.";
+      const el = document.getElementById("redeem-error");
+      if (el) { el.textContent = msg; el.hidden = false; } else toast(msg, 5000);
+      return;
+    }
     const snap = snapshotState();
     state.settings.license = {
       tier: result.tier,
@@ -2314,6 +2509,7 @@
     next.settings = Object.assign(base.settings, data.settings || {});
     next.settings.license = Object.assign(base.settings.license, (data.settings || {}).license || {});
     ["equipment", "services", "reminders", "tasks", "fuel"].forEach((k) => { if (!Array.isArray(next[k])) next[k] = []; });
+    cleanReminderDates(next);
     const written = [];
     let dropped = 0;
     try {
@@ -2448,7 +2644,7 @@
 
   /* ---------------- events ---------------- */
   const BUSY_DISABLE = new Set(["complete-reminder", "quick-service", "delete-equipment", "delete-service", "delete-reminder",
-    "delete-task", "delete-fuel", "remove-media", "load-sample", "reset-data", "clear-license", "buy", "add-equipment", "delete-member"]);
+    "delete-task", "task-done", "task-reopen", "delete-fuel", "remove-media", "load-sample", "reset-data", "clear-license", "buy", "add-equipment", "delete-member"]);
   function onClick(ev) {
     const nav = ev.target.closest("[data-nav]");
     if (nav) {
@@ -2670,6 +2866,34 @@
         render();
         break;
       }
+      case "task-done": {
+        const form = btn.closest("form");
+        if (form && (await saveTaskEdits(form, { status: "done" }))) { toast("Task marked done."); go("#/tasks"); }
+        break;
+      }
+      case "task-reopen": {
+        const form = btn.closest("form");
+        if (form && (await saveTaskEdits(form, { status: "todo" }))) { toast("Task reopened."); render(); }
+        break;
+      }
+      case "install-app": {
+        const ev = deferredInstall;
+        if (!ev) { render(); break; }
+        deferredInstall = null;
+        try { await ev.prompt(); await ev.userChoice; } catch (e) { /* user closed it */ }
+        render();
+        break;
+      }
+      case "dismiss-install":
+        try { localStorage.setItem("riglog-install-dismissed", "1"); } catch (e) { /* ignore */ }
+        render();
+        break;
+      case "toast-action": {
+        const act = toastAction;
+        toastInfo = null; toastAction = null; paintToast();
+        if (act && act.run) await act.run();
+        break;
+      }
       case "report-print": await doReport("print"); break;
       case "report-pdf": await doReport("pdf"); break;
       case "report-xlsx": await doReport("xlsx"); break;
@@ -2677,7 +2901,7 @@
       case "download-qr": {
         const e = findEq(id);
         if (!e || !QR) return;
-        const canvas = QR.drawCanvas(equipmentQrText(e), { scale: 8, margin: 2 });
+        const canvas = QR.drawCanvas(equipmentQrText(e), { scale: 8, margin: 4 });
         canvas.toBlob((blob) => Export.download((e.name || "equipment") + "-qr.png", blob));
         break;
       }
@@ -2729,7 +2953,30 @@
     }
   }
 
+  // "Remind by" decides which due field is shown. The fields that no longer apply are hidden and emptied,
+  // so a leftover default date can't stick to a mileage or hours reminder.
+  function applyReminderType(form) {
+    const sel = form.querySelector('select[name="type"]');
+    if (!sel) return;
+    const type = sel.value;
+    form.querySelectorAll("[data-rtype]").forEach((box) => {
+      const show = box.getAttribute("data-rtype") === type;
+      box.hidden = !show;
+      if (!show) box.querySelectorAll("input").forEach((i) => { i.value = ""; });
+    });
+    const d = form.querySelector('input[name="dueDate"]');
+    if (type === "date" && d && !d.value) d.value = addDays(todayStr(), 30);
+  }
+
   function onChange(ev) {
+    const af = ev.target && ev.target.closest ? ev.target.closest('form[data-autosave="1"]') : null;
+    if (af && ev.target.name) {
+      const statusChanged = ev.target.name === "status";
+      saveTaskEdits(af).then((ok) => { if (ok && statusChanged && af.isConnected) render(); });
+    }
+    if (ev.target && ev.target.name === "type" && ev.target.closest && ev.target.closest('form[data-form="reminder"]')) {
+      applyReminderType(ev.target.closest("form"));
+    }
     if (ev.target && ev.target.id === "import-file" && ev.target.files && ev.target.files[0]) {
       const picked = ev.target.files[0];
       ev.target.value = "";
@@ -2797,6 +3044,10 @@
   window.addEventListener("online", () => { maybeReverify().then(() => render()); });
   function onInput(ev) {
     const t = ev.target;
+    if (t && t.closest && t.closest('form[data-form="redeem"]')) {
+      const el = document.getElementById("redeem-error");
+      if (el) el.hidden = true;
+    }
     if (!t || !t.name) return;
     const form = t.closest('form[data-form="equipment"]');
     if (!form) return;
@@ -2826,7 +3077,9 @@
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredInstall = e;
+    if (document.getElementById("main")) render();
   });
+  window.addEventListener("appinstalled", () => { deferredInstall = null; if (document.getElementById("main")) render(); });
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !window.RIG_LOG_SINGLE) {
     var swUrl = new URL("sw.js", document.baseURI);

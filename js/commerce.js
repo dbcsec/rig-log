@@ -79,7 +79,8 @@
     const useProxy = !!(g.proxyUrl && String(g.proxyUrl).trim());
     const url = useProxy ? String(g.proxyUrl).trim() : (g.verifyUrl || "https://api.gumroad.com/v2/licenses/verify");
     const increment = g.incrementUsesCount ? "true" : "false";
-    let lastError = "That license key is not valid.";
+    const FRIENDLY_KEY_ERROR = "That key wasn\u2019t recognized. Check it matches the key in your Gumroad receipt.";
+    let lastError = FRIENDLY_KEY_ERROR;
     let networkError = false;
 
     const tryOne = async (product_id) => {
@@ -110,7 +111,7 @@
             key,
           };
         }
-        if (data.message) lastError = data.message;
+        // Gumroad's own wording ("That license does not exist for the provided product.") is confusing; keep the friendly line.
       }
     } catch (err) {
       networkError = true;
