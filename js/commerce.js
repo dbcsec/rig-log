@@ -71,7 +71,7 @@
     if (!products.length) {
       return {
         ok: false,
-        error: "Gumroad product IDs are not set up yet. You can still use an offline unlock code.",
+        error: "Gumroad product IDs are not set up yet. You can still use an unlock code.",
         unconfigured: true,
       };
     }
@@ -115,20 +115,45 @@
       }
     } catch (err) {
       networkError = true;
-      lastError = "Could not reach Gumroad. Try again when you are online, or use an offline unlock code.";
+      lastError = "Could not reach Gumroad. Check your connection and try again, or use an unlock code.";
     }
     return { ok: false, error: lastError, offline: networkError };
+  }
+
+  const UNLOCK_UNREACHABLE = "Couldn\u2019t reach the unlock server. Check your connection and try again.";
+
+  // Unlock codes (RIG-PRO-\u2026 / RIG-FLEET-\u2026) are checked by the server; the signing secret never ships in the app.
+  async function verifyUnlockCode(code) {
+    const url = String((cfg().unlock || {}).url || "").trim();
+    if (!url) return { ok: false, error: UNLOCK_UNREACHABLE, offline: true };
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), 12000) : null;
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code }),
+        signal: ctl ? ctl.signal : undefined,
+      });
+      const data = await res.json().catch(() => null);
+      if (!data || typeof data !== "object") return { ok: false, error: UNLOCK_UNREACHABLE, offline: true };
+      if (data.ok && (data.tier === "pro" || data.tier === "fleet")) {
+        return { ok: true, tier: data.tier, source: "offline", key: code };
+      }
+      if (res.status >= 500) return { ok: false, error: UNLOCK_UNREACHABLE, offline: true };
+      return { ok: false, error: data.error || "That key wasn\u2019t recognized. Check it matches the key in your Gumroad receipt." };
+    } catch (err) {
+      return { ok: false, error: UNLOCK_UNREACHABLE, offline: true };
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   async function redeemCode(code) {
     const raw = String(code || "").trim();
     if (!raw) return { ok: false, error: "Enter a license key or unlock code." };
     const License = root.RigLicense;
-    if (License && License.parse(raw)) {
-      const result = await License.verify(raw);
-      if (!result.ok) return result;
-      return { ok: true, tier: result.tier, source: "offline", token: result.token, key: raw };
-    }
+    if (License && License.looksLikeCode(raw)) return verifyUnlockCode(raw);
     return verifyGumroadKey(raw);
   }
 
@@ -159,6 +184,7 @@
   root.RigCommerce = {
     purchaseLicense,
     redeemCode,
+    verifyUnlockCode,
     verifyGumroadKey,
     effectiveLicense,
     needsReverify,

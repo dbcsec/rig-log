@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.2"; // keep in step with CACHE in sw.js (rig-log-v10)
+  const APP_VERSION = "1.2.3"; // keep in step with CACHE in sw.js (rig-log-v11)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -1919,7 +1919,7 @@
           <p class="form-error" id="redeem-error" role="alert" hidden></p>
           <button class="btn block" type="submit">Activate</button>
         </form>
-        <p class="help" style="margin-top:8px">Gumroad keys are checked online (uses are not incremented). Offline codes work without a network. You can clear a license in Settings.</p>
+        <p class="help" style="margin-top:8px">Gumroad keys and unlock codes are checked online (Gumroad uses are not incremented). You can clear a license in Settings.</p>
       </div>`;
   }
 

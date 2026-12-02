@@ -49,6 +49,8 @@
         },
       },
     },
+    // Unlock codes are verified by this server endpoint (signing secret lives only on the server).
+    unlock: { url: "https://rig-log-unlock.dbcsec.workers.dev/verify" },
     gumroad: {
       // Live check (Dec 2, 2026): this endpoint sends Access-Control-Allow-Origin: *
       // and can be called directly from the browser. If that ever changes, set
