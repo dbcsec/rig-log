@@ -27,8 +27,8 @@
         price: { monthly: 4.99, yearly: 39 },
         productIds: ["HGuPKSpqy9rVvdKQjWrLHg=="],
         checkout: {
-          monthly: "https://securityinsider.gumroad.com/l/jlbbsw?recurrence=monthly",
-          yearly: "https://securityinsider.gumroad.com/l/jlbbsw?recurrence=yearly",
+          monthly: "https://rsventures.gumroad.com/l/jlbbsw?recurrence=monthly",
+          yearly: "https://rsventures.gumroad.com/l/jlbbsw?recurrence=yearly",
         },
       },
       fleet: {
@@ -44,8 +44,8 @@
         price: { monthly: 19.99, yearly: 179 },
         productIds: ["uDi-2JVS8JTZm5h7FLqYIw=="],
         checkout: {
-          monthly: "https://securityinsider.gumroad.com/l/upfqsv?recurrence=monthly",
-          yearly: "https://securityinsider.gumroad.com/l/upfqsv?recurrence=yearly",
+          monthly: "https://rsventures.gumroad.com/l/upfqsv?recurrence=monthly",
+          yearly: "https://rsventures.gumroad.com/l/upfqsv?recurrence=yearly",
         },
       },
     },
