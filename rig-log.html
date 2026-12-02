@@ -245,7 +245,7 @@ button { cursor: pointer; background: none; border: none; }
   gap: 10px;
   margin-bottom: 12px;
 }
-.stat-grid.thirds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stat-grid.thirds { grid-template-columns: 1fr 1fr 1fr; }
 .stat {
   background: var(--card);
   border: 1px solid var(--line);
@@ -671,76 +671,6 @@ a.stat-link:focus-visible { outline: 2px solid var(--green-800); outline-offset:
 .vin-status.is-ok { color: var(--ok); }
 .vin-status.is-error { color: var(--danger); }
 .vin-status.is-pending { color: var(--muted); }
-
-/* Persistent save-failure notice */
-.save-error {
-  position: fixed; left: 8px; right: 8px; top: calc(8px + env(safe-area-inset-top, 0px));
-  z-index: 1000; display: flex; flex-direction: column; gap: 8px;
-  padding: 12px 14px; border-radius: 12px;
-  background: #b42318; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.35);
-  max-width: 560px; margin: 0 auto; font-size: 0.92rem; line-height: 1.35;
-}
-.save-error[hidden] { display: none; }
-.save-error-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.save-error .btn { background: #fff; color: #7a1a12; border-color: #fff; }
-.save-error .btn.secondary { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); }
-
-/* Files: photos, documents */
-.media-item { position: relative; display: inline-flex; align-items: center; gap: 6px; margin: 0 6px 6px 0; }
-.media-item.doc { display: flex; flex-wrap: wrap; }
-.photo-btn { padding: 0; border-radius: 8px; line-height: 0; min-width: 40px; min-height: 40px; }
-.photo-btn:active, .doc-chip:active, .doc-open:active { transform: scale(0.97); }
-.photo-btn:focus-visible, .doc-chip:focus-visible, .doc-open:focus-visible, .media-rm:focus-visible { outline: 2px solid var(--green-800); outline-offset: 2px; }
-.photo-thumb.missing { opacity: .35; }
-.doc-chip { min-height: 40px; cursor: pointer; text-align: left; }
-.doc-open { min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-size: 0.8rem; font-weight: 650; }
-.media-rm { min-width: 40px; min-height: 40px; border-radius: 8px; color: var(--danger); font-weight: 700; }
-.media-item:not(.doc) .media-rm { position: absolute; top: -8px; right: -8px; min-width: 32px; min-height: 32px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); }
-
-/* Cross-links: stretched main link, secondary links stay separately tappable (never nested) */
-.x-item, .x-card { position: relative; }
-.x-item { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-top: 1px solid var(--line); }
-.x-item:first-child { border-top: 0; }
-.x-item .grow, .x-card .grow { flex: 1; min-width: 0; }
-.x-item .meta { color: var(--muted); font-size: 0.82rem; }
-.x-main {
-  display: flex; align-items: center; min-height: 40px;
-  font-weight: 650; color: inherit; text-decoration: none; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.x-main::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-.x-main:focus-visible { outline: none; }
-.x-main:focus-visible::after { outline: 2px solid var(--green-800); outline-offset: -2px; }
-.x-item:has(.x-main:active), .x-card:has(.x-main:active) { background: var(--green-50); }
-.x-card > .x-main { font-weight: 650; }
-.x-card .btn, .x-item .btn, .x-item button, .x-card button { position: relative; z-index: 1; }
-.x-link {
-  position: relative; z-index: 2; display: inline-block; cursor: pointer;
-  padding: 10px 6px; margin: -10px -2px; color: var(--green-700);
-  font-weight: 650; text-decoration: underline; text-underline-offset: 2px;
-  -webkit-tap-highlight-color: transparent;
-}
-.x-link:active { opacity: .6; }
-.x-link:focus-visible { outline: 2px solid var(--green-800); outline-offset: -2px; border-radius: 6px; }
-.x-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 2px; font-size: 0.85rem; }
-.x-linkbar { margin: 0 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 40px; font-size: 0.88rem; }
-.card h2 .x-link { margin: -10px -6px; font-size: inherit; text-decoration: none; }
-.card h2 .x-link::after { content: " \203A"; }
-a.hbar.x-row { color: inherit; text-decoration: none; min-height: 40px; cursor: pointer; border-radius: 8px; padding: 0 4px; margin: 0 -4px; -webkit-tap-highlight-color: transparent; }
-a.hbar.x-row:active { background: var(--green-50); }
-a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset: 1px; }
-.task.x-card .meta { margin-top: 2px; }
-.banner .grow { flex: 1; }
-
-/* Calendar tap targets */
-.cal-nav { min-width: 44px; font-size: 1.3rem; }
-.cal-day { min-height: 48px; min-width: 40px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .08s ease, background .15s ease; }
-.cal-day:not(.out):hover { background: var(--green-50); }
-.cal-day:not(.out):active { transform: scale(0.94); background: var(--green-100); }
-.cal-day:focus-visible { outline: 2px solid var(--green-800); outline-offset: 1px; }
-.cal-day.selected { background: var(--green-100); border-color: var(--green-800); font-weight: 750; }
-.cal-panel { margin-top: 12px; }
-.cal-event .chip { text-transform: capitalize; }
 
   </style>
 </head>
@@ -2055,99 +1985,36 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 
 
   /* ---------------- storage ---------------- */
-  const FILE_STORE = "files";
-  const MAX_DOC_BYTES = 10000000; // 10 MB per document
   let idb = null;
   function openDB() {
     return new Promise((resolve) => {
       if (!window.indexedDB) return resolve(null);
-      let settled = false;
-      const finish = (v) => { if (!settled) { settled = true; resolve(v); } };
-      let req;
-      try { req = indexedDB.open(DB_NAME, 2); } catch (e) { return finish(null); }
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
-        if (!db.objectStoreNames.contains(FILE_STORE)) db.createObjectStore(FILE_STORE);
-      };
-      req.onsuccess = () => {
-        const db = req.result;
-        db.onversionchange = () => { try { db.close(); } catch (e) { /* ignore */ } };
-        if (settled) { try { db.close(); } catch (e) { /* ignore */ } return; }
-        finish(db);
-      };
-      req.onerror = () => finish(null);
-      setTimeout(() => finish(null), 8000); // blocked by an old tab: fall back to the mirror
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(DB_STORE)) req.result.createObjectStore(DB_STORE); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
     });
   }
-
-  function storageUnavailableError() {
-    const e = new Error("This browser is not letting Rig Log use device storage.");
-    e.name = "StorageUnavailableError";
-    return e;
-  }
-  // Runs one IndexedDB transaction. Resolves when it COMMITS, rejects on any error or abort.
-  function idbTx(storeName, mode, fn) {
-    return new Promise((resolve, reject) => {
-      if (!idb) return reject(storageUnavailableError());
+  function idbGet(key) {
+    return new Promise((resolve) => {
+      if (!idb) return resolve(undefined);
       try {
-        const tx = idb.transaction(storeName, mode);
-        const req = fn(tx.objectStore(storeName));
-        let result;
-        if (req) req.onsuccess = () => { result = req.result; };
-        tx.oncomplete = () => resolve(result);
-        tx.onerror = () => reject(tx.error || (req && req.error) || new Error("Storage write failed."));
-        tx.onabort = () => reject(tx.error || (req && req.error) || new Error("Storage write was cancelled."));
-      } catch (e) { reject(e); }
+        const r = idb.transaction(DB_STORE, "readonly").objectStore(DB_STORE).get(key);
+        r.onsuccess = () => resolve(r.result);
+        r.onerror = () => resolve(undefined);
+      } catch (e) { resolve(undefined); }
     });
   }
-  const idbGet = (key) => idbTx(DB_STORE, "readonly", (s) => s.get(key));
-  const idbSet = (key, val) => idbTx(DB_STORE, "readwrite", (s) => s.put(val, key));
-  const fileGet = (id) => idbTx(FILE_STORE, "readonly", (s) => s.get(id));
-  const filePut = (id, blob) => idbTx(FILE_STORE, "readwrite", (s) => s.put(blob, id));
-  const fileDel = (id) => idbTx(FILE_STORE, "readwrite", (s) => s.delete(id));
-  const fileClear = () => idbTx(FILE_STORE, "readwrite", (s) => s.clear());
-
-  function isQuotaError(e) {
-    return !!e && (e.name === "QuotaExceededError" || e.code === 22 || e.code === 1014 || /quota/i.test(String(e.message || "")));
-  }
-
-  // Persistent red notice. Stays until the user dismisses it.
-  function showSaveError(err, customMsg) {
-    try { console.error("Rig Log: save failed", err); } catch (e) { /* ignore */ }
-    const quota = isQuotaError(err);
-    const msg = customMsg ? customMsg : quota
-      ? "Storage is full, so your changes were NOT saved. Free up space on your phone or export a backup, then try again."
-      : "Your changes were NOT saved. Try again, free up storage on your phone, or export a backup so nothing is lost.";
-    let el = document.getElementById("save-error");
-    if (!el) {
-      el = document.createElement("div");
-      el.id = "save-error";
-      el.className = "save-error";
-      el.setAttribute("role", "alert");
-      document.body.appendChild(el);
-    }
-    el.innerHTML = `<div class="save-error-msg"><strong>Not saved.</strong> ${esc(msg)}</div>
-      <div class="save-error-btns">
-        <button type="button" class="btn small" data-action="export-json">Export backup</button>
-        <button type="button" class="btn small secondary" data-action="dismiss-save-error">Dismiss</button>
-      </div>`;
-    el.hidden = false;
-  }
-
-  let persistAsked = false;
-  function requestPersistentStorage() {
-    if (persistAsked) return;
-    persistAsked = true;
-    try {
-      if (localStorage.getItem("riglog-persist-asked")) return;
-      localStorage.setItem("riglog-persist-asked", "1");
-    } catch (e) { /* ignore */ }
-    try {
-      if (navigator.storage && navigator.storage.persist) {
-        navigator.storage.persist().catch(() => {});
-      }
-    } catch (e) { /* best effort */ }
+  function idbSet(key, val) {
+    return new Promise((resolve) => {
+      if (!idb) return resolve(false);
+      try {
+        const tx = idb.transaction(DB_STORE, "readwrite");
+        tx.objectStore(DB_STORE).put(val, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
   }
 
   function emptyState() {
@@ -2170,7 +2037,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 
   let state = emptyState();
   let calCursor = new Date();
-  let calSelected = null;
   let analyticsRange = { from: addDays(todayStr(), -180), to: todayStr() };
   let toastTimer = null;
   let deferredInstall = null;
@@ -2187,52 +2053,26 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   }
   function fleetOn() { return !!limits().team; }
 
-  // save() resolves true only when the data really was written. On failure it shows the
-  // persistent red notice and resolves false, so callers must not report success.
-  let saveChain = Promise.resolve(true);
-  function save() {
-    const run = () => doSave();
-    saveChain = saveChain.then(run, run);
-    return saveChain;
-  }
-  let loadFailed = false; // saved data exists but could not be read: never overwrite it
-  async function doSave() {
-    if (loadFailed) {
-      showSaveError(null, "Your saved data could not be read on this device, so nothing was changed. Close and reopen Rig Log, or free up storage on your phone, before making changes.");
-      return false;
-    }
-    if (idb) {
-      try { await idbSet(STATE_KEY, state); } catch (e) { showSaveError(e); return false; }
-    }
-    // Small localStorage mirror (files live in their own store, so this stays tiny).
+  async function save() {
+    try { await idbSet(STATE_KEY, state); } catch (e) { /* ignore */ }
     try {
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      const raw = JSON.stringify(state);
+      if (raw.length < 3500000) localStorage.setItem(STATE_KEY, raw);
     } catch (e) {
-      try { localStorage.removeItem(STATE_KEY); } catch (e2) { /* ignore */ }
-      if (!idb) { showSaveError(e); return false; }
+      try {
+        const slim = JSON.parse(JSON.stringify(state));
+        (slim.equipment || []).forEach((x) => { x.photos = []; x.documents = []; });
+        (slim.services || []).forEach((x) => { x.photos = []; x.documents = []; });
+        localStorage.setItem(STATE_KEY, JSON.stringify(slim));
+      } catch (e2) { /* ignore */ }
     }
-    return true;
-  }
-  function snapshotState() { return JSON.stringify(state); }
-  // Save; if it fails put the in-memory data back exactly as it was before the change.
-  async function commit(snap) {
-    const ok = await save();
-    if (!ok) {
-      try { state = JSON.parse(snap); applyTheme(); } catch (e) { /* keep current */ }
-    }
-    return ok;
   }
 
   async function load() {
     let data;
-    let readFailed = false;
-    try { data = await idbGet(STATE_KEY); } catch (e) { readFailed = !!idb; }
+    try { data = await idbGet(STATE_KEY); } catch (e) { /* ignore */ }
     if (!data) {
       try { data = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); } catch (e) { data = null; }
-    }
-    if (readFailed && !data) {
-      loadFailed = true;
-      showSaveError(null, "Your saved data could not be read on this device, so nothing was changed. Close and reopen Rig Log, or free up storage on your phone, before making changes.");
     }
     const base = emptyState();
     if (data && typeof data === "object") {
@@ -2253,20 +2093,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (meta) meta.setAttribute("content", state.settings.darkMode ? "#121614" : "#14532d");
   }
 
-  /* ---------------- media (files live in their own IndexedDB store) ---------------- */
-  const MAX_DOC_MB = Math.round(MAX_DOC_BYTES / 1000000);
-  function canvasToBlob(canvas, type, quality) {
-    return new Promise((resolve, reject) => {
-      try {
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not process that photo."))), type, quality);
-      } catch (e) { reject(new Error("Could not process that photo.")); }
-    });
-  }
-  // Returns { meta, blob } (meta has no file contents) or null if it is not an image.
+  /* ---------------- media ---------------- */
   async function resizeImage(file, max = 1280, quality = 0.72) {
     if (!file || !String(file.type).startsWith("image/")) return null;
-    let bmp;
-    try { bmp = await createImageBitmap(file); } catch (e) { throw new Error("Could not read that photo."); }
+    const bmp = await createImageBitmap(file);
     let w = bmp.width, h = bmp.height;
     if (Math.max(w, h) > max) {
       const s = max / Math.max(w, h);
@@ -2277,173 +2107,21 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     canvas.width = w;
     canvas.height = h;
     canvas.getContext("2d").drawImage(bmp, 0, 0, w, h);
-    const blob = await canvasToBlob(canvas, "image/jpeg", quality);
-    return {
-      meta: { id: uid(), name: file.name.replace(/\.[^.]+$/, "") + ".jpg", type: "image/jpeg", size: blob.size, addedAt: Date.now() },
-      blob,
-    };
+    const dataUrl = canvas.toDataURL("image/jpeg", quality);
+    return { id: uid(), name: file.name.replace(/\.[^.]+$/, "") + ".jpg", type: "image/jpeg", dataUrl, addedAt: Date.now() };
   }
-  async function readDocument(file, maxBytes = MAX_DOC_BYTES) {
-    if (file.size > maxBytes) {
-      throw new Error("\u201c" + file.name + "\u201d is larger than " + MAX_DOC_MB + " MB. Choose a smaller file.");
-    }
-    let buf;
-    try { buf = await file.arrayBuffer(); } catch (e) { throw new Error("Could not read that file."); }
-    const type = file.type || "application/octet-stream";
-    return {
-      meta: { id: uid(), name: file.name, type, size: file.size, addedAt: Date.now() },
-      blob: new Blob([buf], { type }),
-    };
-  }
-  async function readAttachments(form) {
-    const out = { photos: [], documents: [] };
-    const ph = form.querySelector('[name="photos"]');
-    const dc = form.querySelector('[name="documents"]');
-    if (ph) for (const f of ph.files) { const r = await resizeImage(f); if (r) out.photos.push(r); }
-    if (dc) for (const f of dc.files) out.documents.push(await readDocument(f));
-    return out;
-  }
-
-  function dataUrlToBlob(dataUrl) {
-    const s = String(dataUrl);
-    const comma = s.indexOf(",");
-    if (!s.startsWith("data:") || comma < 0) throw new Error("Unreadable file data.");
-    const head = s.slice(5, comma);
-    const body = s.slice(comma + 1);
-    const parts = head.split(";");
-    const type = parts[0] || "application/octet-stream";
-    let bytes;
-    if (parts.slice(1).some((x) => x.toLowerCase() === "base64")) {
-      const bin = atob(body);
-      bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    } else {
-      bytes = new TextEncoder().encode(decodeURIComponent(body));
-    }
-    return new Blob([bytes], { type });
-  }
-  function blobToDataUrl(blob) {
+  function readFileAsDataUrl(file) {
     return new Promise((resolve, reject) => {
       const r = new FileReader();
       r.onload = () => resolve(r.result);
-      r.onerror = () => reject(new Error("Could not read a stored file."));
-      r.readAsDataURL(blob);
+      r.onerror = () => reject(new Error("Could not read that file."));
+      r.readAsDataURL(file);
     });
   }
-
-  function ownerFiles(owner) {
-    return ((owner && owner.photos) || []).concat((owner && owner.documents) || []);
-  }
-  function fileIdsOf(owners) {
-    const ids = [];
-    owners.forEach((o) => ownerFiles(o).forEach((m) => { if (m && m.id) ids.push(m.id); }));
-    return ids;
-  }
-  function allFileIds() { return fileIdsOf(state.equipment.concat(state.services)); }
-
-  const urlCache = new Map();
-  function forgetFileUrl(id) {
-    const u = urlCache.get(id);
-    if (u) { try { URL.revokeObjectURL(u); } catch (e) { /* ignore */ } urlCache.delete(id); }
-  }
-  function findFileMeta(id) {
-    const all = state.equipment.concat(state.services);
-    for (const o of all) for (const m of ownerFiles(o)) if (m && m.id === id) return m;
-    return null;
-  }
-  // Loads one file's contents on demand (store first; old inline copies as a fallback).
-  async function getFileBlob(id) {
-    let blob;
-    try { blob = await fileGet(id); } catch (e) { blob = undefined; }
-    if (blob) return blob;
-    const meta = findFileMeta(id);
-    if (meta && meta.dataUrl) { try { return dataUrlToBlob(meta.dataUrl); } catch (e) { return null; } }
-    return null;
-  }
-  async function fileUrl(id) {
-    if (urlCache.has(id)) return urlCache.get(id);
-    const blob = await getFileBlob(id);
-    if (!blob) return "";
-    const url = URL.createObjectURL(blob);
-    urlCache.set(id, url);
-    return url;
-  }
-  async function deleteFiles(ids) {
-    for (const id of ids) {
-      forgetFileUrl(id);
-      try { await fileDel(id); } catch (e) { /* leftover blob is harmless */ }
-    }
-  }
-  // Writes staged files into the store. If any write fails, removes the ones already written.
-  async function storeStaged(staged) {
-    const written = [];
-    try {
-      for (const item of staged.photos.concat(staged.documents)) {
-        await filePut(item.meta.id, item.blob);
-        written.push(item.meta.id);
-      }
-    } catch (err) {
-      await deleteFiles(written);
-      showSaveError(err);
-      return null;
-    }
-    return written;
-  }
-
-  // Moves old inline base64 files into the store. Safe to run repeatedly; strips an inline
-  // copy only after its blob was written and read back successfully.
-  async function migrateInlineFiles() {
-    if (!idb) return { moved: 0, failed: 0 };
-    const done = [];
-    let failed = 0;
-    for (const owner of state.equipment.concat(state.services)) {
-      for (const meta of ownerFiles(owner)) {
-        if (!meta || !meta.dataUrl) continue;
-        try {
-          if (!meta.id) meta.id = uid();
-          const blob = dataUrlToBlob(meta.dataUrl);
-          await filePut(meta.id, blob);
-          const back = await fileGet(meta.id);
-          if (!back || back.size !== blob.size) throw new Error("verify failed");
-          done.push({ meta, blob });
-        } catch (e) { failed++; }
-      }
-    }
-    if (done.length) {
-      done.forEach(({ meta, blob }) => {
-        meta.size = blob.size;
-        if (!meta.type) meta.type = blob.type;
-        delete meta.dataUrl;
-      });
-      await save(); // if this fails the saved copy still has the inline data; next start retries
-    }
-    return { moved: done.length, failed };
-  }
-
-  function hydrateMedia() {
-    document.querySelectorAll("img[data-file-id]:not([src])").forEach((img) => {
-      fileUrl(img.getAttribute("data-file-id")).then((u) => {
-        if (!img.isConnected) return;
-        if (u) img.src = u; else img.classList.add("missing");
-      }).catch(() => img.classList.add("missing"));
-    });
-  }
-  async function downloadFile(id, name) {
-    const blob = await getFileBlob(id);
-    if (!blob) { toast("That file could not be found on this device.", 5000); return; }
-    Export.download(name || "file", blob);
-  }
-  async function openFile(id) {
-    const w = window.open("", "_blank"); // open synchronously so phones don't block it
-    const url = await fileUrl(id);
-    if (!url) {
-      if (w) w.close();
-      toast("That file could not be found on this device.", 5000);
-      return;
-    }
-    if (w) { try { w.location.href = url; return; } catch (e) { /* fall through */ } }
-    const meta = findFileMeta(id);
-    await downloadFile(id, meta && meta.name);
+  async function readDocument(file, maxBytes = 2000000) {
+    if (file.size > maxBytes) throw new Error("That file is larger than 2 MB.");
+    const dataUrl = await readFileAsDataUrl(file);
+    return { id: uid(), name: file.name, type: file.type || "application/octet-stream", dataUrl, addedAt: Date.now(), size: file.size };
   }
 
   /* ---------------- derived ---------------- */
@@ -2588,7 +2266,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         items.push({
           kind: "reminder", id: r.id, priority: st.overdue ? 0 : 2,
           status: st.status, title: r.title, sub: eqName(r.equipmentId) + " · " + (st.text || st.label),
-          detail: st.text || st.label, equipmentId: r.equipmentId,
           href: "#/reminders/" + r.id,
         });
       }
@@ -2608,7 +2285,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
           status: overdue ? "overdue" : soon ? "soon" : "ok",
           title: t.title,
           sub: [t.priority, t.dueDate ? prettyDate(t.dueDate) : "", t.equipmentId ? eqName(t.equipmentId) : ""].filter(Boolean).join(" · "),
-          detail: [t.priority, t.dueDate ? prettyDate(t.dueDate) : ""].filter(Boolean).join(" · "), equipmentId: t.equipmentId || "",
           href: "#/tasks/" + t.id,
         });
       }
@@ -2624,17 +2300,17 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       const d = r.dueDate || (est && est.date);
       if (d && (!from || d >= from) && (!to || d <= to)) {
         const st = reminderStatus(r);
-        ev.push({ id: r.id, date: d, title: r.title + " — " + eqName(r.equipmentId), label: r.title, kind: "reminder", status: st.status, description: st.text, href: "#/reminders/" + r.id, equipmentId: r.equipmentId });
+        ev.push({ id: r.id, date: d, title: r.title + " — " + eqName(r.equipmentId), kind: "reminder", status: st.status, description: st.text });
       }
     });
     state.tasks.filter((t) => t.dueDate && t.status !== "done").forEach((t) => {
       if ((!from || t.dueDate >= from) && (!to || t.dueDate <= to)) {
-        ev.push({ id: t.id, date: t.dueDate, title: t.title, label: t.title, kind: "task", status: "ok", description: "Task", href: "#/tasks/" + t.id, equipmentId: t.equipmentId || "" });
+        ev.push({ id: t.id, date: t.dueDate, title: t.title, kind: "task", status: "ok", description: "Task" });
       }
     });
     state.services.forEach((s) => {
       if ((!from || s.date >= from) && (!to || s.date <= to)) {
-        ev.push({ id: s.id, date: s.date, title: s.title + " — " + eqName(s.equipmentId), label: s.title, kind: "service", status: "ok", description: money(s.cost), href: "#/services/" + s.id, equipmentId: s.equipmentId });
+        ev.push({ id: s.id, date: s.date, title: s.title + " — " + eqName(s.equipmentId), kind: "service", status: "ok", description: money(s.cost) });
       }
     });
     ev.sort((a, b) => a.date.localeCompare(b.date));
@@ -2658,13 +2334,13 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (location.hash === h) render();
     else location.hash = h;
   }
-  function toast(msg, ms) {
+  function toast(msg) {
     const el = document.getElementById("toast");
     if (!el) return;
     el.textContent = msg;
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), ms || 2400);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
   }
 
   const TITLES = {
@@ -2672,7 +2348,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     "equipment-detail": "Equipment", services: "Services", "service-new": "Log service", "service-detail": "Service",
     reminders: "Reminders", "reminder-new": "Add reminder", "reminder-edit": "Reminder",
     tasks: "Tasks", "task-new": "Add task", "task-edit": "Task",
-    fuel: "Fuel", "fuel-new": "Log fill-up", "fuel-edit": "Fill-up",
+    fuel: "Fuel", "fuel-new": "Log fill-up",
     queue: "Work queue", calendar: "Calendar", predictions: "Predictions", analytics: "Analytics",
     reports: "Reports", team: "Team", upgrade: "Upgrade", settings: "Settings", more: "More",
   };
@@ -2690,7 +2366,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (n === "tasks" && rt.param === "new") return "task-new";
     if (n === "tasks" && rt.param) return "task-edit";
     if (n === "fuel" && rt.param === "new") return "fuel-new";
-    if (n === "fuel" && rt.param) return "fuel-edit";
     return n;
   }
 
@@ -2720,70 +2395,25 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 
   function hbars(rows) {
     const max = Math.max(1, ...rows.map((r) => r.value));
-    return rows.map((r) => {
-      const inner = `<div class="lab" title="${esc(r.label)}">${esc(r.label)}</div>
+    return rows.map((r) => `
+      <div class="hbar"><div class="lab" title="${esc(r.label)}">${esc(r.label)}</div>
       <div class="track"><div class="fill" style="width:${Math.round((r.value / max) * 100)}%"></div></div>
-      <div class="amt">${esc(r.disp != null ? r.disp : money(r.value))}</div>`;
-      return r.href
-        ? `<a class="hbar x-row" href="${esc(r.href)}" aria-label="${esc(r.label + ": " + (r.disp != null ? r.disp : money(r.value)) + ". " + (r.hint || "Open"))}">${inner}</a>`
-        : `<div class="hbar">${inner}</div>`;
-    }).join("") || '<p class="muted small">No costs in this range.</p>';
+      <div class="amt">${esc(r.disp != null ? r.disp : money(r.value))}</div></div>`).join("") || '<p class="muted small">No costs in this range.</p>';
   }
 
-  function fmtBytes(n) {
-    n = Number(n) || 0;
-    if (n >= 1000000) return (n / 1000000).toFixed(1) + " MB";
-    if (n >= 1000) return Math.round(n / 1000) + " KB";
-    return n + " B";
-  }
-  // owner: { kind: "eq" | "svc", id, editable } — editable adds a Remove button per file.
-  function mediaList(photos, docs, owner) {
-    const rm = (m, label) => (owner && owner.editable)
-      ? `<button type="button" class="media-rm" data-action="remove-media" data-owner-kind="${esc(owner.kind)}" data-owner-id="${esc(owner.id)}" data-file-id="${esc(m.id)}" aria-label="Remove ${esc(label)}">\u2715</button>` : "";
+  function mediaList(photos, docs, prefix) {
     let html = '<div class="media-row">';
     (photos || []).forEach((p) => {
-      const src = p.dataUrl ? ` src="${p.dataUrl}"` : "";
-      html += `<span class="media-item"><button type="button" class="photo-btn" data-action="open-media" data-file-id="${esc(p.id)}" aria-label="Open photo ${esc(p.name)}"><img class="photo-thumb" alt="${esc(p.name)}" data-file-id="${esc(p.id)}"${src}></button>${rm(p, "photo " + p.name)}</span>`;
+      html += `<img class="photo-thumb" src="${p.dataUrl}" alt="${esc(p.name)}" data-action="open-media" data-id="${p.id}"/>`;
     });
     html += "</div>";
     (docs || []).forEach((d) => {
-      html += `<div class="media-item doc"><button type="button" class="doc-chip" data-action="download-file" data-file-id="${esc(d.id)}" data-name="${esc(d.name)}" aria-label="Download ${esc(d.name)}">${esc(d.name)}${d.size ? ` <span class="muted">${esc(fmtBytes(d.size))}</span>` : ""}</button>
-        <button type="button" class="doc-open" data-action="open-file" data-file-id="${esc(d.id)}" aria-label="Open ${esc(d.name)}">Open</button>${rm(d, d.name)}</div>`;
+      html += `<a class="doc-chip" href="${d.dataUrl}" download="${esc(d.name)}">${esc(d.name)}</a> `;
     });
     if (!(photos && photos.length) && !(docs && docs.length)) html += '<p class="muted small">No photos or documents yet.</p>';
+    void prefix;
     return html;
   }
-
-  /* ---------------- cross-links (real anchors, never nested) ---------------- */
-  const hrefEq = (id) => "#/equipment/" + id;
-  const validYmd = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || "")) ? String(s) : "");
-  function xlink(href, text, label) {
-    return `<a class="x-link" href="${esc(href)}" aria-label="${esc(label || text)}">${esc(text)}</a>`;
-  }
-  function eqLink(id) {
-    const e = findEq(id);
-    return e ? xlink(hrefEq(e.id), e.name, "Open equipment " + e.name) : "";
-  }
-  function xmain(href, text, label) {
-    return `<a class="x-main" href="${esc(href)}" aria-label="${esc(label || text)}">${esc(text)}</a>`;
-  }
-  function linkBar(links) {
-    const l = links.filter(Boolean);
-    return l.length ? `<div class="x-linkbar"><span class="muted small">Related:</span> ${l.join(" ")}</div>` : "";
-  }
-  function lastServiceFor(eqId, title) {
-    const list = state.services.filter((s) => s.equipmentId === eqId).sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
-    return list.find((s) => title && s.title === title) || list[0] || null;
-  }
-  function lastServiceLink(eqId, title) {
-    const s = lastServiceFor(eqId, title);
-    return s ? xlink("#/services/" + s.id, "Last service", "Open last service: " + s.title + ", " + prettyDate(s.date)) : "";
-  }
-  function reminderForService(s) {
-    if (s.reminderId && findReminder(s.reminderId)) return findReminder(s.reminderId);
-    return state.reminders.find((r) => r.equipmentId === s.equipmentId && r.title === s.title) || null;
-  }
-  function findFuel(id) { return state.fuel.find((f) => f.id === id); }
 
   function eqOptions(selected) {
     return state.equipment.map((e) => `<option value="${e.id}" ${e.id === selected ? "selected" : ""}>${esc(e.name)}</option>`).join("");
@@ -2839,7 +2469,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const byEq = state.equipment.map((e) => {
       const value = state.services.filter((s) => s.equipmentId === e.id).reduce((a, s) => a + (Number(s.cost) || 0), 0)
         + state.fuel.filter((f) => f.equipmentId === e.id).reduce((a, f) => a + (Number(f.cost) || 0), 0);
-      return { label: e.name, value, href: hrefEq(e.id), hint: "Open equipment" };
+      return { label: e.name, value };
     }).filter((r) => r.value > 0).sort((a, b) => b.value - a.value);
     const recent = [...state.services].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
     const fuel = fuelLast30();
@@ -2858,7 +2488,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       <button class="btn small ghost" data-nav="#/upgrade">Upgrade</button></div>`;
     body += `<div class="cat-row">${chips}</div>`;
     body += `<div class="stat-grid">
-      <a class="stat stat-link" href="#/analytics" aria-label="This month: ${esc(money(thisSpend))}. Open analytics"><div class="lbl">This month</div><div class="val">${money(thisSpend)}</div><div class="sub">${deltaHtml}</div></a>
+      <div class="stat"><div class="lbl">This month</div><div class="val">${money(thisSpend)}</div><div class="sub">${deltaHtml}</div></div>
       <a class="stat stat-link ${overdueN ? "alert" : soonN ? "warn" : ""}" href="#/reminders" aria-label="Reminders: ${overdueN} overdue, ${soonN} due soon. Open reminders"><div class="lbl">Reminders</div><div class="val">${overdueN + soonN}</div><div class="sub">${overdueN} overdue · ${soonN} due soon</div></a>
       <a class="stat stat-link" href="#/tasks" aria-label="Open tasks: ${openTasks}. Open tasks"><div class="lbl">Open tasks</div><div class="val">${openTasks}</div><div class="sub">On the work queue</div></a>
       <a class="stat stat-link" href="#/equipment" aria-label="Equipment: ${state.equipment.length}. Open equipment"><div class="lbl">Equipment</div><div class="val">${state.equipment.length}</div><div class="sub">${lim.assets === Infinity ? "Unlimited plan" : `of ${lim.assets} on ${lim.label}`}</div></a>
@@ -2867,11 +2497,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     body += `<div class="card"><h2>Cost by equipment</h2>${byEq.length ? hbars(byEq) : '<p class="muted small">Log a service or fill-up to see this.</p>'}</div>`;
     body += `<div class="card"><h2>Recent services</h2>`;
     if (!recent.length) body += '<p class="muted small">No services logged yet.</p>';
-    recent.forEach((s) => {
-      body += `<div class="x-item">
-        <div class="grow">${xmain("#/services/" + s.id, s.title, "Open service " + s.title + ", " + prettyDate(s.date))}
-        <div class="meta">${eqLink(s.equipmentId) || esc(eqName(s.equipmentId))} · ${prettyDate(s.date)}</div></div>
-        <div class="strong num">${money(s.cost)}</div></div>`;
+    recent.forEach((s, i) => {
+      body += `<button class="list-item" data-nav="#/services/${s.id}" style="${i === 0 ? "border-top:0;padding-top:0" : ""}">
+        <div class="grow"><div class="name">${esc(s.title)}</div><div class="meta">${esc(eqName(s.equipmentId))} · ${prettyDate(s.date)}</div></div>
+        <div class="strong num">${money(s.cost)}</div></button>`;
     });
     body += `</div>`;
     body += `<div class="card"><h2>Fuel last 30 days</h2>
@@ -2880,10 +2509,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     body += `<div class="card"><div class="row"><h2 style="margin:0">Needs attention</h2><button class="btn small" data-nav="#/services/new">Log service</button></div>`;
     if (!attention.length) body += '<p class="muted small" style="margin-top:8px">You are caught up.</p>';
     attention.forEach((it) => {
-      body += `<div class="q-item x-card ${it.status}" style="margin-top:8px">
-        <div class="grow">${xmain(it.href, it.title, "Open " + it.kind + " " + it.title)}
-        <div class="meta">${[it.equipmentId ? eqLink(it.equipmentId) : "", esc(it.detail || "")].filter(Boolean).join(" · ")}</div></div>
-        ${it.kind === "reminder" ? `<button class="btn small" data-action="quick-service" data-id="${it.id}" aria-label="Log service for ${esc(it.title)}">Log</button>` : ""}
+      body += `<div class="q-item ${it.status}" style="margin-top:8px">
+        <div class="grow"><div class="name">${esc(it.title)}</div><div class="meta">${esc(it.sub)}</div></div>
+        <button class="btn small secondary" data-nav="${it.href}">View</button>
+        ${it.kind === "reminder" ? `<button class="btn small" data-action="quick-service" data-id="${it.id}">Log</button>` : ""}
       </div>`;
     });
     body += `</div>`;
@@ -2902,11 +2531,11 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       return html;
     }
     state.equipment.forEach((e) => {
-      const p0 = e.photos && e.photos[0];
+      const photo = (e.photos && e.photos[0] && e.photos[0].dataUrl) || "";
       const sub = [e.year, e.make, e.model].filter(Boolean).join(" ");
       const meters = [e.mileage != null ? fmtNum(e.mileage) + " mi" : "", e.hours != null ? fmtNum(e.hours, 1) + " hr" : ""].filter(Boolean).join(" · ");
       html += `<button class="eq-card" data-nav="#/equipment/${e.id}">
-        ${p0 ? `<img class="thumb" alt="" data-file-id="${esc(p0.id)}"${p0.dataUrl ? ` src="${p0.dataUrl}"` : ""}>` : `<div class="avatar">${esc(initials(e.name))}</div>`}
+        ${photo ? `<img class="thumb" src="${photo}" alt="">` : `<div class="avatar">${esc(initials(e.name))}</div>`}
         <div class="grow"><div class="name">${esc(e.name)}</div>
         <div class="meta">${esc(e.category)}${sub ? " · " + esc(sub) : ""}</div>
         <div class="meta">${esc(meters)}</div></div></button>`;
@@ -2943,10 +2572,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       <label class="field">Notes<textarea name="notes" placeholder="Insurance, VIN last 4, quirks…">${esc(e.notes || "")}</textarea></label>
       <label class="field">Photos<span class="help">Resized and stored on this device.</span>
         <input type="file" name="photos" accept="image/*" multiple></label>
-      ${isEdit ? mediaList(e.photos, [], { kind: "eq", id: e.id, editable: true }) : ""}
-      <label class="field">Documents<span class="help">Manuals or receipts, up to 10 MB each.</span>
+      ${isEdit ? mediaList(e.photos, [], "eq") : ""}
+      <label class="field">Documents<span class="help">Manuals or receipts, up to 2 MB each.</span>
         <input type="file" name="documents" multiple></label>
-      ${isEdit ? mediaList([], e.documents, { kind: "eq", id: e.id, editable: true }) : ""}
+      ${isEdit ? mediaList([], e.documents, "eqdoc") : ""}
       <div class="btn-row">
         <button class="btn" type="submit">Save</button>
         ${isEdit ? '<button class="btn danger secondary" type="button" data-action="delete-equipment" data-id="' + e.id + '">Delete</button>' : ""}
@@ -2973,9 +2602,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         <button class="btn small" data-nav="#/services/new?equipmentId=${e.id}">Log service</button>
         <button class="btn small secondary" data-nav="#/equipment/${e.id}/edit">Edit</button>
       </div>
-      ${linkBar([xlink("#/fuel?equipmentId=" + e.id, "Fuel log", "Open fuel log for " + e.name), xlink("#/predictions", "Predictions", "Open predictions"), xlink("#/analytics", "Analytics", "Open analytics")])}
     </div>`;
-    html += `<div class="card"><h2>Photos & documents</h2>${mediaList(e.photos, e.documents, { kind: "eq", id: e.id, editable: false })}</div>`;
+    html += `<div class="card"><h2>Photos & documents</h2>${mediaList(e.photos, e.documents)}</div>`;
     if (fleetOn()) {
       const payload = equipmentQrText(e);
       html += `<div class="card"><h2>QR code</h2><div class="qr-wrap" data-qr="${esc(payload)}"><canvas id="qr-${e.id}"></canvas>
@@ -3020,8 +2648,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (!list.length) return html + emptyBlock("No services yet", "Log an oil change, inspection, or repair.", "#/services/new", "Log service");
     html += '<div class="card">';
     list.forEach((s) => {
-      html += `<div class="x-item"><div class="grow">${xmain("#/services/" + s.id, s.title, "Open service " + s.title + ", " + prettyDate(s.date))}
-        <div class="meta">${eqLink(s.equipmentId) || esc(eqName(s.equipmentId))} · ${prettyDate(s.date)}</div></div><div class="strong">${money(s.cost)}</div></div>`;
+      html += `<button class="list-item" data-nav="#/services/${s.id}"><div class="grow"><div class="name">${esc(s.title)}</div>
+        <div class="meta">${esc(eqName(s.equipmentId))} · ${prettyDate(s.date)}</div></div><div class="strong">${money(s.cost)}</div></button>`;
     });
     html += "</div>";
     return html;
@@ -3033,7 +2661,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const presets = ["Oil change", "Filter change", "Tire rotation", "Brake service", "Inspection", "Generator service", "Roof seal / inspect", "Winterize", "Battery service", "Other"];
     const presetOpts = presets.map((p) => `<option ${p === s.title ? "selected" : ""}>${p}</option>`).join("");
     return `<form data-form="service" data-id="${esc(s.id || "")}">
-      <input type="hidden" name="reminderId" value="${esc(s.reminderId || "")}">
       <label class="field">Equipment<select name="equipmentId" required>${eqOptions(s.equipmentId)}</select></label>
       <label class="field">Title
         <input name="title" list="svc-presets" required value="${esc(s.title || "")}" placeholder="Oil change">
@@ -3048,7 +2675,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       ${fleetOn() ? `<label class="field">Assigned to<select name="assignedTo">${teamOptions(s.assignedTo)}</select></label>` : '<input type="hidden" name="assignedTo" value="">'}
       <label class="field">Notes<textarea name="notes">${esc(s.notes || "")}</textarea></label>
       <label class="field">Photos<input type="file" name="photos" accept="image/*" multiple></label>
-      <label class="field">Documents<span class="help">Manuals or receipts, up to 10 MB each.</span><input type="file" name="documents" multiple></label>
+      <label class="field">Documents<input type="file" name="documents" multiple></label>
       <button class="btn block" type="submit">Save service</button>
     </form>`;
   }
@@ -3057,16 +2684,14 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const s = findService(id);
     if (!s) return emptyBlock("Not found", "That service is not in this log.", "#/services", "Back");
     const who = memberName(s.assignedTo);
-    const rem = reminderForService(s);
     return `<div class="card">
       <h3>${esc(s.title)}</h3>
-      <p class="muted">${eqLink(s.equipmentId) || esc(eqName(s.equipmentId))} · ${prettyDate(s.date)}</p>
-      ${linkBar([eqLink(s.equipmentId), rem ? xlink("#/reminders/" + rem.id, "Reminder", "Open reminder " + rem.title) : "", xlink("#/services", "All services", "Open all services")])}
+      <p class="muted">${esc(eqName(s.equipmentId))} · ${prettyDate(s.date)}</p>
       <p class="strong" style="margin:8px 0">${money(s.cost)}</p>
       <p class="small">${s.mileage != null ? fmtNum(s.mileage) + " mi" : ""} ${s.hours != null ? fmtNum(s.hours, 1) + " hr" : ""}</p>
       ${who ? `<p class="small">Assigned to ${esc(who)}</p>` : ""}
       ${s.notes ? `<p>${esc(s.notes)}</p>` : ""}
-      <div style="margin-top:10px">${mediaList(s.photos, s.documents, { kind: "svc", id: s.id, editable: true })}</div>
+      <div style="margin-top:10px">${mediaList(s.photos, s.documents)}</div>
       <div class="btn-row">
         <button class="btn danger secondary" data-action="delete-service" data-id="${s.id}">Delete</button>
       </div>
@@ -3085,8 +2710,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       let s = `<div class="card"><h2>${title}</h2>`;
       arr.forEach((r) => {
         const st = reminderStatus(r);
-        s += `<div class="q-item x-card ${cls || st.status}">
-          <div class="grow">${xmain("#/reminders/" + r.id, r.title, "Open reminder " + r.title)}<div class="meta">${eqLink(r.equipmentId) || esc(eqName(r.equipmentId))} · ${esc(st.text)}</div></div>
+        s += `<div class="q-item ${cls || st.status}">
+          <div class="grow"><div class="name">${esc(r.title)}</div><div class="meta">${esc(eqName(r.equipmentId))} · ${esc(st.text)}</div></div>
           <button class="btn small secondary" data-nav="#/reminders/${r.id}">Edit</button>
           <button class="btn small" data-action="complete-reminder" data-id="${r.id}">Done</button>
         </div>`;
@@ -3101,8 +2726,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   function viewReminderForm(edit) {
     if (!state.equipment.length) return emptyBlock("Add equipment first", "Reminders are tied to a rig.", "#/equipment/new", "Add equipment");
     const r = edit || { type: "date", dueDate: addDays(todayStr(), 30) };
-    const bar = r.id ? linkBar([eqLink(r.equipmentId), lastServiceLink(r.equipmentId, r.title), xlink("#/predictions", "Predictions", "Open predictions")]) : "";
-    return bar + `<form data-form="reminder" data-id="${esc(r.id || "")}">
+    return `<form data-form="reminder" data-id="${esc(r.id || "")}">
       <label class="field">Title<input name="title" required value="${esc(r.title || "")}" placeholder="Oil change"></label>
       <label class="field">Equipment<select name="equipmentId" required>${eqOptions(r.equipmentId)}</select></label>
       <label class="field">Remind by
@@ -3145,10 +2769,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       html += `<div class="col"><h3>${c.title} (${items.length})</h3>`;
       if (!items.length) html += '<p class="muted small">None</p>';
       items.forEach((t) => {
-        html += `<div class="task x-card">
-          ${xmain("#/tasks/" + t.id, t.title, "Open task " + t.title)}
-          <div class="meta muted small">${esc(t.priority)}${t.dueDate ? " · " + prettyDate(t.dueDate) : ""}${t.equipmentId && eqLink(t.equipmentId) ? " · " + eqLink(t.equipmentId) : ""}</div>
-        </div>`;
+        html += `<button class="task" data-nav="#/tasks/${t.id}">
+          <div class="t">${esc(t.title)}</div>
+          <div class="meta muted small">${esc(t.priority)}${t.dueDate ? " · " + prettyDate(t.dueDate) : ""}${t.equipmentId ? " · " + esc(eqName(t.equipmentId)) : ""}</div>
+        </button>`;
       });
       html += "</div>";
     });
@@ -3157,8 +2781,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 
   function viewTaskForm(edit) {
     const t = edit || { status: "todo", priority: "medium", dueDate: "" };
-    const bar = t.id && t.equipmentId ? linkBar([eqLink(t.equipmentId), lastServiceLink(t.equipmentId, "")]) : "";
-    return bar + `<form data-form="task" data-id="${esc(t.id || "")}">
+    return `<form data-form="task" data-id="${esc(t.id || "")}">
       <label class="field">Title<input name="title" required value="${esc(t.title || "")}"></label>
       <div class="form-grid">
         <label class="field">Status<select name="status">
@@ -3183,133 +2806,63 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     </form>`;
   }
 
-  function fuelSummary(eqId) {
-    const fills = state.fuel.filter((f) => f.equipmentId === eqId)
-      .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
-    const spend = fills.reduce((a, f) => a + (Number(f.cost) || 0), 0);
-    const gallons = fills.reduce((a, f) => a + (Number(f.gallons) || 0), 0);
-    const odo = fills.filter((f) => f.odometer != null);
-    let mpg = null, costPerMile = null, miles = 0;
-    if (odo.length >= 2) {
-      miles = Number(odo[odo.length - 1].odometer) - Number(odo[0].odometer);
-      if (miles > 0) {
-        const rest = odo.slice(1);
-        const gal = rest.reduce((a, f) => a + (Number(f.gallons) || 0), 0);
-        const cost = rest.reduce((a, f) => a + (Number(f.cost) || 0), 0);
-        if (gal > 0) mpg = miles / gal;
-        costPerMile = cost / miles;
-      }
-    }
-    return { count: fills.length, spend, gallons, mpg, costPerMile, miles };
-  }
-
-  function fuelHref(q) {
-    const parts = [];
-    if (q.equipmentId) parts.push("equipmentId=" + encodeURIComponent(q.equipmentId));
-    if (q.days) parts.push("days=" + q.days);
-    return "#/fuel" + (parts.length ? "?" + parts.join("&") : "");
-  }
-
-  function viewFuel(rt) {
-    const q = (rt && rt.query) || {};
-    const eqId = q.equipmentId && findEq(q.equipmentId) ? q.equipmentId : "";
-    const days = q.days === "30" ? 30 : 0;
-    const sorted = [...state.fuel].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
-    const from = days ? addDays(todayStr(), -days) : "";
-    const list = sorted.filter((f) => (!eqId || f.equipmentId === eqId) && (!from || (f.date >= from && f.date <= todayStr())));
+  function viewFuel() {
+    const list = [...state.fuel].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
     let html = `<div class="row" style="margin-bottom:12px"><p class="lede" style="margin:0">Fill-ups and MPG.</p>
       <button class="btn small" data-nav="#/fuel/new">Log fill-up</button></div>`;
-    if (eqId || days) {
-      html += `<div class="banner info"><span class="grow">Showing ${eqId ? esc(eqName(eqId)) + " fill-ups" : "all fill-ups"}${days ? " from the last 30 days" : ""}.</span>
-        <a class="x-link" href="#/fuel" aria-label="Show all fill-ups">Show all</a></div>`;
-    }
     const f30 = fuelLast30();
-    html += `<div class="stat-grid">
-      <a class="stat stat-link" href="${fuelHref({ equipmentId: eqId, days: 30 })}" aria-label="Last 30 days: ${esc(money(f30.dollars))}, ${esc(fmtNum(f30.gallons, 1))} gallons. Show those fill-ups"><div class="lbl">Last 30 days</div><div class="val">${money(f30.dollars)}</div><div class="sub">${fmtNum(f30.gallons, 1)} gal</div></a>
-      <a class="stat stat-link" href="#/fuel" aria-label="Fill-ups: ${sorted.length}. Show all fill-ups"><div class="lbl">Fill-ups</div><div class="val">${sorted.length}</div><div class="sub">${eqId || days ? "Show all" : "All rigs"}</div></a>
-    </div>`;
-    const rigs = state.equipment.filter((e) => (!eqId || e.id === eqId) && state.fuel.some((f) => f.equipmentId === e.id));
-    rigs.forEach((e) => {
-      const sm = fuelSummary(e.id);
-      const listHref = fuelHref({ equipmentId: e.id, days });
-      html += `<div class="card"><h2>${xlink(hrefEq(e.id), e.name, "Open equipment " + e.name)}</h2>
-        <div class="stat-grid thirds" style="margin-bottom:0">
-          <a class="stat stat-link" href="${esc(fuelHref({ equipmentId: e.id }))}" aria-label="${esc(e.name)} total fuel spend ${esc(money(sm.spend))}. Show its fill-ups"><div class="lbl">Spent</div><div class="val">${money(sm.spend)}</div><div class="sub">${fmtNum(sm.gallons, 1)} gal</div></a>
-          <a class="stat stat-link" href="${esc(fuelHref({ equipmentId: e.id }))}" aria-label="${esc(e.name)} average MPG ${sm.mpg ? sm.mpg.toFixed(1) : "not available"}. Show its fill-ups"><div class="lbl">MPG</div><div class="val">${sm.mpg ? sm.mpg.toFixed(1) : "\u2014"}</div><div class="sub">${sm.mpg ? fmtNum(sm.miles) + " mi tracked" : "Need 2 odometer readings"}</div></a>
-          <a class="stat stat-link" href="${esc(hrefEq(e.id))}" aria-label="${esc(e.name)} cost per mile ${sm.costPerMile != null ? esc(money(sm.costPerMile)) : "not available"}. Open equipment"><div class="lbl">Cost / mi</div><div class="val">${sm.costPerMile != null ? money(sm.costPerMile) : "\u2014"}</div><div class="sub">Open rig</div></a>
-        </div></div>`;
-      void listHref;
-    });
-    if (!sorted.length) return html + emptyBlock("No fuel logs", "Track gallons, cost, and odometer to get MPG.", "#/fuel/new", "Log fill-up");
-    if (!list.length) return html + '<div class="card"><p class="muted small">No fill-ups match this filter.</p></div>';
+    html += `<div class="stat-grid"><div class="stat"><div class="lbl">Last 30 days</div><div class="val">${money(f30.dollars)}</div><div class="sub">${fmtNum(f30.gallons, 1)} gal</div></div>
+      <div class="stat"><div class="lbl">Fill-ups</div><div class="val">${list.length}</div></div></div>`;
+    if (!list.length) return html + emptyBlock("No fuel logs", "Track gallons, cost, and odometer to get MPG.", "#/fuel/new", "Log fill-up");
     html += '<div class="card">';
-    list.forEach((f) => {
+    list.forEach((f, i) => {
+      const prev = list.filter((x) => x.equipmentId === f.equipmentId && (x.date < f.date || (x.date === f.date && (x.createdAt || 0) < (f.createdAt || 0))))
+        .sort((a, b) => b.date.localeCompare(a.date))[0];
+      // list is newest first; find older fill
       const older = [...state.fuel].filter((x) => x.equipmentId === f.equipmentId && x.id !== f.id)
         .filter((x) => x.date < f.date || (x.date === f.date && (x.createdAt || 0) < (f.createdAt || 0)))
         .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0))[0];
       const mpg = mpgFor(f, older);
       const pgal = (Number(f.gallons) > 0) ? (Number(f.cost) / Number(f.gallons)) : null;
-      const title = prettyDate(f.date) + " \u00b7 " + fmtNum(f.gallons, 2) + " gal";
-      html += `<div class="x-item">
-        <div class="grow">${xmain("#/fuel/" + f.id, title, "Open fill-up " + title + " for " + eqName(f.equipmentId))}
-        <div class="meta">${eqLink(f.equipmentId) || esc(eqName(f.equipmentId))}${pgal ? " \u00b7 " + money(pgal) + "/gal" : ""}${mpg ? " \u00b7 " + mpg.toFixed(1) + " mpg" : ""}${f.odometer != null ? " \u00b7 " + fmtNum(f.odometer) + " mi" : ""}</div></div>
+      html += `<div class="list-item">
+        <div class="grow"><div class="name">${esc(eqName(f.equipmentId))}</div>
+        <div class="meta">${prettyDate(f.date)} · ${fmtNum(f.gallons, 2)} gal${pgal ? " · " + money(pgal) + "/gal" : ""}${mpg ? " · " + mpg.toFixed(1) + " mpg" : ""}${f.odometer != null ? " · " + fmtNum(f.odometer) + " mi" : ""}</div></div>
         <div class="strong">${money(f.cost)}</div>
-        <button class="btn small ghost" data-action="delete-fuel" data-id="${f.id}" aria-label="Delete fill-up ${esc(title)}">\u2715</button>
+        <button class="btn small ghost" data-action="delete-fuel" data-id="${f.id}" aria-label="Delete">✕</button>
       </div>`;
+      void i; void prev;
     });
     return html + "</div>";
   }
 
-  function viewFuelForm(edit) {
+  function viewFuelForm() {
     if (!state.equipment.length) return emptyBlock("Add equipment first", "Fill-ups are tied to a rig.", "#/equipment/new", "Add equipment");
-    const f = edit || {};
-    const isEdit = !!f.id;
-    const defaultEq = f.equipmentId || (state.equipment[0] && state.equipment[0].id);
-    const bar = isEdit ? linkBar([eqLink(f.equipmentId), xlink(fuelHref({ equipmentId: f.equipmentId }), "Fuel log for this rig", "Open fuel log for " + eqName(f.equipmentId))]) : "";
-    return bar + `<form data-form="fuel" data-id="${esc(f.id || "")}">
+    const defaultEq = state.equipment[0] && state.equipment[0].id;
+    return `<form data-form="fuel">
       <label class="field">Equipment<select name="equipmentId" required>${eqOptions(defaultEq)}</select></label>
-      <label class="field">Date<input type="date" name="date" required value="${esc(f.date || todayStr())}"></label>
+      <label class="field">Date<input type="date" name="date" required value="${todayStr()}"></label>
       <div class="form-grid">
-        <label class="field">Gallons<input type="number" name="gallons" min="0" step="0.001" required value="${f.gallons != null ? esc(f.gallons) : ""}"></label>
-        <label class="field">Cost ($)<input type="number" name="cost" min="0" step="0.01" required value="${f.cost != null ? esc(f.cost) : ""}"></label>
+        <label class="field">Gallons<input type="number" name="gallons" min="0" step="0.001" required></label>
+        <label class="field">Cost ($)<input type="number" name="cost" min="0" step="0.01" required></label>
       </div>
-      <label class="field">Odometer<input type="number" name="odometer" min="0" step="1" value="${f.odometer != null ? esc(f.odometer) : ""}"></label>
-      <label class="field">Notes<textarea name="notes">${esc(f.notes || "")}</textarea></label>
-      <div class="btn-row">
-        <button class="btn" type="submit">${isEdit ? "Save changes" : "Save fill-up"}</button>
-        ${isEdit ? `<button class="btn danger secondary" type="button" data-action="delete-fuel" data-id="${esc(f.id)}">Delete</button>` : ""}
-      </div>
+      <label class="field">Odometer<input type="number" name="odometer" min="0" step="1"></label>
+      <label class="field">Notes<textarea name="notes"></textarea></label>
+      <button class="btn block" type="submit">Save fill-up</button>
     </form>`;
   }
+
 
   function viewQueue() {
     const items = workQueue();
     let html = `<p class="lede">Overdue items, due-soon reminders, and open tasks, ranked for you.</p>`;
     if (!items.length) return html + emptyBlock("Queue is clear", "New reminders and tasks will show up here.", "#/reminders/new", "Add reminder");
     items.forEach((it) => {
-      html += `<div class="q-item x-card ${it.status}">
+      html += `<button class="q-item ${it.status}" data-nav="${it.href}">
         ${badge(it.status)}
-        <div class="grow">${xmain(it.href, it.title, "Open " + it.kind + " " + it.title)}
-        <div class="meta">${[it.equipmentId ? eqLink(it.equipmentId) : "", esc(it.detail || ""), esc(it.kind)].filter(Boolean).join(" · ")}</div></div>
-      </div>`;
+        <div class="grow"><div class="name">${esc(it.title)}</div><div class="meta">${esc(it.sub)} · ${esc(it.kind)}</div></div>
+      </button>`;
     });
     return html;
-  }
-
-  function longDate(ymd) {
-    const d = parseYmd(ymd);
-    return d ? d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) : ymd;
-  }
-  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
-
-  function dayItems(ymd) {
-    const items = calendarEvents(ymd, ymd).map((e) => ({
-      kind: e.kind, label: e.label || e.title, href: e.href, equipmentId: e.equipmentId, status: e.status, note: e.description,
-    }));
-    state.fuel.filter((f) => f.date === ymd).forEach((f) => {
-      items.push({ kind: "fuel", label: "Fill-up \u00b7 " + fmtNum(f.gallons, 2) + " gal", href: "#/fuel/" + f.id, equipmentId: f.equipmentId, status: "ok", note: money(f.cost) });
-    });
-    return items;
   }
 
   function viewCalendar() {
@@ -3324,82 +2877,55 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const events = calendarEvents(addDays(from, -7), addDays(to, 7));
     const byDay = {};
     events.forEach((e) => { (byDay[e.date] = byDay[e.date] || []).push(e); });
-    state.fuel.forEach((f) => { (byDay[f.date] = byDay[f.date] || []).push({ kind: "fuel", status: "ok" }); });
     const today = todayStr();
-    if (calSelected && (calSelected < from || calSelected > to)) calSelected = null;
     let html = `<div class="cal-head">
-      <button class="btn small secondary cal-nav" data-action="cal-prev" aria-label="Previous month">\u2039</button>
-      <h3 aria-live="polite">${esc(title)}</h3>
-      <button class="btn small secondary cal-nav" data-action="cal-next" aria-label="Next month">\u203a</button>
+      <button class="btn small secondary" data-action="cal-prev" aria-label="Previous month">‹</button>
+      <h3>${esc(title)}</h3>
+      <button class="btn small secondary" data-action="cal-next" aria-label="Next month">›</button>
     </div>
-    <div class="btn-row cal-tools" style="margin-bottom:10px">
-      <button class="btn small secondary" data-action="cal-today" aria-label="Go to today">Today</button>
-      <button class="btn small secondary" data-action="export-ics" aria-label="Export calendar as .ics file">Export .ics</button>
+    <div class="btn-row" style="margin-bottom:10px">
+      <button class="btn small secondary" data-action="export-ics">Export .ics</button>
     </div>
     <div class="cal-grid">`;
-    ["S","M","T","W","T","F","S"].forEach((d) => { html += `<div class="dow" aria-hidden="true">${d}</div>`; });
+    ["S","M","T","W","T","F","S"].forEach((d) => { html += `<div class="dow">${d}</div>`; });
     const cells = startDow + daysIn;
     const total = Math.ceil(cells / 7) * 7;
     for (let i = 0; i < total; i++) {
       const day = i - startDow + 1;
-      if (day < 1 || day > daysIn) { html += '<div class="cal-day out" aria-hidden="true"></div>'; continue; }
+      if (day < 1 || day > daysIn) { html += '<div class="cal-day out"></div>'; continue; }
       const ymd = todayStr(new Date(y, m, day));
       const evs = byDay[ymd] || [];
-      const cls = (ymd === today ? " today" : "") + (ymd === calSelected ? " selected" : "");
+      const cls = ymd === today ? " today" : "";
       const dots = evs.slice(0, 3).map((e) => `<span class="dot ${e.status === "overdue" ? "overdue" : e.status === "soon" ? "warn" : ""}"></span>`).join("");
-      const label = longDate(ymd) + ": " + (evs.length ? plural(evs.length, "item") : "nothing scheduled") + (ymd === today ? " (today)" : "");
-      html += `<button type="button" class="cal-day${cls}" data-action="cal-day" data-date="${ymd}" aria-label="${esc(label)}" aria-pressed="${ymd === calSelected}"${ymd === today ? ' aria-current="date"' : ""}><div>${day}</div><div class="dots">${dots}</div></button>`;
+      html += `<button class="cal-day${cls}" data-action="cal-day" data-date="${ymd}"><div>${day}</div><div class="dots">${dots}</div></button>`;
     }
     html += "</div>";
-    if (calSelected) {
-      const items = dayItems(calSelected);
-      html += `<section class="card cal-panel" id="cal-panel" aria-label="Details for ${esc(longDate(calSelected))}">
-        <div class="row"><h2 style="margin:0">${esc(prettyDate(calSelected))}</h2>
-          <button type="button" class="btn small ghost" data-action="cal-close" aria-label="Close day details">Close</button></div>`;
-      if (!items.length) html += '<p class="muted small" style="margin-top:8px">Nothing is scheduled or logged on this day.</p>';
-      items.forEach((e) => {
-        html += `<div class="x-item cal-event">
-          <div class="grow">${xmain(e.href, e.label, "Open " + e.kind + ": " + e.label)}
-          <div class="meta"><span class="chip">${esc(e.kind)}</span> ${e.equipmentId ? eqLink(e.equipmentId) : ""} ${e.note ? " \u00b7 " + esc(e.note) : ""}</div></div>
-          ${e.status !== "ok" ? badge(e.status) : ""}</div>`;
-      });
-      html += `<div class="btn-row">
-        <a class="btn small" href="#/reminders/new?dueDate=${calSelected}" aria-label="Add a reminder due ${esc(prettyDate(calSelected))}">Add reminder</a>
-        <a class="btn small secondary" href="#/tasks/new?dueDate=${calSelected}" aria-label="Add a task due ${esc(prettyDate(calSelected))}">Add task</a>
-        <a class="btn small secondary" href="#/services/new?date=${calSelected}" aria-label="Log a service on ${esc(prettyDate(calSelected))}">Log service</a>
-      </div></section>`;
-    } else {
-      html += '<p class="muted small" style="margin:10px 2px 0">Tap a day to see what is due and add something.</p>';
-    }
     const upcoming = calendarEvents(today, addDays(today, 45)).slice(0, 12);
     html += '<div class="card" style="margin-top:12px"><h2>Upcoming</h2>';
     if (!upcoming.length) html += '<p class="muted small">Nothing scheduled in the next 45 days.</p>';
     upcoming.forEach((e) => {
-      html += `<div class="x-item"><div class="grow">${xmain(e.href, e.title, "Open " + e.kind + ": " + e.title + ", " + prettyDate(e.date))}
-        <div class="meta">${prettyDate(e.date)} \u00b7 ${esc(e.kind)}${e.equipmentId && eqLink(e.equipmentId) ? " \u00b7 " + eqLink(e.equipmentId) : ""}</div></div>${e.status !== "ok" ? badge(e.status) : ""}</div>`;
+      html += `<div class="list-item"><div class="grow"><div class="name">${esc(e.title)}</div><div class="meta">${prettyDate(e.date)} · ${esc(e.kind)}</div></div>${e.status !== "ok" ? badge(e.status) : ""}</div>`;
     });
     html += "</div>";
     return html;
   }
 
   function viewPredictions() {
-    let html = `<p class="lede">Next service dates from your usage rate, and a look at upcoming costs. Tap anything to see where it came from.</p>`;
+    let html = `<p class="lede">Next service dates from your usage rate, and a look at upcoming costs.</p>`;
     if (!state.equipment.length) return html + emptyBlock("No equipment", "Log mileage or hours a couple of times so we can estimate.", "#/equipment/new", "Add equipment");
     state.equipment.forEach((e) => {
       const rate = usageRate(e.id);
-      html += `<div class="card"><h2>${xlink(hrefEq(e.id), e.name, "Open equipment " + e.name)}</h2>
+      html += `<div class="card"><h2>${esc(e.name)}</h2>
         <p class="small muted">${rate.milesPerDay != null ? rate.milesPerDay.toFixed(1) + " miles/day" : "Need more mileage readings"}
-        ${rate.hoursPerDay != null ? " \u00b7 " + rate.hoursPerDay.toFixed(2) + " hours/day" : ""}
-        \u00b7 ${xlink("#/equipment/" + e.id + "/edit", "Update mileage or hours", "Edit " + e.name + " to update mileage or hours")}</p>`;
+        ${rate.hoursPerDay != null ? " · " + rate.hoursPerDay.toFixed(2) + " hours/day" : ""}</p>`;
       const rems = activeReminders().filter((r) => r.equipmentId === e.id);
       if (!rems.length) html += '<p class="muted small">No active reminders to forecast.</p>';
       rems.forEach((r) => {
         const est = estimateReminderDate(r);
         const cost = typicalCost(e.id, r.title);
-        const desc = (est ? "Around " + prettyDate(est.date) + (est.how !== "scheduled" ? " (from " + est.how + ")" : "") : "Not enough data to date this") + (cost != null ? " \u00b7 est. " + money(cost) : "");
-        html += `<div class="x-item"><div class="grow">${xmain("#/reminders/" + r.id, r.title, "Open reminder " + r.title + ". " + desc)}
-          <div class="meta">${esc(desc)}</div>
-          <div class="x-links">${xlink(hrefEq(e.id), "Equipment", "Open equipment " + e.name)} ${lastServiceLink(e.id, r.title)}</div></div></div>`;
+        html += `<div class="list-item"><div class="grow"><div class="name">${esc(r.title)}</div>
+          <div class="meta">${est ? "Around " + prettyDate(est.date) + (est.how !== "scheduled" ? " (from " + est.how + ")" : "") : "Not enough data to date this"}
+          ${cost != null ? " · est. " + money(cost) : ""}</div></div></div>`;
       });
       html += "</div>";
     });
@@ -3414,7 +2940,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       <p>Average month (months with spend): <strong>${money(avg)}</strong></p>
       <p class="small muted">Next 3 months at that pace: ${money(avg * 3)}</p>
       <p class="small">Known upcoming reminder costs (typical past jobs): <strong>${money(upcoming)}</strong></p>
-      <div class="x-links">${xlink("#/analytics", "See spending in Analytics", "Open analytics")} ${xlink("#/reminders", "See all reminders", "Open reminders")} ${xlink("#/services", "See past services", "Open services")}</div>
     </div>`;
     return html;
   }
@@ -3450,7 +2975,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       cursor.setMonth(cursor.getMonth() + 1);
     }
     const trend = keys.map((k) => monthSpend(k));
-    const eqRows = state.equipment.map((e) => ({ label: e.name, value: byEq[e.id] || 0, href: hrefEq(e.id), hint: "Open equipment" })).filter((r) => r.value).sort((a, b) => b.value - a.value);
+    const eqRows = state.equipment.map((e) => ({ label: e.name, value: byEq[e.id] || 0 })).filter((r) => r.value).sort((a, b) => b.value - a.value);
     const catRows = Object.keys(byCat).map((k) => ({ label: k, value: byCat[k] })).filter((r) => r.value).sort((a, b) => b.value - a.value);
     return `<p class="lede">Spending in a date range you choose.</p>
       <form data-form="analytics-range" class="form-grid" style="margin-bottom:12px">
@@ -3460,13 +2985,13 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       </form>
       <div class="stat-grid">
         <div class="stat"><div class="lbl">Total</div><div class="val">${money(svc + fuel)}</div></div>
-        <a class="stat stat-link" href="#/services" aria-label="Services: ${esc(money(svc))}. Open services"><div class="lbl">Services</div><div class="val">${money(svc)}</div></a>
-        <a class="stat stat-link" href="#/fuel" aria-label="Fuel: ${esc(money(fuel))}. Open fuel log"><div class="lbl">Fuel</div><div class="val">${money(fuel)}</div></a>
+        <div class="stat"><div class="lbl">Services</div><div class="val">${money(svc)}</div></div>
+        <div class="stat"><div class="lbl">Fuel</div><div class="val">${money(fuel)}</div></div>
       </div>
       <div class="card"><h2>Trend</h2>${barChart(trend, keys.map(monthLabel))}</div>
       <div class="card"><h2>By equipment</h2>${hbars(eqRows)}</div>
       <div class="card"><h2>By category</h2>${hbars(catRows)}</div>
-      <div class="card"><h2>Fuel vs service</h2>${hbars([{ label: "Services", value: svc, href: "#/services", hint: "Open services" }, { label: "Fuel", value: fuel, href: "#/fuel", hint: "Open fuel log" }])}</div>`;
+      <div class="card"><h2>Fuel vs service</h2>${hbars([{ label: "Services", value: svc }, { label: "Fuel", value: fuel }])}</div>`;
   }
 
   function reportRows(equipmentId) {
@@ -3654,18 +3179,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   }
 
 
-  function renderKeepScroll() {
-    const m = document.getElementById("main");
-    const st = m ? m.scrollTop : 0;
-    render();
-    const m2 = document.getElementById("main");
-    if (m2) m2.scrollTop = st;
-  }
-  function scrollCalPanel() {
-    const el = document.getElementById("cal-panel");
-    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
-  }
-
   function render() {
     const root = document.getElementById("app");
     if (!root) return;
@@ -3707,7 +3220,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     }
     const main = document.getElementById("main");
     if (main) main.scrollTop = 0;
-    hydrateMedia();
   }
 
   function renderPage(kind, rt) {
@@ -3718,17 +3230,16 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       case "equipment-edit": return viewEquipmentForm(findEq(rt.param));
       case "equipment-detail": return viewEquipmentDetail(rt.param);
       case "services": return viewServices();
-      case "service-new": return viewServiceForm({ date: validYmd(rt.query.date) || todayStr(), equipmentId: rt.query.equipmentId, title: rt.query.title || "", reminderId: rt.query.reminderId || "" });
+      case "service-new": return viewServiceForm({ date: todayStr(), equipmentId: rt.query.equipmentId, title: rt.query.title || "" });
       case "service-detail": return viewServiceDetail(rt.param);
       case "reminders": return viewReminders();
-      case "reminder-new": return viewReminderForm({ type: "date", dueDate: validYmd(rt.query.dueDate) || addDays(todayStr(), 30), equipmentId: rt.query.equipmentId });
+      case "reminder-new": return viewReminderForm({ type: "date", dueDate: addDays(todayStr(), 30), equipmentId: rt.query.equipmentId });
       case "reminder-edit": return viewReminderForm(findReminder(rt.param));
       case "tasks": return viewTasks();
-      case "task-new": return viewTaskForm({ status: "todo", priority: "medium", dueDate: validYmd(rt.query.dueDate), equipmentId: rt.query.equipmentId || "" });
+      case "task-new": return viewTaskForm(null);
       case "task-edit": return viewTaskForm(findTask(rt.param));
-      case "fuel": return viewFuel(rt);
+      case "fuel": return viewFuel();
       case "fuel-new": return viewFuelForm();
-      case "fuel-edit": return findFuel(rt.param) ? viewFuelForm(findFuel(rt.param)) : emptyBlock("Not found", "That fill-up is not in this log.", "#/fuel", "Back to fuel");
       case "queue": return viewQueue();
       case "calendar": return viewCalendar();
       case "predictions": return viewPredictions();
@@ -3765,9 +3276,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   }
 
   /* ---------------- mutations ---------------- */
-  // Every mutation below follows the same rule: change the data, save, and only if the save
-  // really worked show "Saved" / move on. On failure the data is rolled back, the red notice
-  // is already showing, and the form stays open so nothing typed is lost.
   async function addEquipmentFromForm(form) {
     if (!form.dataset.id && !canAddEquipment()) {
       toast("That is the asset limit on your plan.");
@@ -3776,16 +3284,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     }
     const fd = new FormData(form);
     const isNew = !form.dataset.id;
-    const name = String(fd.get("name") || "").trim();
-    if (!name) { toast("Please name this equipment."); return; }
-    if (!isNew && !findEq(form.dataset.id)) return;
-    let staged;
-    try { staged = await readAttachments(form); } catch (err) { toast(err.message || "Could not attach that file.", 6000); return; }
-    const snap = snapshotState();
-    const written = await storeStaged(staged);
-    if (!written) return; // notice already shown
     const e = isNew ? { id: uid(), photos: [], documents: [], createdAt: Date.now() } : findEq(form.dataset.id);
-    e.name = name;
+    if (!e) return;
+    e.name = String(fd.get("name") || "").trim();
+    if (!e.name) { toast("Please name this equipment."); return; }
     e.category = String(fd.get("category") || "RV");
     e.year = String(fd.get("year") || "").trim();
     e.make = String(fd.get("make") || "").trim();
@@ -3793,19 +3295,30 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     e.bodyType = String(fd.get("bodyType") || "").trim();
     e.vin = normalizeVin(fd.get("vin")).slice(0, 17);
     const auto = {};
-    VIN_FILL_FIELDS.forEach((n) => {
-      const el = form.querySelector('[name="' + n + '"]');
-      if (el && el.getAttribute("data-autofilled") === "1") auto[n] = String(el.value || "").trim();
+    VIN_FILL_FIELDS.forEach((name) => {
+      const el = form.querySelector('[name="' + name + '"]');
+      if (el && el.getAttribute("data-autofilled") === "1") {
+        auto[name] = String(el.value || "").trim();
+      }
     });
     e.vinAutofill = auto;
     e.mileage = numOrNull(fd.get("mileage"));
     e.hours = numOrNull(fd.get("hours"));
     e.notes = String(fd.get("notes") || "").trim();
     e.updatedAt = Date.now();
-    e.photos = (e.photos || []).concat(staged.photos.map((x) => x.meta));
-    e.documents = (e.documents || []).concat(staged.documents.map((x) => x.meta));
+    e.photos = e.photos || [];
+    e.documents = e.documents || [];
+    try {
+      for (const file of form.querySelector('[name="photos"]').files) {
+        const img = await resizeImage(file);
+        if (img) e.photos.push(img);
+      }
+      for (const file of form.querySelector('[name="documents"]').files) {
+        e.documents.push(await readDocument(file));
+      }
+    } catch (err) { toast(err.message || "Could not attach that file."); return; }
     if (isNew) state.equipment.push(e);
-    if (!(await commit(snap))) { await deleteFiles(written); return; }
+    await save();
     toast(isNew ? "Equipment saved." : "Updated.");
     go("#/equipment/" + e.id);
   }
@@ -3815,7 +3328,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const s = {
       id: uid(),
       equipmentId: String(fd.get("equipmentId") || ""),
-      reminderId: String(fd.get("reminderId") || "") || null,
       title: String(fd.get("title") || "").trim(),
       date: String(fd.get("date") || todayStr()),
       cost: numOrNull(fd.get("cost")) || 0,
@@ -3828,20 +3340,19 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       createdAt: Date.now(),
     };
     if (!s.title || !s.equipmentId) { toast("Title and equipment are required."); return; }
-    let staged;
-    try { staged = await readAttachments(form); } catch (err) { toast(err.message || "Could not attach that file.", 6000); return; }
-    const snap = snapshotState();
-    const written = await storeStaged(staged);
-    if (!written) return;
-    s.photos = staged.photos.map((x) => x.meta);
-    s.documents = staged.documents.map((x) => x.meta);
+    try {
+      const ph = form.querySelector('[name="photos"]');
+      const dc = form.querySelector('[name="documents"]');
+      if (ph) for (const file of ph.files) { const img = await resizeImage(file); if (img) s.photos.push(img); }
+      if (dc) for (const file of dc.files) s.documents.push(await readDocument(file));
+    } catch (err) { toast(err.message || "Could not attach that file."); return; }
     state.services.push(s);
     const eq = findEq(s.equipmentId);
     if (eq) {
       if (s.mileage != null) eq.mileage = s.mileage;
       if (s.hours != null) eq.hours = s.hours;
     }
-    if (!(await commit(snap))) { await deleteFiles(written); return; }
+    await save();
     toast("Service logged.");
     go("#/services/" + s.id);
   }
@@ -3849,42 +3360,35 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   async function addReminderFromForm(form) {
     const fd = new FormData(form);
     const isNew = !form.dataset.id;
-    if (!isNew && !findReminder(form.dataset.id)) return;
-    const title = String(fd.get("title") || "").trim();
-    const equipmentId = String(fd.get("equipmentId") || "");
-    const dueDate = String(fd.get("dueDate") || "") || null;
-    const dueMileage = numOrNull(fd.get("dueMileage"));
-    const dueHours = numOrNull(fd.get("dueHours"));
-    if (!title || !equipmentId) { toast("Title and equipment are required."); return; }
-    if (!dueDate && dueMileage == null && dueHours == null) { toast("Set a due date, mileage, or hours."); return; }
-    const snap = snapshotState();
     const r = isNew ? { id: uid(), createdAt: Date.now(), completed: false } : findReminder(form.dataset.id);
-    r.title = title;
-    r.equipmentId = equipmentId;
+    if (!r) return;
+    r.title = String(fd.get("title") || "").trim();
+    r.equipmentId = String(fd.get("equipmentId") || "");
     r.type = String(fd.get("type") || "date");
-    r.dueDate = dueDate;
-    r.dueMileage = dueMileage;
-    r.dueHours = dueHours;
+    r.dueDate = String(fd.get("dueDate") || "") || null;
+    r.dueMileage = numOrNull(fd.get("dueMileage"));
+    r.dueHours = numOrNull(fd.get("dueHours"));
     r.intervalDays = numOrNull(fd.get("intervalDays"));
     r.intervalMiles = numOrNull(fd.get("intervalMiles"));
     r.intervalHours = numOrNull(fd.get("intervalHours"));
     r.notes = String(fd.get("notes") || "").trim();
+    if (!r.title || !r.equipmentId) { toast("Title and equipment are required."); return; }
+    if (!r.dueDate && r.dueMileage == null && r.dueHours == null) { toast("Set a due date, mileage, or hours."); return; }
     if (isNew) state.reminders.push(r);
-    if (!(await commit(snap))) return;
+    await save();
     toast("Reminder saved.");
     go("#/reminders");
   }
 
   async function completeReminder(id, withService) {
-    if (!findReminder(id)) return;
-    const snap = snapshotState();
     const r = findReminder(id);
+    if (!r) return;
     const log = withService !== false;
     if (log) {
       const cost = typicalCost(r.equipmentId, r.title) || 0;
       const eq = findEq(r.equipmentId);
       const s = {
-        id: uid(), equipmentId: r.equipmentId, reminderId: r.id, title: r.title, date: todayStr(),
+        id: uid(), equipmentId: r.equipmentId, title: r.title, date: todayStr(),
         cost, mileage: eq ? eq.mileage : null, hours: eq ? eq.hours : null,
         notes: "Logged when reminder was marked done.", photos: [], documents: [], createdAt: Date.now(),
       };
@@ -3901,7 +3405,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     } else if (r.intervalHours && r.dueHours != null) r.dueHours = r.dueHours + r.intervalHours;
     if (!rolled) r.completed = true;
     r.lastDoneDate = todayStr();
-    if (!(await commit(snap))) return;
+    await save();
     toast(rolled ? "Marked done and rolled to the next due." : "Reminder done.");
     render();
   }
@@ -3909,12 +3413,9 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   async function addTaskFromForm(form) {
     const fd = new FormData(form);
     const isNew = !form.dataset.id;
-    if (!isNew && !findTask(form.dataset.id)) return;
-    const title = String(fd.get("title") || "").trim();
-    if (!title) { toast("Please title this task."); return; }
-    const snap = snapshotState();
     const t = isNew ? { id: uid(), createdAt: Date.now() } : findTask(form.dataset.id);
-    t.title = title;
+    if (!t) return;
+    t.title = String(fd.get("title") || "").trim();
     t.status = String(fd.get("status") || "todo");
     t.priority = String(fd.get("priority") || "medium");
     t.dueDate = String(fd.get("dueDate") || "") || null;
@@ -3922,32 +3423,31 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     t.assignedTo = String(fd.get("assignedTo") || "") || null;
     t.notes = String(fd.get("notes") || "").trim();
     if (t.status === "done") t.completedAt = Date.now();
+    if (!t.title) { toast("Please title this task."); return; }
     if (isNew) state.tasks.push(t);
-    if (!(await commit(snap))) return;
+    await save();
     toast("Task saved.");
     go("#/tasks");
   }
 
   async function addFuelFromForm(form) {
     const fd = new FormData(form);
-    const isNew = !form.dataset.id;
-    if (!isNew && !state.fuel.find((x) => x.id === form.dataset.id)) return;
-    const equipmentId = String(fd.get("equipmentId") || "");
-    const gallons = numOrNull(fd.get("gallons"));
-    if (!equipmentId || gallons == null) { toast("Equipment and gallons are required."); return; }
-    const snap = snapshotState();
-    const f = isNew ? { id: uid(), createdAt: Date.now() } : state.fuel.find((x) => x.id === form.dataset.id);
-    f.equipmentId = equipmentId;
-    f.date = String(fd.get("date") || todayStr());
-    f.gallons = gallons;
-    f.cost = numOrNull(fd.get("cost")) || 0;
-    f.odometer = numOrNull(fd.get("odometer"));
-    f.notes = String(fd.get("notes") || "").trim();
-    if (isNew) state.fuel.push(f);
+    const f = {
+      id: uid(),
+      equipmentId: String(fd.get("equipmentId") || ""),
+      date: String(fd.get("date") || todayStr()),
+      gallons: numOrNull(fd.get("gallons")),
+      cost: numOrNull(fd.get("cost")) || 0,
+      odometer: numOrNull(fd.get("odometer")),
+      notes: String(fd.get("notes") || "").trim(),
+      createdAt: Date.now(),
+    };
+    if (!f.equipmentId || f.gallons == null) { toast("Equipment and gallons are required."); return; }
+    state.fuel.push(f);
     const eq = findEq(f.equipmentId);
     if (eq && f.odometer != null) eq.mileage = f.odometer;
-    if (!(await commit(snap))) return;
-    toast(isNew ? "Fill-up saved." : "Fill-up updated.");
+    await save();
+    toast("Fill-up saved.");
     go("#/fuel");
   }
 
@@ -3956,7 +3456,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const code = String(fd.get("code") || "").trim();
     const result = await Commerce.redeemCode(code);
     if (!result.ok) { toast(result.error || "That code is not valid."); return; }
-    const snap = snapshotState();
     state.settings.license = {
       tier: result.tier,
       source: result.source,
@@ -3967,7 +3466,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       lastError: "",
       revoked: false,
     };
-    if (!(await commit(snap))) return;
+    await save();
     toast("Unlocked " + License.limits(result.tier).label + ".");
     render();
   }
@@ -4036,97 +3535,38 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const data = samplePack(wantFull);
     // If free, only 1 asset even if they confirmed
     const used = wantFull ? data : samplePack(false);
-    const snap = snapshotState();
-    const oldFiles = allFileIds();
     state.equipment = used.equipment;
     state.services = used.services;
     state.fuel = used.fuel;
     state.reminders = used.reminders;
     state.tasks = used.tasks;
     if (fleetOn()) state.settings.team = used.team;
-    if (!(await commit(snap))) return;
-    await deleteFiles(oldFiles);
+    await save();
     toast(wantFull ? "Loaded a 3-rig sample." : "Loaded a one-rig sample (Free plan).");
     go("#/");
   }
 
-  // Backup file: the normal data plus every photo and document inlined as base64.
-  async function exportJSON() {
-    try {
-      const copy = JSON.parse(JSON.stringify(state));
-      let missing = 0;
-      for (const owner of copy.equipment.concat(copy.services)) {
-        for (const meta of ownerFiles(owner)) {
-          if (meta.dataUrl) continue;
-          const blob = await getFileBlob(meta.id);
-          if (blob) meta.dataUrl = await blobToDataUrl(blob); else missing++;
-        }
-      }
-      const blob = new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" });
-      Export.download("rig-log-backup.json", blob);
-      toast(missing ? "Backup saved, but " + missing + " file(s) could not be read and were left out." : "Backup saved.", missing ? 6000 : 2400);
-    } catch (err) {
-      console.error(err);
-      toast("Could not build the backup. Try again after freeing up some space.", 6000);
-    }
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    Export.download("rig-log-backup.json", blob);
   }
 
   async function importJSONFile(file) {
-    let text;
-    try { text = await file.text(); } catch (e) { toast("Could not read that file."); return; }
+    const text = await file.text();
     let data;
     try { data = JSON.parse(text); } catch (e) { toast("That file is not valid JSON."); return; }
     if (!data || !Array.isArray(data.equipment)) { toast("That backup is missing equipment data."); return; }
     if (!confirm("Replace all data on this device with the backup?")) return;
-    const snap = snapshotState();
-    const oldIds = new Set(allFileIds());
     const base = emptyState();
-    const next = Object.assign(base, data);
-    next.settings = Object.assign(base.settings, data.settings || {});
-    next.settings.license = Object.assign(base.settings.license, (data.settings || {}).license || {});
-    ["equipment", "services", "reminders", "tasks", "fuel"].forEach((k) => { if (!Array.isArray(next[k])) next[k] = []; });
-    const written = [];
-    let dropped = 0;
-    try {
-      for (const owner of next.equipment.concat(next.services)) {
-        owner.photos = Array.isArray(owner.photos) ? owner.photos.filter(Boolean) : [];
-        owner.documents = Array.isArray(owner.documents) ? owner.documents.filter(Boolean) : [];
-        for (const list of [owner.photos, owner.documents]) {
-          for (let i = list.length - 1; i >= 0; i--) {
-            const meta = list[i];
-            if (!meta.id) meta.id = uid();
-            if (meta.dataUrl) {
-              const blob = dataUrlToBlob(meta.dataUrl);
-              await filePut(meta.id, blob);
-              written.push(meta.id);
-              meta.size = blob.size;
-              if (!meta.type) meta.type = blob.type;
-              delete meta.dataUrl;
-            } else {
-              let have;
-              try { have = await fileGet(meta.id); } catch (e) { have = null; }
-              if (!have) { list.splice(i, 1); dropped++; }
-            }
-          }
-        }
-      }
-    } catch (err) {
-      await deleteFiles(written.filter((id) => !oldIds.has(id)));
-      showSaveError(err);
-      return;
-    }
-    state = next;
-    if (!(await commit(snap))) {
-      await deleteFiles(written.filter((id) => !oldIds.has(id)));
-      return;
-    }
-    const keep = new Set(allFileIds());
-    await deleteFiles([...oldIds].filter((id) => !keep.has(id)));
+    state = Object.assign(base, data);
+    state.settings = Object.assign(base.settings, data.settings || {});
+    state.settings.license = Object.assign(base.settings.license, (data.settings || {}).license || {});
+    // Enforce current license asset cap after import
     if (state.equipment.length > limits().assets) {
-      toast("This backup has more assets than your plan allows. Enter a higher-tier key, or trim the backup.", 5000);
-    } else {
-      toast(dropped ? "Backup imported. " + dropped + " file(s) were not in the backup." : "Backup imported.", dropped ? 5000 : 2400);
+      toast("This backup has more assets than your plan allows. Enter a higher-tier key, or trim the backup.");
     }
+    await save();
+    toast("Backup imported.");
     render();
   }
 
@@ -4193,14 +3633,13 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       try { new Notification("Rig Log", { body, icon: "icons/icon-192.png" }); } catch (e) { /* ignore */ }
     }
     state.settings.lastNotifyKey = key;
-    await save(); // background; the red notice shows if this fails
+    await save();
   }
 
   async function toggleNotify() {
     if (state.settings.notifyEnabled) {
-      const snap = snapshotState();
       state.settings.notifyEnabled = false;
-      if (!(await commit(snap))) { render(); return; }
+      await save();
       toast("Notifications off.");
       render();
       return;
@@ -4209,9 +3648,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     let perm = Notification.permission;
     if (perm !== "granted") perm = await Notification.requestPermission();
     if (perm !== "granted") { toast("Notification permission was not granted."); return; }
-    const snapOn = snapshotState();
     state.settings.notifyEnabled = true;
-    if (!(await commit(snapOn))) { render(); return; }
+    await save();
     toast("Notifications on while the app is open.");
     render();
     checkNotifications();
@@ -4239,43 +3677,12 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       case "back":
         history.length > 1 ? history.back() : go("#/");
         break;
-      case "toggle-theme": {
-        const snap = snapshotState();
+      case "toggle-theme":
         state.settings.darkMode = !state.settings.darkMode;
         applyTheme();
-        await commit(snap); // rolls the theme back too if the save fails
+        await save();
         render();
         break;
-      }
-      case "dismiss-save-error": {
-        const el = document.getElementById("save-error");
-        if (el) el.remove();
-        break;
-      }
-      case "open-media":
-      case "open-file":
-        await openFile(btn.getAttribute("data-file-id"));
-        break;
-      case "download-file":
-        await downloadFile(btn.getAttribute("data-file-id"), btn.getAttribute("data-name"));
-        break;
-      case "remove-media": {
-        const kind = btn.getAttribute("data-owner-kind");
-        const ownerId = btn.getAttribute("data-owner-id");
-        const fid = btn.getAttribute("data-file-id");
-        const owner = kind === "svc" ? findService(ownerId) : findEq(ownerId);
-        if (!owner) break;
-        if (!confirm("Remove this file from the log?")) return;
-        const snap = snapshotState();
-        owner.photos = (owner.photos || []).filter((m) => m.id !== fid);
-        owner.documents = (owner.documents || []).filter((m) => m.id !== fid);
-        if (!(await commit(snap))) break;
-        await deleteFiles([fid]);
-        const item = btn.closest(".media-item");
-        if (item) item.remove();
-        toast("File removed.");
-        break;
-      }
       case "decode-vin": {
         const form = btn.closest("form");
         await decodeVinFromForm(form, "button");
@@ -4285,64 +3692,44 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         if (!canAddEquipment()) { toast("That is the asset limit on your plan."); go("#/upgrade"); }
         else go("#/equipment/new");
         break;
-      case "delete-equipment": {
+      case "delete-equipment":
         if (!confirm("Delete this equipment and leave its history unassigned?")) return;
-        const snap = snapshotState();
-        const gone = fileIdsOf(state.equipment.filter((e) => e.id === id));
         state.equipment = state.equipment.filter((e) => e.id !== id);
-        if (!(await commit(snap))) break;
-        await deleteFiles(gone);
+        await save();
         toast("Deleted.");
         go("#/equipment");
         break;
-      }
-      case "delete-service": {
+      case "delete-service":
         if (!confirm("Delete this service?")) return;
-        const snap = snapshotState();
-        const gone = fileIdsOf(state.services.filter((s) => s.id === id));
         state.services = state.services.filter((s) => s.id !== id);
-        if (!(await commit(snap))) break;
-        await deleteFiles(gone);
-        toast("Deleted."); go("#/services");
+        await save(); toast("Deleted."); go("#/services");
         break;
-      }
-      case "delete-reminder": {
+      case "delete-reminder":
         if (!confirm("Delete this reminder?")) return;
-        const snap = snapshotState();
         state.reminders = state.reminders.filter((r) => r.id !== id);
-        if (!(await commit(snap))) break;
-        toast("Deleted."); go("#/reminders");
+        await save(); toast("Deleted."); go("#/reminders");
         break;
-      }
-      case "delete-task": {
+      case "delete-task":
         if (!confirm("Delete this task?")) return;
-        const snap = snapshotState();
         state.tasks = state.tasks.filter((t) => t.id !== id);
-        if (!(await commit(snap))) break;
-        toast("Deleted."); go("#/tasks");
+        await save(); toast("Deleted."); go("#/tasks");
         break;
-      }
-      case "delete-fuel": {
-        if (!confirm("Delete this fill-up?")) return;
-        const snap = snapshotState();
+      case "delete-fuel":
         state.fuel = state.fuel.filter((f) => f.id !== id);
-        if (!(await commit(snap))) break;
-        toast("Deleted.");
-        if (parseRoute().param === id) go("#/fuel"); else render();
+        await save(); toast("Deleted."); render();
         break;
-      }
       case "complete-reminder":
         await completeReminder(id, true);
         break;
       case "quick-service": {
         const r = findReminder(id);
-        if (r) go("#/services/new?equipmentId=" + encodeURIComponent(r.equipmentId) + "&title=" + encodeURIComponent(r.title) + "&reminderId=" + encodeURIComponent(r.id));
+        if (r) go("#/services/new?equipmentId=" + encodeURIComponent(r.equipmentId) + "&title=" + encodeURIComponent(r.title));
         break;
       }
       case "load-sample":
         await loadSample(false);
         break;
-      case "export-json": await exportJSON(); break;
+      case "export-json": exportJSON(); break;
       case "import-json": {
         const inp = document.getElementById("import-file");
         if (inp) inp.click();
@@ -4357,31 +3744,16 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       }
       case "cal-prev":
         calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() - 1, 1);
-        calSelected = null;
         render();
         break;
       case "cal-next":
         calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + 1, 1);
-        calSelected = null;
         render();
-        break;
-      case "cal-today":
-        calCursor = new Date();
-        calSelected = todayStr();
-        render();
-        scrollCalPanel();
-        break;
-      case "cal-close":
-        calSelected = null;
-        renderKeepScroll();
         break;
       case "cal-day": {
         const date = btn.getAttribute("data-date");
-        calSelected = calSelected === date ? null : date;
-        renderKeepScroll();
-        const again = document.querySelector('.cal-day[data-date="' + date + '"]');
-        if (again) again.focus({ preventScroll: true });
-        if (calSelected) scrollCalPanel();
+        const evs = calendarEvents(date, date);
+        toast(evs.length ? evs.map((e) => e.title).join(" · ") : prettyDate(date) + ": nothing logged");
         break;
       }
       case "toggle-notify":
@@ -4389,28 +3761,19 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         break;
       case "clear-license":
         if (!confirm("Clear the license and return to the Free plan?")) return;
-        {
-          const snap = snapshotState();
-          state.settings.license = emptyState().settings.license;
-          if (!(await commit(snap))) { render(); break; }
-        }
+        state.settings.license = emptyState().settings.license;
+        await save();
         toast("Back to Free.");
         render();
         break;
       case "reset-data":
         if (!confirm("Delete all equipment, services, and logs on this device? The license is kept.")) return;
-        {
-          const snap = snapshotState();
-          const oldFiles = allFileIds();
-          const lic = state.settings.license;
-          const dark = state.settings.darkMode;
-          state = emptyState();
-          state.settings.license = lic;
-          state.settings.darkMode = dark;
-          if (!(await commit(snap))) { render(); break; }
-          await deleteFiles(oldFiles);
-          try { await fileClear(); } catch (e) { /* ignore */ }
-        }
+        const lic = state.settings.license;
+        const dark = state.settings.darkMode;
+        state = emptyState();
+        state.settings.license = lic;
+        state.settings.darkMode = dark;
+        await save();
         toast("Data cleared.");
         go("#/");
         break;
@@ -4422,13 +3785,11 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         else toast("Opened the checkout page.");
         break;
       }
-      case "delete-member": {
-        const snap = snapshotState();
+      case "delete-member":
         state.settings.team = (state.settings.team || []).filter((m) => m.id !== id);
-        await commit(snap);
+        await save();
         render();
         break;
-      }
       case "report-print": await doReport("print"); break;
       case "report-pdf": await doReport("pdf"); break;
       case "report-xlsx": await doReport("xlsx"); break;
@@ -4466,24 +3827,20 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         if ((state.settings.team || []).length >= 4) { toast("Team is limited to 4 names."); return; }
         const name = String(new FormData(form).get("name") || "").trim();
         if (!name) return;
-        const snap = snapshotState();
         state.settings.team = state.settings.team || [];
         state.settings.team.push({ id: uid(), name });
-        await commit(snap);
+        await save();
         render();
       }
     } catch (err) {
       console.error(err);
-      if (["equipment", "service", "reminder", "task", "fuel", "redeem", "team-add"].includes(kind)) showSaveError(err);
-      else toast(err.message || "Could not save that.", 5000);
+      toast(err.message || "Could not save that.");
     }
   }
 
   function onChange(ev) {
     if (ev.target && ev.target.id === "import-file" && ev.target.files && ev.target.files[0]) {
-      const picked = ev.target.files[0];
-      ev.target.value = "";
-      importJSONFile(picked);
+      importJSONFile(ev.target.files[0]);
     }
     if (ev.target && ev.target.id === "report-eq") {
       const main = document.getElementById("main");
@@ -4513,29 +3870,24 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     redeem: async (code) => {
       const result = await Commerce.redeemCode(code);
       if (result.ok) {
-        const snap = snapshotState();
         state.settings.license = {
           tier: result.tier, source: result.source, key: result.key || code,
           productId: result.productId || "", verifiedAt: Date.now(),
           lastOnlineCheck: Date.now(), lastError: "", revoked: false,
         };
-        const saved = await commit(snap);
-        return Object.assign({}, result, { saved });
+        await save();
       }
       return result;
     },
     canAddEquipment,
     purchaseLicense: Commerce.purchaseLicense,
     save, load, render, todayStr, go,
-    getFileBlob, migrateInlineFiles,
   };
 
   async function boot() {
     idb = await openDB();
     await load();
     applyTheme();
-    try { await migrateInlineFiles(); } catch (e) { console.error(e); }
-    requestPersistentStorage();
     render();
     await maybeReverify();
     render();
