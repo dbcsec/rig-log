@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.5"; // keep in step with CACHE in sw.js (rig-log-v13)
+  const APP_VERSION = "1.2.6"; // keep in step with CACHE in sw.js (rig-log-v14)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -1900,7 +1900,7 @@
         <div class="grow"><div class="name">${esc(m.name)}</div></div>
         <button class="btn small ghost" data-action="delete-member" data-id="${m.id}">Remove</button></div>`;
     });
-    html += `<p class="help" style="margin-top:16px">Sharing one log with another phone still takes a JSON backup (Settings). Real-time team sync would need a server.</p>`;
+    html += `<p class="help" style="margin-top:16px">Sharing one log with another phone: Settings → Share with partner. Real-time team sync would need a server.</p>`;
     return html;
   }
 
@@ -1915,7 +1915,7 @@
       let prices = "";
       if (t.price) {
         prices = `<div class="price">${money(t.price.monthly)}/mo
-          <span class="alt">or ${money(t.price.yearly)}/yr${t.price.lifetime ? ` · or ${money(t.price.lifetime)} one-time` : ""}</span></div>`;
+          <span class="alt">or ${money(t.price.yearly)}/yr</span></div>`;
       } else {
         prices = `<div class="price">$0</div>`;
       }
@@ -1925,7 +1925,6 @@
         buys = `<div class="btn-row">
           <button class="btn small" data-action="buy" data-tier="${key}" data-plan="monthly">Buy monthly</button>
           <button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="yearly">Buy yearly</button>
-          ${t.price.lifetime ? `<button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="lifetime">Buy one-time</button>` : ""}
         </div>`;
         if (!Commerce.checkoutConfigured(key, "monthly")) {
           buys += `<p class="help">Checkout links are placeholders until you add your Gumroad URLs in js/config.js. See GUMROAD.md.</p>`;
@@ -1975,7 +1974,14 @@
         <button class="btn small secondary" data-action="import-json">Import JSON</button>
         <button class="btn small secondary" data-action="export-svc-csv">Services CSV</button>
       </div>
+      <h2 style="margin-top:16px">Share with a partner</h2>
+      <p class="small muted">Send a copy through Messages, AirDrop, or email. Import from partner adds their records and keeps yours. Import JSON above replaces everything on this device.</p>
+      <div class="btn-row">
+        <button class="btn small" data-action="share-partner">Share with partner</button>
+        <button class="btn small secondary" data-action="import-partner">Import from partner</button>
+      </div>
       <input id="import-file" type="file" accept="application/json,.json" hidden>
+      <input id="import-partner-file" type="file" accept="application/json,.json" hidden>
     </div>
     <div class="card">
       <h2>Sample & license</h2>
@@ -2562,33 +2568,136 @@
   }
 
   // Backup file: the normal data plus every photo and document inlined as base64.
+  function shareFilename(dateStr) {
+    return "rig-log-share-" + (dateStr || todayStr()) + ".json";
+  }
+  function canShareFiles(file) {
+    try {
+      if (!navigator.share || !file) return false;
+      if (typeof navigator.canShare === "function") return !!navigator.canShare({ files: [file] });
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+  async function buildBackupCopy() {
+    const copy = JSON.parse(JSON.stringify(state));
+    let missing = 0;
+    for (const owner of copy.equipment.concat(copy.services)) {
+      for (const meta of ownerFiles(owner)) {
+        if (meta.dataUrl) continue;
+        const blob = await getFileBlob(meta.id);
+        if (blob) meta.dataUrl = await blobToDataUrl(blob); else missing++;
+      }
+    }
+    return { copy, missing };
+  }
+  function backupBlobFromCopy(copy) {
+    return new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" });
+  }
   async function exportJSON() {
     try {
-      const copy = JSON.parse(JSON.stringify(state));
-      let missing = 0;
-      for (const owner of copy.equipment.concat(copy.services)) {
-        for (const meta of ownerFiles(owner)) {
-          if (meta.dataUrl) continue;
-          const blob = await getFileBlob(meta.id);
-          if (blob) meta.dataUrl = await blobToDataUrl(blob); else missing++;
-        }
-      }
-      const blob = new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" });
-      Export.download("rig-log-backup.json", blob);
+      const { copy, missing } = await buildBackupCopy();
+      Export.download("rig-log-backup.json", backupBlobFromCopy(copy));
       toast(missing ? "Backup saved, but " + missing + " file(s) could not be read and were left out." : "Backup saved.", missing ? 6000 : 2400);
     } catch (err) {
       console.error(err);
       toast("Could not build the backup. Try again after freeing up some space.", 6000);
     }
   }
+  async function shareWithPartner() {
+    try {
+      const { copy, missing } = await buildBackupCopy();
+      const blob = backupBlobFromCopy(copy);
+      const name = shareFilename();
+      const file = new File([blob], name, { type: "application/json" });
+      if (canShareFiles(file)) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "Rig Log backup",
+            text: "Here is my Rig Log backup. In Rig Log, open Settings and tap Import from partner.",
+          });
+          toast(missing ? "Shared, but " + missing + " file(s) could not be read and were left out." : "Shared.", missing ? 6000 : 2400);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      Export.download(name, blob);
+      toast(missing ? "Share isn't available here, so a file was saved instead. " + missing + " file(s) could not be read and were left out." : "Share isn't available here, so a file was saved instead.", missing ? 6000 : 2400);
+    } catch (err) {
+      console.error(err);
+      toast("Could not build the backup. Try again after freeing up some space.", 6000);
+    }
+  }
 
-  async function importJSONFile(file) {
+  function parseBackupFileText(text) {
+    let data;
+    try { data = JSON.parse(text); } catch (e) { return { error: "That file is not valid JSON." }; }
+    if (!data || !Array.isArray(data.equipment)) return { error: "That backup is missing equipment data." };
+    return { data };
+  }
+  // Write inlined photos/docs into the file store. In merge mode, never overwrite a
+  // file id that already exists on this device — mint a new id when the incoming
+  // copy has its own data.
+  async function hydrateIncomingFiles(owners, written, opts) {
+    const avoidIds = (opts && opts.avoidIds) || new Set();
+    let dropped = 0;
+    for (const owner of owners) {
+      owner.photos = Array.isArray(owner.photos) ? owner.photos.filter(Boolean) : [];
+      owner.documents = Array.isArray(owner.documents) ? owner.documents.filter(Boolean) : [];
+      for (const list of [owner.photos, owner.documents]) {
+        for (let i = list.length - 1; i >= 0; i--) {
+          const meta = list[i];
+          if (!meta.id) meta.id = uid();
+          if (meta.dataUrl) {
+            if (avoidIds.has(meta.id)) meta.id = uid();
+            const blob = dataUrlToBlob(meta.dataUrl);
+            await filePut(meta.id, blob);
+            written.push(meta.id);
+            avoidIds.add(meta.id);
+            meta.size = blob.size;
+            if (!meta.type) meta.type = blob.type;
+            delete meta.dataUrl;
+          } else {
+            let have;
+            try { have = await fileGet(meta.id); } catch (e) { have = null; }
+            if (!have) { list.splice(i, 1); dropped++; }
+          }
+        }
+      }
+    }
+    return dropped;
+  }
+  function mergeById(existing, incoming) {
+    const have = new Set((existing || []).map((x) => x && x.id).filter(Boolean));
+    const list = (existing || []).slice();
+    let added = 0;
+    for (const item of incoming || []) {
+      if (!item || typeof item !== "object") continue;
+      if (!item.id) item.id = uid();
+      if (have.has(item.id)) continue;
+      have.add(item.id);
+      list.push(item);
+      added++;
+    }
+    return { list, added };
+  }
+
+  async function importJSONFile(file, opts) {
+    opts = opts || {};
+    const mode = opts.mode === "merge" ? "merge" : "replace";
     let text;
     try { text = await file.text(); } catch (e) { toast("Could not read that file."); return; }
-    let data;
-    try { data = JSON.parse(text); } catch (e) { toast("That file is not valid JSON."); return; }
-    if (!data || !Array.isArray(data.equipment)) { toast("That backup is missing equipment data."); return; }
-    if (!confirm("Replace all data on this device with the backup?")) return;
+    const parsed = parseBackupFileText(text);
+    if (parsed.error) { toast(parsed.error); return; }
+    const data = parsed.data;
+    if (mode === "merge") {
+      if (!opts.skipConfirm && !confirm("Add this partner's records to this device? Your existing entries stay. Matching IDs are skipped.")) return;
+      return mergePartnerData(data);
+    }
+    if (!opts.skipConfirm && !confirm("Replace all data on this device with the backup?")) return;
     const snap = snapshotState();
     const oldIds = new Set(allFileIds());
     const base = emptyState();
@@ -2600,28 +2709,7 @@
     const written = [];
     let dropped = 0;
     try {
-      for (const owner of next.equipment.concat(next.services)) {
-        owner.photos = Array.isArray(owner.photos) ? owner.photos.filter(Boolean) : [];
-        owner.documents = Array.isArray(owner.documents) ? owner.documents.filter(Boolean) : [];
-        for (const list of [owner.photos, owner.documents]) {
-          for (let i = list.length - 1; i >= 0; i--) {
-            const meta = list[i];
-            if (!meta.id) meta.id = uid();
-            if (meta.dataUrl) {
-              const blob = dataUrlToBlob(meta.dataUrl);
-              await filePut(meta.id, blob);
-              written.push(meta.id);
-              meta.size = blob.size;
-              if (!meta.type) meta.type = blob.type;
-              delete meta.dataUrl;
-            } else {
-              let have;
-              try { have = await fileGet(meta.id); } catch (e) { have = null; }
-              if (!have) { list.splice(i, 1); dropped++; }
-            }
-          }
-        }
-      }
+      dropped = await hydrateIncomingFiles(next.equipment.concat(next.services), written, { avoidIds: new Set() });
     } catch (err) {
       await deleteFiles(written.filter((id) => !oldIds.has(id)));
       showSaveError(err);
@@ -2640,6 +2728,101 @@
       toast(dropped ? "Backup imported. " + dropped + " file(s) were not in the backup." : "Backup imported.", dropped ? 5000 : 2400);
     }
     render();
+  }
+
+  async function mergePartnerData(data) {
+    const snap = snapshotState();
+    const oldIds = new Set(allFileIds());
+    const incomingEq = Array.isArray(data.equipment) ? data.equipment : [];
+    const incomingSvc = Array.isArray(data.services) ? data.services : [];
+    const incomingRem = Array.isArray(data.reminders) ? data.reminders : [];
+    const incomingTasks = Array.isArray(data.tasks) ? data.tasks : [];
+    const incomingFuel = Array.isArray(data.fuel) ? data.fuel : [];
+    const incomingTeam = Array.isArray((data.settings || {}).team) ? data.settings.team
+      : (Array.isArray(data.team) ? data.team : []);
+    const probe = { reminders: incomingRem };
+    cleanReminderDates(probe);
+
+    const written = [];
+    let dropped = 0;
+    try {
+      dropped = await hydrateIncomingFiles(incomingEq.concat(incomingSvc), written, { avoidIds: new Set(oldIds) });
+    } catch (err) {
+      await deleteFiles(written.filter((id) => !oldIds.has(id)));
+      showSaveError(err);
+      return;
+    }
+
+    const eq = mergeById(state.equipment, incomingEq);
+    const sv = mergeById(state.services, incomingSvc);
+    const rm = mergeById(state.reminders, probe.reminders);
+    const tk = mergeById(state.tasks, incomingTasks);
+    const fl = mergeById(state.fuel, incomingFuel);
+    let teamAdded = 0;
+    let nextTeam = state.settings.team || [];
+    if (fleetOn()) {
+      const team = mergeById(nextTeam, incomingTeam);
+      nextTeam = team.list.slice(0, 4);
+      teamAdded = Math.max(0, nextTeam.length - (state.settings.team || []).length);
+    }
+
+    const added = eq.added + sv.added + rm.added + tk.added + fl.added + teamAdded;
+    state.equipment = eq.list;
+    state.services = sv.list;
+    state.reminders = rm.list;
+    state.tasks = tk.list;
+    state.fuel = fl.list;
+    if (fleetOn()) state.settings.team = nextTeam;
+    // Keep this device's license, theme, and notification settings as they are.
+
+    if (!(await commit(snap))) {
+      await deleteFiles(written.filter((id) => !oldIds.has(id)));
+      return;
+    }
+    if (state.equipment.length > limits().assets) {
+      toast((added ? "Added " + added + " partner record(s), but " : "") + "this log now has more assets than your plan allows. Enter a higher-tier key, or remove extra equipment.", 6000);
+    } else if (!added) {
+      toast("No new records to add. Matching IDs were skipped.");
+    } else {
+      toast(dropped ? "Added " + added + " partner record(s). " + dropped + " file(s) were not in the backup." : "Added " + added + " partner record(s).", dropped ? 6000 : 2400);
+    }
+    render();
+  }
+
+  const SHARE_TARGET_CACHE = "rig-log-share-target";
+  const SHARE_TARGET_KEY = "pending";
+  let partnerShareBusy = false;
+  async function consumeSharedTargetFile() {
+    if (!("caches" in window)) return null;
+    try {
+      const cache = await caches.open(SHARE_TARGET_CACHE);
+      const res = await cache.match(SHARE_TARGET_KEY);
+      if (!res) return null;
+      await cache.delete(SHARE_TARGET_KEY);
+      const buf = await res.arrayBuffer();
+      let name = "rig-log-share.json";
+      try { name = decodeURIComponent(res.headers.get("X-Filename") || name); } catch (e) { /* keep default */ }
+      return new File([buf], name, { type: res.headers.get("Content-Type") || "application/json" });
+    } catch (e) {
+      return null;
+    }
+  }
+  async function maybeConsumePartnerShare() {
+    if (partnerShareBusy) return;
+    partnerShareBusy = true;
+    try {
+      const params = new URLSearchParams(location.search);
+      const flagged = params.get("partner-import") === "1" || params.get("share-target") === "1";
+      const file = await consumeSharedTargetFile();
+      if (flagged && (location.search || "").length > 1) {
+        try { history.replaceState(null, "", location.pathname + (location.hash || "")); } catch (e) { /* ignore */ }
+      }
+      if (file) await importJSONFile(file, { mode: "merge" });
+    } catch (e) {
+      console.error(e);
+    } finally {
+      partnerShareBusy = false;
+    }
   }
 
   function exportServicesCSV() {
@@ -2959,6 +3142,12 @@
         if (inp) inp.click();
         break;
       }
+      case "share-partner": await shareWithPartner(); break;
+      case "import-partner": {
+        const inp = document.getElementById("import-partner-file");
+        if (inp) inp.click();
+        break;
+      }
       case "export-svc-csv": exportServicesCSV(); break;
       case "export-ics": {
         const evs = calendarEvents(addDays(todayStr(), -30), addDays(todayStr(), 365));
@@ -3156,6 +3345,11 @@
       ev.target.value = "";
       importJSONFile(picked);
     }
+    if (ev.target && ev.target.id === "import-partner-file" && ev.target.files && ev.target.files[0]) {
+      const picked = ev.target.files[0];
+      ev.target.value = "";
+      importJSONFile(picked, { mode: "merge" });
+    }
     if (ev.target && ev.target.id === "report-eq") {
       const main = document.getElementById("main");
       const body = viewReports();
@@ -3199,6 +3393,7 @@
     purchaseLicense: Commerce.purchaseLicense,
     save, load, render, todayStr, go,
     getFileBlob, migrateInlineFiles,
+    shareFilename, canShareFiles, shareWithPartner, importJSONFile, mergePartnerData, buildBackupCopy, maybeConsumePartnerShare,
   };
 
   async function boot() {
@@ -3208,6 +3403,7 @@
     try { await migrateInlineFiles(); } catch (e) { console.error(e); }
     requestPersistentStorage();
     render();
+    await maybeConsumePartnerShare();
     await maybeReverify();
     render();
     checkNotifications();
@@ -3216,6 +3412,7 @@
 
   window.addEventListener("hashchange", () => render());
   window.addEventListener("online", () => { maybeReverify().then(() => render()); });
+  window.addEventListener("pageshow", () => { maybeConsumePartnerShare(); });
   function onInput(ev) {
     const t = ev.target;
     if (t && t.closest && t.closest('form[data-form="redeem"]')) {
