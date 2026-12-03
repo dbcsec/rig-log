@@ -24,7 +24,7 @@
           "Everything in Free",
           "Best for a personal rig and a toad or generator",
         ],
-        price: { monthly: 9.99, yearly: 49.95 },
+        price: { monthly: 9.99, yearly: 59.95 },
         productIds: ["HGuPKSpqy9rVvdKQjWrLHg=="],
         checkout: {
           monthly: "https://rsventures.gumroad.com/l/jlbbsw?recurrence=monthly",
