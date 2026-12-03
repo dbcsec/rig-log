@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.7"; // keep in step with CACHE in sw.js (rig-log-v15)
+  const APP_VERSION = "1.2.8"; // keep in step with CACHE in sw.js (rig-log-v16)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -65,6 +65,28 @@
   }
   function money(n) {
     return new Intl.NumberFormat("en-US", { style: "currency", currency: (CONFIG && CONFIG.currency) || "USD" }).format(Number(n) || 0);
+  }
+  // Yearly equivalent monthly rate, to the nearest cent ($59.95/12 -> 5).
+  function yearlyPerMonth(price) {
+    return Math.round((Number(price && price.yearly) / 12) * 100) / 100;
+  }
+  // Percent off vs paying monthly for a year, rounded (1 - 59.95/119.88 -> 50).
+  function yearlyOffPercent(price) {
+    const full = Number(price && price.monthly) * 12;
+    if (!full) return 0;
+    return Math.round((1 - Number(price.yearly) / full) * 100);
+  }
+  // Whole dollars drop the cents so "$5/mo" stays short; otherwise use two decimals.
+  function moneyAbout(n) {
+    const rounded = Math.round((Number(n) || 0) * 100) / 100;
+    const currency = (CONFIG && CONFIG.currency) || "USD";
+    const whole = Math.abs(rounded - Math.round(rounded)) < 0.001;
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: whole ? 0 : 2,
+      maximumFractionDigits: whole ? 0 : 2,
+    }).format(whole ? Math.round(rounded) : rounded);
   }
   function fmtNum(n, digits) {
     if (n == null || n === "" || Number.isNaN(Number(n))) return "—";
@@ -1914,17 +1936,33 @@
       const featured = key === "pro";
       let prices = "";
       if (t.price) {
-        prices = `<div class="price">${money(t.price.monthly)}/mo
-          <span class="alt">or ${money(t.price.yearly)}/yr</span></div>`;
+        const perMo = moneyAbout(yearlyPerMonth(t.price));
+        // Lead with the equivalent monthly rate; still show the annual total.
+        prices = `<div class="price">${perMo}/month, billed annually \u00b7 ${money(t.price.yearly)}/yr total
+          <span class="alt">or ${money(t.price.monthly)}/mo</span></div>`;
       } else {
         prices = `<div class="price">$0</div>`;
       }
       const feats = (t.features || []).map((f) => `<li>${esc(f)}</li>`).join("");
       let buys = "";
       if (key !== "free" && tierRank(key) > tierRank(current)) {
-        buys = `<div class="btn-row">
-          <button class="btn small" data-action="buy" data-tier="${key}" data-plan="monthly">Buy monthly</button>
-          <button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="yearly">Buy yearly</button>
+        const perMo = moneyAbout(yearlyPerMonth(t.price));
+        const offPct = yearlyOffPercent(t.price);
+        const yearLbl = `${perMo}/month, billed annually (${money(t.price.yearly)})`;
+        const monthLbl = `Monthly, ${money(t.price.monthly)}`;
+        // Badge and full-timer note are Pro-only; yearly-first buttons are shared with Fleet.
+        const badge = (key === "pro" && offPct > 0)
+          ? `<span class="badge value">Best value, ${offPct}% off</span>`
+          : "";
+        const rec = key === "pro"
+          ? `<p class="plan-note">${perMo}/month, billed annually includes every Pro feature, with a full year of access upfront. Recommended for full-timers.</p>`
+          : "";
+        buys = `${rec}
+        <div class="btn-row plan-buys">
+          <div class="plan-year-buy">${badge}
+            <button class="btn small" data-action="buy" data-tier="${key}" data-plan="yearly">${esc(yearLbl)}</button>
+          </div>
+          <button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="monthly">${esc(monthLbl)}</button>
         </div>`;
         if (!Commerce.checkoutConfigured(key, "monthly")) {
           buys += `<p class="help">Checkout links are placeholders until you add your Gumroad URLs in js/config.js. See GUMROAD.md.</p>`;
@@ -3394,6 +3432,7 @@
     save, load, render, todayStr, go,
     getFileBlob, migrateInlineFiles,
     shareFilename, canShareFiles, shareWithPartner, importJSONFile, mergePartnerData, buildBackupCopy, maybeConsumePartnerShare,
+    yearlyPerMonth, yearlyOffPercent, moneyAbout, money,
   };
 
   async function boot() {
