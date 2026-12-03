@@ -84,8 +84,7 @@
       reverifyHours: 24,
       graceDays: 14,
     },
-    // Public share and marketing URL. The app itself stays on GitHub Pages so
-    // existing on-device data at that origin is not stranded.
+    // Public address of the app. GitHub Pages serves the app at this custom domain (CNAME file).
     publicUrl: "https://www.getriglog.com/",
     publicLabel: "GetRigLog.com",
   };

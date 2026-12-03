@@ -949,8 +949,7 @@ window.RIG_LOG_SINGLE = true;
       reverifyHours: 24,
       graceDays: 14,
     },
-    // Public share and marketing URL. The app itself stays on GitHub Pages so
-    // existing on-device data at that origin is not stranded.
+    // Public address of the app. GitHub Pages serves the app at this custom domain (CNAME file).
     publicUrl: "https://www.getriglog.com/",
     publicLabel: "GetRigLog.com",
   };
@@ -2359,7 +2358,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.16"; // keep in step with CACHE in sw.js (rig-log-v24)
+  const APP_VERSION = "1.2.17"; // keep in step with CACHE in sw.js (rig-log-v25)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
