@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.13"; // keep in step with CACHE in sw.js (rig-log-v21)
+  const APP_VERSION = "1.2.14"; // keep in step with CACHE in sw.js (rig-log-v22)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -1228,7 +1228,7 @@
       // First visit: a clean welcome instead of empty charts and zeros.
       body += `<div class="card welcome">
         <h2>Welcome to Rig Log</h2>
-        <p class="muted">Keep service, fuel, reminders and tasks for your RV, toad, generator or anything else in one place. Everything stays on this phone.</p>
+        <p class="muted">Keep service, fuel, reminders and tasks for your RV, toad, generator or anything else in one place. Everything stays on this phone unless you turn on Couple sync.</p>
         <div class="btn-row">
           <button class="btn" data-nav="#/equipment/new">Add equipment</button>
           <button class="btn secondary" data-action="load-sample">Load sample data</button>
@@ -1939,12 +1939,15 @@
 
   function viewTeam() {
     if (!fleetOn()) {
+      const syncNote = currentTier() === "pro"
+        ? "To keep one log on two phones, open Settings and use Couple sync."
+        : "To keep one log on two or four phones, Couple sync needs a Pro or Fleet plan.";
       return `<div class="card locked"><h2>Team</h2>
-        <p class="locked-note">Assigning work to up to 4 named people is a Fleet feature. Names stay on this device — this is not live sync across phones.</p>
+        <p class="locked-note">Assigning work to up to 4 named people is a Fleet feature. Names stay on each device. ${syncNote}</p>
         <button class="btn" data-nav="#/upgrade">Upgrade to Fleet</button></div>`;
     }
     const team = state.settings.team || [];
-    let html = `<p class="lede">Up to 4 names you can assign to tasks and services. Stored only on this phone.</p>
+    let html = `<p class="lede">Up to 4 names you can assign to tasks and services. Names stay on each device.</p>
       <form data-form="team-add" class="form">
         <label class="field">Add a member<input name="name" maxlength="40" required placeholder="Name" ${team.length >= 4 ? "disabled" : ""}></label>
         <button class="btn" type="submit" ${team.length >= 4 ? "disabled" : ""}>Add (${team.length}/4)</button>
@@ -1955,7 +1958,7 @@
         <div class="grow"><div class="name">${esc(m.name)}</div></div>
         <button class="btn small ghost" data-action="delete-member" data-id="${m.id}">Remove</button></div>`;
     });
-    html += `<p class="help" style="margin-top:16px">Sharing one log with another phone: Settings → Share with partner. Real-time team sync would need a server.</p>`;
+    html += `<p class="help" style="margin-top:16px">To keep one log on up to four phones, open Settings and use Couple sync. You can still send a one-time copy under Settings → Share with partner.</p>`;
     return html;
   }
 

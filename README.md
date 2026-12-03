@@ -1,6 +1,6 @@
 # Rig Log
 
-A standalone, offline-friendly maintenance tracker for an RV and the vehicles around it. Your records stay in the browser on your device. There is no account and no required server.
+A standalone, offline-friendly maintenance tracker for an RV and the vehicles around it. Your records stay on your device unless you turn on Couple sync (Pro or Fleet). There is no account to create.
 
 **Open the app:** [https://dbcsec.github.io/rig-log/](https://dbcsec.github.io/rig-log/)
 
@@ -17,4 +17,4 @@ You can also download [rig-log.html](./rig-log.html) and open it from your phone
 
 Enter a license key under More → Upgrade after you buy a plan.
 
-Data never leaves your phone unless you export a backup or report, or you redeem a Gumroad license key (that check talks to Gumroad when you are online).
+Data stays on your phone unless you export a backup or report, turn on Couple sync, or redeem a Gumroad license key (that check talks to Gumroad when you are online).
