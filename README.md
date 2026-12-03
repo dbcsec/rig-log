@@ -13,7 +13,7 @@ You can also download [rig-log.html](./rig-log.html) and open it from your phone
 - Dashboard for equipment, this month’s spend, reminders, tasks, fuel, and costs
 - Service, reminder (date, mileage, or hours), task, and fuel logs, with photos stored on the device
 - Work queue, calendar, usage predictions, and analytics
-- Free plan: 1 equipment asset. Pro: up to 10. Fleet: unlimited, plus team names, QR codes, and reports
+- Free plan: 1 equipment asset. Solo: up to 4, $34.95/yr (yearly only, no couple sync), with a 1-week free trial. Pro: up to 10, $9.99/mo or $59.95/yr, with a 1-week free trial. Fleet: unlimited, plus team names, QR codes, and reports, $19.99/mo or $179/yr
 
 Enter a license key under More → Upgrade after you buy a plan.
 

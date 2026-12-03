@@ -11,8 +11,9 @@
   function configuredProducts() {
     const c = cfg();
     const out = [];
-    for (const tier of ["pro", "fleet"]) {
-      const ids = (c.tiers && c.tiers[tier] && c.tiers[tier].productIds) || [];
+    const tiers = (c.tiers && typeof c.tiers === "object") ? c.tiers : {};
+    for (const tier of Object.keys(tiers)) {
+      const ids = (tiers[tier] && tiers[tier].productIds) || [];
       ids.forEach((id) => {
         if (!isPlaceholderId(id)) out.push({ tier, id: String(id) });
       });
@@ -31,7 +32,7 @@
 
   function checkoutConfigured(tier, plan) {
     const url = checkoutUrl(tier, plan);
-    return !!(url && !/PRO_|FLEET_/.test(url));
+    return !!(url && !/PRO_|FLEET_|SOLO_/.test(url));
   }
 
   function checkoutUrl(tier, plan) {
@@ -46,7 +47,8 @@
    */
   async function purchaseLicense(tier, plan, ctx) {
     void ctx;
-    const url = checkoutUrl(tier, plan || "monthly");
+    const fallback = checkoutUrl(tier, "monthly") ? "monthly" : "yearly";
+    const url = checkoutUrl(tier, plan || fallback);
     if (!url) return { ok: false, status: "unconfigured" };
     if (typeof window !== "undefined") {
       window.open(url, "_blank", "noopener,noreferrer");

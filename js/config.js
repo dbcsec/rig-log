@@ -16,6 +16,22 @@
           "Works offline on your phone",
         ],
       },
+      solo: {
+        label: "Solo",
+        assets: 4,
+        features: [
+          "Up to 4 equipment assets",
+          "Fuel and MPG logging, maintenance, reminders, and backup",
+          "Works offline, plus one-tap partner share",
+          "No couple sync",
+        ],
+        price: { yearly: 34.95 },
+        trialDays: 7,
+        productIds: ["iqmFItU6K5i6Mhu7SrUyGA=="],
+        checkout: {
+          yearly: "https://rsventures.gumroad.com/l/yluamj",
+        },
+      },
       pro: {
         label: "Pro",
         assets: 10,
@@ -25,6 +41,7 @@
           "Best for a personal rig and a toad or generator",
         ],
         price: { monthly: 9.99, yearly: 59.95 },
+        trialDays: 7,
         productIds: ["HGuPKSpqy9rVvdKQjWrLHg=="],
         checkout: {
           monthly: "https://rsventures.gumroad.com/l/jlbbsw?recurrence=monthly",

@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.8"; // keep in step with CACHE in sw.js (rig-log-v16)
+  const APP_VERSION = "1.2.9"; // keep in step with CACHE in sw.js (rig-log-v17)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -87,6 +87,26 @@
       minimumFractionDigits: whole ? 0 : 2,
       maximumFractionDigits: whole ? 0 : 2,
     }).format(whole ? Math.round(rounded) : rounded);
+  }
+  // Gumroad trials are 7 days ("1-week") or 30 days ("1-month"). Copy is driven by tiers.*.trialDays.
+  function trialPhrase(days) {
+    const n = Number(days);
+    if (!n || n < 1) return "";
+    if (n === 7) return "1-week";
+    if (n === 30) return "1-month";
+    if (n % 30 === 0) {
+      const m = n / 30;
+      return m === 1 ? "1-month" : m + "-month";
+    }
+    if (n % 7 === 0) {
+      const w = n / 7;
+      return w === 1 ? "1-week" : w + "-week";
+    }
+    return n === 1 ? "1-day" : n + "-day";
+  }
+  function trialLine(tier) {
+    const phrase = trialPhrase(tier && tier.trialDays);
+    return phrase ? "Includes a " + phrase + " free trial" : "";
   }
   function fmtNum(n, digits) {
     if (n == null || n === "" || Number.isNaN(Number(n))) return "—";
@@ -423,11 +443,12 @@
   function fleetOn() { return !!limits().team; }
   function tierRank(t) {
     const x = String(t || "free").toLowerCase();
-    if (x === "fleet") return 2;
-    if (x === "pro") return 1;
+    if (x === "fleet") return 3;
+    if (x === "pro") return 2;
+    if (x === "solo") return 1;
     return 0;
   }
-  // Home / More / Settings upsells: Free sees Upgrade, Pro sees Fleet upsell, Fleet sees none.
+  // Home / More / Settings upsells: Free and Solo see Upgrade, Pro sees Fleet upsell, Fleet sees none.
   function upgradeCta(kind) {
     const t = currentTier();
     if (t === "fleet") return "";
@@ -437,7 +458,7 @@
     }
     if (kind === "more") {
       if (t === "pro") return ["#/upgrade", "Upgrade to Fleet", "Pro plan"];
-      return ["#/upgrade", "Upgrade", "Free plan"];
+      return ["#/upgrade", "Upgrade", limits().label + " plan"];
     }
     if (kind === "settings") {
       const label = t === "pro" ? "Upgrade to Fleet / enter key" : "Upgrade / enter key";
@@ -1930,47 +1951,80 @@
     const current = currentTier();
     const info = licenseInfo();
     const c = CONFIG;
+    function hasPaidPrice(price, plan) {
+      const n = price && price[plan];
+      return n != null && n !== "" && !Number.isNaN(Number(n));
+    }
     function planCard(key) {
       const t = c.tiers[key];
       const isCur = current === key;
       const featured = key === "pro";
+      const budget = key === "solo";
+      const yearlyOnly = t.price && hasPaidPrice(t.price, "yearly") && !hasPaidPrice(t.price, "monthly");
       let prices = "";
-      if (t.price) {
+      if (t.price && hasPaidPrice(t.price, "yearly")) {
         const perMo = moneyAbout(yearlyPerMonth(t.price));
         // Lead with the equivalent monthly rate; still show the annual total.
-        prices = `<div class="price">${perMo}/month, billed annually \u00b7 ${money(t.price.yearly)}/yr total
-          <span class="alt">or ${money(t.price.monthly)}/mo</span></div>`;
+        // Yearly-only plans (Solo) omit the "or $X/mo" line so a missing monthly price cannot render as $0.00.
+        const alt = hasPaidPrice(t.price, "monthly")
+          ? `<span class="alt">or ${money(t.price.monthly)}/mo</span>`
+          : "";
+        const yrSuffix = yearlyOnly ? "/yr" : "/yr total";
+        prices = `<div class="price">${perMo}/month, billed annually \u00b7 ${money(t.price.yearly)}${yrSuffix}
+          ${alt}</div>`;
+      } else if (t.price && hasPaidPrice(t.price, "monthly")) {
+        prices = `<div class="price">${money(t.price.monthly)}/mo</div>`;
+      } else if (t.price) {
+        prices = `<div class="price">$0</div>`;
       } else {
         prices = `<div class="price">$0</div>`;
       }
       const feats = (t.features || []).map((f) => `<li>${esc(f)}</li>`).join("");
+      const soloNote = key === "solo"
+        ? `<p class="plan-note">Pro adds Couple sync (coming soon) for two phones, and up to 10 assets.</p>`
+        : "";
       let buys = "";
       if (key !== "free" && tierRank(key) > tierRank(current)) {
         const perMo = moneyAbout(yearlyPerMonth(t.price));
         const offPct = yearlyOffPercent(t.price);
-        const yearLbl = `${perMo}/month, billed annually (${money(t.price.yearly)})`;
-        const monthLbl = `Monthly, ${money(t.price.monthly)}`;
+        const hasYearly = hasPaidPrice(t.price, "yearly");
+        const hasMonthly = hasPaidPrice(t.price, "monthly");
+        const yearLbl = hasYearly ? `${perMo}/month, billed annually (${money(t.price.yearly)})` : "";
+        const monthLbl = hasMonthly ? `Monthly, ${money(t.price.monthly)}` : "";
         // Badge and full-timer note are Pro-only; yearly-first buttons are shared with Fleet.
         const badge = (key === "pro" && offPct > 0)
           ? `<span class="badge value">Best value, ${offPct}% off</span>`
           : "";
         const rec = key === "pro"
           ? `<p class="plan-note">${perMo}/month, billed annually includes every Pro feature, with a full year of access upfront. Recommended for full-timers.</p>`
+          : (key === "solo" ? soloNote : "");
+        const yearBtn = hasYearly
+          ? `<div class="plan-year-buy">${badge}
+            <button class="btn small" data-action="buy" data-tier="${key}" data-plan="yearly">${esc(yearLbl)}</button>
+          </div>`
+          : "";
+        const monthBtn = hasMonthly
+          ? `<button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="monthly">${esc(monthLbl)}</button>`
           : "";
         buys = `${rec}
         <div class="btn-row plan-buys">
-          <div class="plan-year-buy">${badge}
-            <button class="btn small" data-action="buy" data-tier="${key}" data-plan="yearly">${esc(yearLbl)}</button>
-          </div>
-          <button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="monthly">${esc(monthLbl)}</button>
+          ${yearBtn}
+          ${monthBtn}
         </div>`;
-        if (!Commerce.checkoutConfigured(key, "monthly")) {
+        const offered = [...(hasYearly ? ["yearly"] : []), ...(hasMonthly ? ["monthly"] : [])];
+        if (offered.some((plan) => !Commerce.checkoutConfigured(key, plan))) {
           buys += `<p class="help">Checkout links are placeholders until you add your Gumroad URLs in js/config.js. See GUMROAD.md.</p>`;
         }
+      } else if (key === "solo") {
+        buys = soloNote;
       }
-      return `<div class="plan ${isCur ? "current" : ""} ${featured ? "featured" : ""}">
-        <h3>${esc(t.label)} ${isCur ? '<span class="badge ok">Current</span>' : ""}</h3>
+      const tag = budget && !isCur ? `<span class="badge budget">Budget</span>` : "";
+      const trial = trialLine(t);
+      const trialHtml = trial ? `<p class="plan-trial">${esc(trial)}</p>` : "";
+      return `<div class="plan ${isCur ? "current" : ""} ${featured ? "featured" : ""} ${budget ? "budget" : ""}">
+        <h3>${esc(t.label)} ${tag}${isCur ? '<span class="badge ok">Current</span>' : ""}</h3>
         ${prices}
+        ${trialHtml}
         <ul>${feats}</ul>
         ${buys}
       </div>`;
@@ -1981,7 +2035,7 @@
     const lic = state.settings.license || {};
     if (lic.source === "gumroad" && lic.key) status += `<p class="small muted">Gumroad key ending in ${esc(String(lic.key).slice(-4))} · last checked ${lic.lastOnlineCheck ? prettyDate(todayStr(new Date(lic.lastOnlineCheck))) : "—"}</p>`;
     if (lic.source === "offline") status += `<p class="small muted">Unlocked with an offline code (${esc(lic.tier)}).</p>`;
-    return status + `<div class="plan-grid">${planCard("free")}${planCard("pro")}${planCard("fleet")}</div>
+    return status + `<div class="plan-grid">${planCard("free")}${planCard("solo")}${planCard("pro")}${planCard("fleet")}</div>
       <div class="card" style="margin-top:12px">
         <h2>Activate a key</h2>
         <form data-form="redeem">
@@ -3432,7 +3486,7 @@
     save, load, render, todayStr, go,
     getFileBlob, migrateInlineFiles,
     shareFilename, canShareFiles, shareWithPartner, importJSONFile, mergePartnerData, buildBackupCopy, maybeConsumePartnerShare,
-    yearlyPerMonth, yearlyOffPercent, moneyAbout, money,
+    yearlyPerMonth, yearlyOffPercent, moneyAbout, money, trialPhrase, trialLine,
   };
 
   async function boot() {

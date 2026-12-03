@@ -22,6 +22,9 @@
     if (t === "pro") {
       return { tier: "pro", assets: 10, team: false, qr: false, reports: false, label: "Pro" };
     }
+    if (t === "solo") {
+      return { tier: "solo", assets: 4, team: false, qr: false, reports: false, label: "Solo" };
+    }
     return { tier: "free", assets: 1, team: false, qr: false, reports: false, label: "Free" };
   }
 
