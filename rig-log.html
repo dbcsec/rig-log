@@ -903,6 +903,7 @@ window.RIG_LOG_SINGLE = true;
         assets: 10,
         features: [
           "Up to 10 equipment assets",
+          "Couple sync for 2 phones",
           "Everything in Free",
           "Best for a personal rig and a toad or generator",
         ],
@@ -919,6 +920,7 @@ window.RIG_LOG_SINGLE = true;
         assets: Infinity,
         features: [
           "Unlimited equipment assets",
+          "Couple sync for up to 4 phones",
           "Team members (up to 4) and assignments",
           "Per-equipment QR codes",
           "Printable PDF and Excel reports",
@@ -2324,7 +2326,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.12"; // keep in step with CACHE in sw.js (rig-log-v20)
+  const APP_VERSION = "1.2.13"; // keep in step with CACHE in sw.js (rig-log-v21)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -4310,7 +4312,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       }
       const feats = (t.features || []).map((f) => `<li>${esc(f)}</li>`).join("");
       const soloNote = key === "solo"
-        ? `<p class="plan-note">Pro adds Couple sync (coming soon) for two phones, and up to 10 assets.</p>`
+        ? `<p class="plan-note">Pro adds couple sync for two phones, and up to 10 assets.</p>`
         : "";
       let buys = "";
       if (key !== "free" && tierRank(key) > tierRank(current)) {

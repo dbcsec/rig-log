@@ -38,6 +38,7 @@
         assets: 10,
         features: [
           "Up to 10 equipment assets",
+          "Couple sync for 2 phones",
           "Everything in Free",
           "Best for a personal rig and a toad or generator",
         ],
@@ -54,6 +55,7 @@
         assets: Infinity,
         features: [
           "Unlimited equipment assets",
+          "Couple sync for up to 4 phones",
           "Team members (up to 4) and assignments",
           "Per-equipment QR codes",
           "Printable PDF and Excel reports",

@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.12"; // keep in step with CACHE in sw.js (rig-log-v20)
+  const APP_VERSION = "1.2.13"; // keep in step with CACHE in sw.js (rig-log-v21)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -1993,7 +1993,7 @@
       }
       const feats = (t.features || []).map((f) => `<li>${esc(f)}</li>`).join("");
       const soloNote = key === "solo"
-        ? `<p class="plan-note">Pro adds Couple sync (coming soon) for two phones, and up to 10 assets.</p>`
+        ? `<p class="plan-note">Pro adds couple sync for two phones, and up to 10 assets.</p>`
         : "";
       let buys = "";
       if (key !== "free" && tierRank(key) > tierRank(current)) {
