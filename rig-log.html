@@ -889,7 +889,7 @@ window.RIG_LOG_SINGLE = true;
           "Up to 4 equipment assets",
           "Fuel and MPG logging, maintenance, reminders, and backup",
           "Works offline, plus one-tap partner share",
-          "No couple sync",
+          "No Phone Sync",
         ],
         price: { yearly: 34.95 },
         trialDays: 7,
@@ -903,7 +903,7 @@ window.RIG_LOG_SINGLE = true;
         assets: 10,
         features: [
           "Up to 10 equipment assets",
-          "Couple sync for 2 phones",
+          "Phone Sync for 2 phones",
           "Everything in Free",
           "Best for a personal rig and a toad or generator",
         ],
@@ -920,7 +920,7 @@ window.RIG_LOG_SINGLE = true;
         assets: Infinity,
         features: [
           "Unlimited equipment assets",
-          "Couple sync for up to 4 phones",
+          "Global Sync for up to 4 phones",
           "Team members (up to 4) and assignments",
           "Per-equipment QR codes",
           "Printable PDF and Excel reports",
@@ -935,7 +935,7 @@ window.RIG_LOG_SINGLE = true;
         },
       },
     },
-    // Couple sync (end-to-end encrypted). The server only ever stores ciphertext. Set enabled:false to hide it.
+    // Phone Sync (Pro) / Global Sync (Fleet), end-to-end encrypted. The server only ever stores ciphertext. Set enabled:false to hide it.
     sync: { enabled: true, url: "https://rig-log-sync.dbcsec.workers.dev" },
     // Unlock codes are verified by this server endpoint (signing secret lives only on the server).
     unlock: { url: "https://rig-log-unlock.dbcsec.workers.dev/verify" },
@@ -949,6 +949,17 @@ window.RIG_LOG_SINGLE = true;
       reverifyHours: 24,
       graceDays: 14,
     },
+  };
+  // Single helper for user-facing sync names. Fleet = Global Sync; everyone else sees Phone Sync
+  // (Pro's name, and the upsell name on Free/Solo). Plan cards use syncFeature(planKey).
+  root.RIG_CONFIG.syncName = function syncName(tier) {
+    return String(tier || "free").toLowerCase() === "fleet" ? "Global Sync" : "Phone Sync";
+  };
+  root.RIG_CONFIG.syncFeature = function syncFeature(tier) {
+    const t = String(tier || "free").toLowerCase();
+    if (t === "fleet") return "Global Sync for up to 4 phones";
+    if (t === "pro") return "Phone Sync for 2 phones";
+    return "No Phone Sync";
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
@@ -2166,7 +2177,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 });
 
 
-/* Rig Log couple sync: settings card, pairing (QR + copy phrase), and the background sync loop.
+/* Rig Log Phone Sync / Global Sync: settings card, pairing (QR + copy phrase), and the background sync loop.
    Everything is local-first: the app works exactly the same if the sync server is down or switched off. */
 (function (root) {
   const KEY = "riglog-sync";
@@ -2178,6 +2189,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const tier = () => String(ctx.tier() || "free").toLowerCase();
   const maxDevices = () => (tier() === "fleet" ? 4 : tier() === "pro" ? 2 : 0);
   const allowed = () => maxDevices() > 0;
+  const syncName = (t) => root.RIG_CONFIG.syncName(t || tier());
+
 
   function store() {
     return {
@@ -2237,13 +2250,14 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 
   function card() {
     if (!ctx) return "";
-    if (!cfg().enabled) return `<div class="card"><h2>Couple sync <span class="chip">Coming soon</span></h2><p class="small muted">Share one log between two phones automatically, end-to-end encrypted. Not switched on yet.</p></div>`;
-    if (!engine) return `<div class="card"><h2>Couple sync</h2><p class="small muted">${webOk() ? "This browser is not letting Rig Log keep the pairing on this phone, so sync is unavailable here." : "Couple sync works in the installed web app at dbcsec.github.io/rig-log, not in a saved copy of the file."}</p></div>`;
+    const label = syncName();
+    if (!cfg().enabled) return `<div class="card"><h2>${esc(label)} <span class="chip">Coming soon</span></h2><p class="small muted">Share one log between two phones automatically, end-to-end encrypted. Not switched on yet.</p></div>`;
+    if (!engine) return `<div class="card"><h2>${esc(label)}</h2><p class="small muted">${webOk() ? "This browser is not letting Rig Log keep the pairing on this phone, so sync is unavailable here." : esc(label) + " works in the installed web app at dbcsec.github.io/rig-log, not in a saved copy of the file."}</p></div>`;
     const n = maxDevices();
-    if (!allowed()) return `<div class="card"><h2>Couple sync <span class="chip">Pro &amp; Fleet</span></h2>
-      <p class="small muted">Keep one log on two phones, automatically. Encrypted on your phones, so the server only ever sees scrambled data. Works offline.</p>
+    if (!allowed()) return `<div class="card"><h2>${esc(label)} <span class="chip">Pro &amp; Fleet</span></h2>
+      <p class="small muted">${esc(syncName("pro"))} keeps one log on two phones. Fleet includes ${esc(syncName("fleet"))} for up to four phones. Encrypted on your phones, so the server only ever sees scrambled data. Works offline.</p>
       <div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div></div>`;
-    let h = `<div class="card"><h2>Couple sync</h2>`;
+    let h = `<div class="card"><h2>${esc(label)}</h2>`;
     if (!status.paired) {
       h += `<p class="small muted">Share one log between ${n === 2 ? "two phones" : "up to " + n + " phones"}. Your data is encrypted on this phone before it leaves. The key never goes to the server.</p>`;
       if (message) h += `<p class="small" role="status">${esc(message)}</p>`;
@@ -2326,7 +2340,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.14"; // keep in step with CACHE in sw.js (rig-log-v22)
+  const APP_VERSION = "1.2.15"; // keep in step with CACHE in sw.js (rig-log-v23)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -2764,6 +2778,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     return Commerce.effectiveLicense(state.settings.license, Date.now(), navigator.onLine);
   }
   function currentTier() { return String((licenseInfo().tier || "free")).toLowerCase(); }
+
+  function syncName(tier) { return CONFIG.syncName(tier); }
+  function syncFeature(tier) { return CONFIG.syncFeature(tier); }
+
   function limits() { return License.limits(currentTier()); }
   function canAddEquipment() {
     const n = state.equipment.length;
@@ -3547,7 +3565,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       // First visit: a clean welcome instead of empty charts and zeros.
       body += `<div class="card welcome">
         <h2>Welcome to Rig Log</h2>
-        <p class="muted">Keep service, fuel, reminders and tasks for your RV, toad, generator or anything else in one place. Everything stays on this phone unless you turn on Couple sync.</p>
+        <p class="muted">Keep service, fuel, reminders and tasks for your RV, toad, generator or anything else in one place. Everything stays on this phone unless you turn on Phone Sync or Global Sync.</p>
         <div class="btn-row">
           <button class="btn" data-nav="#/equipment/new">Add equipment</button>
           <button class="btn secondary" data-action="load-sample">Load sample data</button>
@@ -4259,8 +4277,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   function viewTeam() {
     if (!fleetOn()) {
       const syncNote = currentTier() === "pro"
-        ? "To keep one log on two phones, open Settings and use Couple sync."
-        : "To keep one log on two or four phones, Couple sync needs a Pro or Fleet plan.";
+        ? "To keep one log on two phones, open Settings and use " + syncName("pro") + "."
+        : "To keep one log on two phones, " + syncName("pro") + " needs a Pro plan. Fleet includes " + syncName("fleet") + " for up to four phones.";
       return `<div class="card locked"><h2>Team</h2>
         <p class="locked-note">Assigning work to up to 4 named people is a Fleet feature. Names stay on each device. ${syncNote}</p>
         <button class="btn" data-nav="#/upgrade">Upgrade to Fleet</button></div>`;
@@ -4277,7 +4295,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         <div class="grow"><div class="name">${esc(m.name)}</div></div>
         <button class="btn small ghost" data-action="delete-member" data-id="${m.id}">Remove</button></div>`;
     });
-    html += `<p class="help" style="margin-top:16px">To keep one log on up to four phones, open Settings and use Couple sync. You can still send a one-time copy under Settings → Share with partner.</p>`;
+    html += `<p class="help" style="margin-top:16px">To keep one log on up to four phones, open Settings and use ${esc(syncName("fleet"))}. You can still send a one-time copy under Settings → Share with partner.</p>`;
     return html;
   }
 
@@ -4313,9 +4331,9 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       } else {
         prices = `<div class="price">$0</div>`;
       }
-      const feats = (t.features || []).map((f) => `<li>${esc(f)}</li>`).join("");
+      const feats = (t.features || []).map((f) => `<li>${esc(/sync/i.test(f) ? syncFeature(key) : f)}</li>`).join("");
       const soloNote = key === "solo"
-        ? `<p class="plan-note">Pro adds couple sync for two phones, and up to 10 assets.</p>`
+        ? `<p class="plan-note">Pro adds Phone Sync for two phones, and up to 10 assets.</p>`
         : "";
       let buys = "";
       if (key !== "free" && tierRank(key) > tierRank(current)) {
@@ -5801,7 +5819,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     getState: () => state,
     setState: (s) => { state = s; },
     getLimits: () => limits(),
-    currentTier,
+    currentTier, syncName, syncFeature,
     licenseInfo,
     redeem: async (code) => {
       const result = await Commerce.redeemCode(code);
@@ -5813,6 +5831,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
           lastOnlineCheck: Date.now(), lastError: "", revoked: false,
         };
         const saved = await commit(snap);
+        if (saved) render();
         return Object.assign({}, result, { saved });
       }
       return result;

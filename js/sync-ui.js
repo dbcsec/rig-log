@@ -1,4 +1,4 @@
-/* Rig Log couple sync: settings card, pairing (QR + copy phrase), and the background sync loop.
+/* Rig Log Phone Sync / Global Sync: settings card, pairing (QR + copy phrase), and the background sync loop.
    Everything is local-first: the app works exactly the same if the sync server is down or switched off. */
 (function (root) {
   const KEY = "riglog-sync";
@@ -10,6 +10,8 @@
   const tier = () => String(ctx.tier() || "free").toLowerCase();
   const maxDevices = () => (tier() === "fleet" ? 4 : tier() === "pro" ? 2 : 0);
   const allowed = () => maxDevices() > 0;
+  const syncName = (t) => root.RIG_CONFIG.syncName(t || tier());
+
 
   function store() {
     return {
@@ -69,13 +71,14 @@
 
   function card() {
     if (!ctx) return "";
-    if (!cfg().enabled) return `<div class="card"><h2>Couple sync <span class="chip">Coming soon</span></h2><p class="small muted">Share one log between two phones automatically, end-to-end encrypted. Not switched on yet.</p></div>`;
-    if (!engine) return `<div class="card"><h2>Couple sync</h2><p class="small muted">${webOk() ? "This browser is not letting Rig Log keep the pairing on this phone, so sync is unavailable here." : "Couple sync works in the installed web app at dbcsec.github.io/rig-log, not in a saved copy of the file."}</p></div>`;
+    const label = syncName();
+    if (!cfg().enabled) return `<div class="card"><h2>${esc(label)} <span class="chip">Coming soon</span></h2><p class="small muted">Share one log between two phones automatically, end-to-end encrypted. Not switched on yet.</p></div>`;
+    if (!engine) return `<div class="card"><h2>${esc(label)}</h2><p class="small muted">${webOk() ? "This browser is not letting Rig Log keep the pairing on this phone, so sync is unavailable here." : esc(label) + " works in the installed web app at dbcsec.github.io/rig-log, not in a saved copy of the file."}</p></div>`;
     const n = maxDevices();
-    if (!allowed()) return `<div class="card"><h2>Couple sync <span class="chip">Pro &amp; Fleet</span></h2>
-      <p class="small muted">Keep one log on two phones, automatically. Encrypted on your phones, so the server only ever sees scrambled data. Works offline.</p>
+    if (!allowed()) return `<div class="card"><h2>${esc(label)} <span class="chip">Pro &amp; Fleet</span></h2>
+      <p class="small muted">${esc(syncName("pro"))} keeps one log on two phones. Fleet includes ${esc(syncName("fleet"))} for up to four phones. Encrypted on your phones, so the server only ever sees scrambled data. Works offline.</p>
       <div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div></div>`;
-    let h = `<div class="card"><h2>Couple sync</h2>`;
+    let h = `<div class="card"><h2>${esc(label)}</h2>`;
     if (!status.paired) {
       h += `<p class="small muted">Share one log between ${n === 2 ? "two phones" : "up to " + n + " phones"}. Your data is encrypted on this phone before it leaves. The key never goes to the server.</p>`;
       if (message) h += `<p class="small" role="status">${esc(message)}</p>`;

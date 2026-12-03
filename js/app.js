@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.14"; // keep in step with CACHE in sw.js (rig-log-v22)
+  const APP_VERSION = "1.2.15"; // keep in step with CACHE in sw.js (rig-log-v23)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -445,6 +445,10 @@
     return Commerce.effectiveLicense(state.settings.license, Date.now(), navigator.onLine);
   }
   function currentTier() { return String((licenseInfo().tier || "free")).toLowerCase(); }
+
+  function syncName(tier) { return CONFIG.syncName(tier); }
+  function syncFeature(tier) { return CONFIG.syncFeature(tier); }
+
   function limits() { return License.limits(currentTier()); }
   function canAddEquipment() {
     const n = state.equipment.length;
@@ -1228,7 +1232,7 @@
       // First visit: a clean welcome instead of empty charts and zeros.
       body += `<div class="card welcome">
         <h2>Welcome to Rig Log</h2>
-        <p class="muted">Keep service, fuel, reminders and tasks for your RV, toad, generator or anything else in one place. Everything stays on this phone unless you turn on Couple sync.</p>
+        <p class="muted">Keep service, fuel, reminders and tasks for your RV, toad, generator or anything else in one place. Everything stays on this phone unless you turn on Phone Sync or Global Sync.</p>
         <div class="btn-row">
           <button class="btn" data-nav="#/equipment/new">Add equipment</button>
           <button class="btn secondary" data-action="load-sample">Load sample data</button>
@@ -1940,8 +1944,8 @@
   function viewTeam() {
     if (!fleetOn()) {
       const syncNote = currentTier() === "pro"
-        ? "To keep one log on two phones, open Settings and use Couple sync."
-        : "To keep one log on two or four phones, Couple sync needs a Pro or Fleet plan.";
+        ? "To keep one log on two phones, open Settings and use " + syncName("pro") + "."
+        : "To keep one log on two phones, " + syncName("pro") + " needs a Pro plan. Fleet includes " + syncName("fleet") + " for up to four phones.";
       return `<div class="card locked"><h2>Team</h2>
         <p class="locked-note">Assigning work to up to 4 named people is a Fleet feature. Names stay on each device. ${syncNote}</p>
         <button class="btn" data-nav="#/upgrade">Upgrade to Fleet</button></div>`;
@@ -1958,7 +1962,7 @@
         <div class="grow"><div class="name">${esc(m.name)}</div></div>
         <button class="btn small ghost" data-action="delete-member" data-id="${m.id}">Remove</button></div>`;
     });
-    html += `<p class="help" style="margin-top:16px">To keep one log on up to four phones, open Settings and use Couple sync. You can still send a one-time copy under Settings → Share with partner.</p>`;
+    html += `<p class="help" style="margin-top:16px">To keep one log on up to four phones, open Settings and use ${esc(syncName("fleet"))}. You can still send a one-time copy under Settings → Share with partner.</p>`;
     return html;
   }
 
@@ -1994,9 +1998,9 @@
       } else {
         prices = `<div class="price">$0</div>`;
       }
-      const feats = (t.features || []).map((f) => `<li>${esc(f)}</li>`).join("");
+      const feats = (t.features || []).map((f) => `<li>${esc(/sync/i.test(f) ? syncFeature(key) : f)}</li>`).join("");
       const soloNote = key === "solo"
-        ? `<p class="plan-note">Pro adds couple sync for two phones, and up to 10 assets.</p>`
+        ? `<p class="plan-note">Pro adds Phone Sync for two phones, and up to 10 assets.</p>`
         : "";
       let buys = "";
       if (key !== "free" && tierRank(key) > tierRank(current)) {
@@ -3482,7 +3486,7 @@
     getState: () => state,
     setState: (s) => { state = s; },
     getLimits: () => limits(),
-    currentTier,
+    currentTier, syncName, syncFeature,
     licenseInfo,
     redeem: async (code) => {
       const result = await Commerce.redeemCode(code);
@@ -3494,6 +3498,7 @@
           lastOnlineCheck: Date.now(), lastError: "", revoked: false,
         };
         const saved = await commit(snap);
+        if (saved) render();
         return Object.assign({}, result, { saved });
       }
       return result;

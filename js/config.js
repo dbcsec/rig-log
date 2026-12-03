@@ -24,7 +24,7 @@
           "Up to 4 equipment assets",
           "Fuel and MPG logging, maintenance, reminders, and backup",
           "Works offline, plus one-tap partner share",
-          "No couple sync",
+          "No Phone Sync",
         ],
         price: { yearly: 34.95 },
         trialDays: 7,
@@ -38,7 +38,7 @@
         assets: 10,
         features: [
           "Up to 10 equipment assets",
-          "Couple sync for 2 phones",
+          "Phone Sync for 2 phones",
           "Everything in Free",
           "Best for a personal rig and a toad or generator",
         ],
@@ -55,7 +55,7 @@
         assets: Infinity,
         features: [
           "Unlimited equipment assets",
-          "Couple sync for up to 4 phones",
+          "Global Sync for up to 4 phones",
           "Team members (up to 4) and assignments",
           "Per-equipment QR codes",
           "Printable PDF and Excel reports",
@@ -70,7 +70,7 @@
         },
       },
     },
-    // Couple sync (end-to-end encrypted). The server only ever stores ciphertext. Set enabled:false to hide it.
+    // Phone Sync (Pro) / Global Sync (Fleet), end-to-end encrypted. The server only ever stores ciphertext. Set enabled:false to hide it.
     sync: { enabled: true, url: "https://rig-log-sync.dbcsec.workers.dev" },
     // Unlock codes are verified by this server endpoint (signing secret lives only on the server).
     unlock: { url: "https://rig-log-unlock.dbcsec.workers.dev/verify" },
@@ -84,5 +84,16 @@
       reverifyHours: 24,
       graceDays: 14,
     },
+  };
+  // Single helper for user-facing sync names. Fleet = Global Sync; everyone else sees Phone Sync
+  // (Pro's name, and the upsell name on Free/Solo). Plan cards use syncFeature(planKey).
+  root.RIG_CONFIG.syncName = function syncName(tier) {
+    return String(tier || "free").toLowerCase() === "fleet" ? "Global Sync" : "Phone Sync";
+  };
+  root.RIG_CONFIG.syncFeature = function syncFeature(tier) {
+    const t = String(tier || "free").toLowerCase();
+    if (t === "fleet") return "Global Sync for up to 4 phones";
+    if (t === "pro") return "Phone Sync for 2 phones";
+    return "No Phone Sync";
   };
 })(typeof globalThis !== "undefined" ? globalThis : this);
