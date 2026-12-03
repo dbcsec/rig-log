@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.4"; // keep in step with CACHE in sw.js (rig-log-v12)
+  const APP_VERSION = "1.2.5"; // keep in step with CACHE in sw.js (rig-log-v13)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -391,7 +391,7 @@
   function licenseInfo() {
     return Commerce.effectiveLicense(state.settings.license, Date.now(), navigator.onLine);
   }
-  function currentTier() { return licenseInfo().tier; }
+  function currentTier() { return String((licenseInfo().tier || "free")).toLowerCase(); }
   function limits() { return License.limits(currentTier()); }
   function canAddEquipment() {
     const n = state.equipment.length;
@@ -399,6 +399,35 @@
     return n < cap;
   }
   function fleetOn() { return !!limits().team; }
+  function tierRank(t) {
+    const x = String(t || "free").toLowerCase();
+    if (x === "fleet") return 2;
+    if (x === "pro") return 1;
+    return 0;
+  }
+  // Home / More / Settings upsells: Free sees Upgrade, Pro sees Fleet upsell, Fleet sees none.
+  function upgradeCta(kind) {
+    const t = currentTier();
+    if (t === "fleet") return "";
+    if (kind === "home") {
+      const label = t === "pro" ? "Upgrade to Fleet" : "Upgrade";
+      return `<button class="btn small ghost" data-nav="#/upgrade">${label}</button>`;
+    }
+    if (kind === "more") {
+      if (t === "pro") return ["#/upgrade", "Upgrade to Fleet", "Pro plan"];
+      return ["#/upgrade", "Upgrade", "Free plan"];
+    }
+    if (kind === "settings") {
+      const label = t === "pro" ? "Upgrade to Fleet / enter key" : "Upgrade / enter key";
+      return `<button class="btn small secondary" data-nav="#/upgrade">${label}</button>`;
+    }
+    return "";
+  }
+  function planChipRow() {
+    const lim = limits();
+    const chip = `<div class="chip">${esc(lim.label)} · ${lim.assets === Infinity ? "Unlimited" : lim.assets} asset${lim.assets === 1 ? "" : "s"}</div>`;
+    return `<div class="row" style="margin-bottom:10px">${chip}${upgradeCta("home")}</div>`;
+  }
 
   // save() resolves true only when the data really was written. On failure it shows the
   // persistent red notice and resolves false, so callers must not report success.
@@ -976,6 +1005,7 @@
 
   function headerTitle(kind, rt) {
     if (kind === "equipment-detail") return eqName(rt.param) || "Equipment";
+    if (kind === "upgrade" && currentTier() === "fleet") return "License";
     return TITLES[kind] || "Rig Log";
   }
 
@@ -1148,13 +1178,11 @@
           <button class="btn" data-nav="#/equipment/new">Add equipment</button>
           <button class="btn secondary" data-action="load-sample">Load sample data</button>
         </div></div>`;
-      body += `<div class="row" style="margin-bottom:10px"><div class="chip">${esc(lim.label)} · ${lim.assets === Infinity ? "Unlimited" : lim.assets} asset${lim.assets === 1 ? "" : "s"}</div>
-        <button class="btn small ghost" data-nav="#/upgrade">Upgrade</button></div>`;
+      body += planChipRow();
       body += statGrid;
       return body;
     }
-    body += `<div class="row" style="margin-bottom:10px"><div class="chip">${esc(lim.label)} · ${lim.assets === Infinity ? "Unlimited" : lim.assets} asset${lim.assets === 1 ? "" : "s"}</div>
-      <button class="btn small ghost" data-nav="#/upgrade">Upgrade</button></div>`;
+    body += planChipRow();
     body += `<div class="cat-row">${chips}</div>`;
     body += statGrid;
     // Needs attention: every row opens its item. No buttons inside the rows.
@@ -1893,7 +1921,7 @@
       }
       const feats = (t.features || []).map((f) => `<li>${esc(f)}</li>`).join("");
       let buys = "";
-      if (key !== "free") {
+      if (key !== "free" && tierRank(key) > tierRank(current)) {
         buys = `<div class="btn-row">
           <button class="btn small" data-action="buy" data-tier="${key}" data-plan="monthly">Buy monthly</button>
           <button class="btn small secondary" data-action="buy" data-tier="${key}" data-plan="yearly">Buy yearly</button>
@@ -1953,7 +1981,7 @@
       <h2>Sample & license</h2>
       <div class="btn-row">
         <button class="btn small secondary" data-action="load-sample">Load sample data</button>
-        <button class="btn small secondary" data-nav="#/upgrade">Upgrade / enter key</button>
+        ${upgradeCta("settings")}
         <button class="btn small danger secondary" data-action="clear-license">Clear license</button>
       </div>
     </div>
@@ -2002,9 +2030,11 @@
       ["#/analytics", "Analytics", "Trends and date-range totals"],
       ["#/reports", "Reports", fleetOn() ? "PDF, Excel, CSV" : "Fleet plan"],
       ["#/team", "Team", fleetOn() ? "Up to 4 names" : "Fleet plan"],
-      ["#/upgrade", "Upgrade", limits().label + " plan"],
-      ["#/settings", "Settings", "Backup, theme, notifications"],
     ];
+    const moreUpgrade = upgradeCta("more");
+    if (moreUpgrade) items.push(moreUpgrade);
+    else items.push(["#/upgrade", "License", "Fleet plan"]);
+    items.push(["#/settings", "Settings", "Backup, theme, notifications"]);
     let html = installCard("more") + '<div class="card menu">';
     items.forEach((it, i) => {
       html += `<a class="menu-item" href="${it[0]}" style="${i === 0 ? "border-top:0" : ""}"><span class="ico">${ICON.more}</span><span class="grow"><span class="name">${esc(it[1])}</span><div class="meta">${esc(it[2])}</div></span></a>`;
