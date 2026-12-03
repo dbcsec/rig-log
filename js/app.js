@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.9"; // keep in step with CACHE in sw.js (rig-log-v17)
+  const APP_VERSION = "1.2.10"; // keep in step with CACHE in sw.js (rig-log-v18)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -89,6 +89,7 @@
     }).format(whole ? Math.round(rounded) : rounded);
   }
   // Gumroad trials are 7 days ("1-week") or 30 days ("1-month"). Copy is driven by tiers.*.trialDays.
+  // Money-back window is shared (CONFIG.refundDays); 30 renders as "30-day".
   function trialPhrase(days) {
     const n = Number(days);
     if (!n || n < 1) return "";
@@ -104,9 +105,19 @@
     }
     return n === 1 ? "1-day" : n + "-day";
   }
+  function refundPhrase(days) {
+    const n = Number(days);
+    if (!n || n < 1) return "";
+    return n === 1 ? "1-day" : n + "-day";
+  }
   function trialLine(tier) {
-    const phrase = trialPhrase(tier && tier.trialDays);
-    return phrase ? "Includes a " + phrase + " free trial" : "";
+    if (!tier || !tier.price) return "";
+    const trial = trialPhrase(tier.trialDays);
+    const refund = refundPhrase(CONFIG && CONFIG.refundDays);
+    if (trial && refund) return trial + " free trial, then a " + refund + " money-back guarantee.";
+    if (trial) return "Includes a " + trial + " free trial";
+    if (refund) return refund + " money-back guarantee.";
+    return "";
   }
   function fmtNum(n, digits) {
     if (n == null || n === "" || Number.isNaN(Number(n))) return "—";
@@ -2036,6 +2047,7 @@
     if (lic.source === "gumroad" && lic.key) status += `<p class="small muted">Gumroad key ending in ${esc(String(lic.key).slice(-4))} · last checked ${lic.lastOnlineCheck ? prettyDate(todayStr(new Date(lic.lastOnlineCheck))) : "—"}</p>`;
     if (lic.source === "offline") status += `<p class="small muted">Unlocked with an offline code (${esc(lic.tier)}).</p>`;
     return status + `<div class="plan-grid">${planCard("free")}${planCard("solo")}${planCard("pro")}${planCard("fleet")}</div>
+      <p class="plan-foot">Free stays free forever, so try logging there as long as you like.</p>
       <div class="card" style="margin-top:12px">
         <h2>Activate a key</h2>
         <form data-form="redeem">
@@ -3486,7 +3498,7 @@
     save, load, render, todayStr, go,
     getFileBlob, migrateInlineFiles,
     shareFilename, canShareFiles, shareWithPartner, importJSONFile, mergePartnerData, buildBackupCopy, maybeConsumePartnerShare,
-    yearlyPerMonth, yearlyOffPercent, moneyAbout, money, trialPhrase, trialLine,
+    yearlyPerMonth, yearlyOffPercent, moneyAbout, money, trialPhrase, refundPhrase, trialLine,
   };
 
   async function boot() {

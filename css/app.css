@@ -653,6 +653,7 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
 .plan li { margin: 4px 0; }
 .plan-note { font-size: 0.88rem; color: var(--ink-soft); margin: 0 0 10px; line-height: 1.4; }
 .plan-trial { font-size: 0.85rem; color: var(--ink-soft); margin: 0 0 8px; }
+.plan-foot { font-size: 0.88rem; color: var(--ink-soft); margin: 4px 2px 0; line-height: 1.4; }
 .plan-buys { flex-direction: column; align-items: stretch; gap: 8px; }
 .plan-buys .btn { flex: none; width: 100%; height: auto; white-space: normal; line-height: 1.25; padding: 10px 12px; text-align: center; }
 .plan-year-buy { display: flex; flex-direction: column; gap: 6px; }

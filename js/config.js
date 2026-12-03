@@ -4,6 +4,7 @@
   root.RIG_CONFIG = {
     currency: "USD",
     supportEmail: "",
+    refundDays: 30,
     tiers: {
       free: {
         label: "Free",
