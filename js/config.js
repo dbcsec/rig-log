@@ -68,6 +68,8 @@
         },
       },
     },
+    // Couple sync (end-to-end encrypted). The server only ever stores ciphertext. Set enabled:false to hide it.
+    sync: { enabled: true, url: "https://rig-log-sync.dbcsec.workers.dev" },
     // Unlock codes are verified by this server endpoint (signing secret lives only on the server).
     unlock: { url: "https://rig-log-unlock.dbcsec.workers.dev/verify" },
     gumroad: {

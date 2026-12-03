@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.11"; // keep in step with CACHE in sw.js (rig-log-v19)
+  const APP_VERSION = "1.2.12"; // keep in step with CACHE in sw.js (rig-log-v20)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -507,6 +507,7 @@
       try { localStorage.removeItem(STATE_KEY); } catch (e2) { /* ignore */ }
       if (!idb) { showSaveError(e); return false; }
     }
+    try { if (window.RigSyncUI) window.RigSyncUI.changed(); } catch (e) { /* sync never blocks saving */ }
     return true;
   }
   function snapshotState() { return JSON.stringify(state); }
@@ -2070,6 +2071,7 @@
       <div class="row"><div><div class="strong">In-app reminders</div><div class="muted small">Browser notifications while Rig Log is open. Email reminders would need a server.</div></div>
         <button class="btn small secondary" data-action="toggle-notify">${state.settings.notifyEnabled ? "On" : "Off"}</button></div>
     </div>
+    ${window.RigSyncUI ? window.RigSyncUI.card() : ""}
     <div class="card">
       <h2>Backup</h2>
       <p class="small muted">${n} records on this device.</p>
@@ -3505,6 +3507,10 @@
     idb = await openDB();
     await load();
     applyTheme();
+    try {
+      if (window.RigSyncUI) await window.RigSyncUI.init({ getState: () => state, save, render, toast, tier: currentTier, QR, confirm: (m) => window.confirm(m),
+        idbGet: (k) => idbGet(k), idbSet: (k, v) => idbSet(k, v), hasStorage: () => !!idb, baseUrl: document.baseURI });
+    } catch (e) { console.error(e); }
     try { await migrateInlineFiles(); } catch (e) { console.error(e); }
     requestPersistentStorage();
     render();

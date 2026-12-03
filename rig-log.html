@@ -933,6 +933,8 @@ window.RIG_LOG_SINGLE = true;
         },
       },
     },
+    // Couple sync (end-to-end encrypted). The server only ever stores ciphertext. Set enabled:false to hide it.
+    sync: { enabled: true, url: "https://rig-log-sync.dbcsec.workers.dev" },
     // Unlock codes are verified by this server endpoint (signing secret lives only on the server).
     unlock: { url: "https://rig-log-unlock.dbcsec.workers.dev/verify" },
     gumroad: {
@@ -1902,6 +1904,417 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 })(typeof window !== "undefined" ? window : globalThis);
 
 
+/* Rig Log couple sync client. End-to-end encrypted (AES-GCM). The server only ever sees ciphertext.
+   Works in the browser and in Node (test). No dependencies. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.RigSync = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  const COLLECTIONS = ["equipment", "services", "reminders", "tasks", "fuel", "team"];
+  const PHRASE_PREFIX = "RIGSYNC1";
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const subtle = () => globalThis.crypto.subtle;
+
+  /* ---------- encoding helpers ---------- */
+  function b64u(bytes) {
+    let s = ""; const u = new Uint8Array(bytes);
+    for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function unb64u(str) {
+    const s = String(str).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((String(str).length + 3) % 4);
+    const bin = atob(s); const u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  const hex = (bytes) => [...new Uint8Array(bytes)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const randHex = (n) => hex(globalThis.crypto.getRandomValues(new Uint8Array(n)));
+  async function sha256hex(s) { return hex(await subtle().digest("SHA-256", enc.encode(s))); }
+
+  /* ---------- pairing ---------- */
+  // phrase = RIGSYNC1.<syncId hex32>.<authToken b64u>.<encKey b64u>; the key never goes to the server.
+  function newPairing() {
+    const syncId = randHex(16);
+    const token = b64u(globalThis.crypto.getRandomValues(new Uint8Array(16)));
+    const key = b64u(globalThis.crypto.getRandomValues(new Uint8Array(32)));
+    return { syncId, token, key, phrase: [PHRASE_PREFIX, syncId, token, key].join(".") };
+  }
+  function parsePhrase(text) {
+    const m = String(text || "").trim().replace(/\s+/g, "").split(".");
+    if (m.length !== 4 || m[0] !== PHRASE_PREFIX) return null;
+    if (!/^[0-9a-f]{32}$/.test(m[1]) || !/^[A-Za-z0-9_-]{20,24}$/.test(m[2]) || !/^[A-Za-z0-9_-]{43}$/.test(m[3])) return null;
+    return { syncId: m[1], token: m[2], key: m[3], phrase: m.join(".") };
+  }
+
+  /* ---------- crypto ---------- */
+  async function keys(keyB64) {
+    const raw = unb64u(keyB64);
+    const base = await subtle().importKey("raw", raw, "HKDF", false, ["deriveKey"]);
+    const derive = (info, algo, usages) => subtle().deriveKey(
+      { name: "HKDF", hash: "SHA-256", salt: new Uint8Array(0), info: enc.encode(info) }, base, algo, false, usages);
+    return {
+      aes: await derive("riglog-aes", { name: "AES-GCM", length: 256 }, ["encrypt", "decrypt"]),
+      mac: await derive("riglog-mac", { name: "HMAC", hash: "SHA-256", length: 256 }, ["sign"]),
+    };
+  }
+  // Opaque server-side key for a record, so the server cannot see collection names or ids.
+  async function recordKey(k, collection, id) {
+    const sig = await subtle().sign("HMAC", k.mac, enc.encode(collection + ":" + id));
+    return b64u(sig).slice(0, 32);
+  }
+  async function seal(k, syncId, obj) {
+    const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+    const ct = await subtle().encrypt({ name: "AES-GCM", iv, additionalData: enc.encode("riglog1:" + syncId) }, k.aes, enc.encode(JSON.stringify(obj)));
+    return b64u(iv) + "." + b64u(ct);
+  }
+  async function open(k, syncId, blob) {
+    const [iv, ct] = String(blob).split(".");
+    const pt = await subtle().decrypt({ name: "AES-GCM", iv: unb64u(iv), additionalData: enc.encode("riglog1:" + syncId) }, k.aes, unb64u(ct));
+    return JSON.parse(dec.decode(pt));
+  }
+
+  /* ---------- state <-> records ---------- */
+  function listOf(state, c) {
+    if (c === "team") return (state.settings && state.settings.team) || [];
+    return state[c] || [];
+  }
+  function setList(state, c, arr) {
+    if (c === "team") { state.settings = state.settings || {}; state.settings.team = arr.slice(0, 4); } else state[c] = arr;
+  }
+  function stable(v) {
+    if (Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+    if (v && typeof v === "object") return "{" + Object.keys(v).sort().map((k) => JSON.stringify(k) + ":" + stable(v[k])).join(",") + "}";
+    return JSON.stringify(v);
+  }
+  // Photos and documents stay on the phone that took them (photo sync comes later), so they are never sent or hashed.
+  const LOCAL_ONLY = ["photos", "documents"];
+  function strip(rec) {
+    if (!rec || typeof rec !== "object") return rec;
+    const o = {}; Object.keys(rec).forEach((x) => { if (!LOCAL_ONLY.includes(x)) o[x] = rec[x]; });
+    return o;
+  }
+  function withLocalFiles(remote, local) {
+    const o = Object.assign({}, remote);
+    if (local) LOCAL_ONLY.forEach((f) => { if (local[f] !== undefined) o[f] = local[f]; });
+    else if (remote && (remote.equipmentId !== undefined || remote.category !== undefined)) LOCAL_ONLY.forEach((f) => { if (o[f] === undefined) o[f] = []; });
+    return o;
+  }
+  const hashRec = (rec) => stable(strip(rec));
+
+  // Special merge for a true conflict: LWW winner, but never lose mileage/hours progress or reminder history.
+  function mergeConflict(collection, winner, loser) {
+    const out = JSON.parse(JSON.stringify(winner));
+    if (collection === "equipment") {
+      ["mileage", "hours"].forEach((f) => {
+        const a = Number(winner[f]), b = Number(loser[f]);
+        if (isFinite(b) && loser[f] != null && (!isFinite(a) || winner[f] == null || b > a)) out[f] = loser[f];
+      });
+    }
+    if (collection === "reminders") {
+      const seen = new Set((out.history || []).map((h) => h.id));
+      out.history = (out.history || []).concat((loser.history || []).filter((h) => !seen.has(h.id)));
+    }
+    return out;
+  }
+
+  /* ---------- engine ---------- */
+  // cfg: {syncId, token, key, deviceId, maxDevices}; store: {get(k), set(k,v), del(k)} async.
+  function create(opts) {
+    const base = String(opts.base || "").replace(/\/+$/, "");
+    const fetchFn = opts.fetch || globalThis.fetch.bind(globalThis);
+    const store = opts.store;
+    const now = opts.now || (() => Date.now());
+    let cfg = null, k = null;
+
+    async function call(route, body) {
+      const r = await fetchFn(base + "/v1/" + route, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + cfg.token },
+        body: JSON.stringify(Object.assign({ syncId: cfg.syncId, deviceId: cfg.deviceId }, body || {})),
+      });
+      let j = null; try { j = await r.json(); } catch (e) { /* ignore */ }
+      if (!r.ok || !j || !j.ok) { const e = new Error((j && j.error) || ("HTTP " + r.status)); e.status = r.status; throw e; }
+      return j;
+    }
+    async function load() {
+      if (cfg) return cfg;
+      cfg = (await store.get("sync-config")) || null;
+      if (cfg) k = await keys(cfg.key);
+      return cfg;
+    }
+    async function useCfg(c) { cfg = c; k = await keys(c.key); await store.set("sync-config", c); }
+
+    async function startPairing(maxDevices) {
+      const p = newPairing();
+      const c = { syncId: p.syncId, token: p.token, key: p.key, deviceId: randHex(8), maxDevices, since: 0, shadow: {}, createdAt: now() };
+      cfg = c; k = await keys(c.key);
+      await call("create", { authHash: await sha256hex(p.token), maxDevices });
+      await store.set("sync-config", c);
+      return { phrase: p.phrase };
+    }
+    async function joinPairing(phrase) {
+      const p = parsePhrase(phrase);
+      if (!p) throw new Error("That pairing phrase is not valid.");
+      const c = { syncId: p.syncId, token: p.token, key: p.key, deviceId: randHex(8), since: 0, shadow: {}, createdAt: now() };
+      cfg = c; k = await keys(c.key);
+      const j = await call("join");
+      c.maxDevices = j.maxDevices;
+      await store.set("sync-config", c);
+      return { devices: j.devices, maxDevices: j.maxDevices };
+    }
+    async function unpair() {
+      await load();
+      if (!cfg) return;
+      try { await call("unpair"); } catch (e) { /* offline: still unpair locally */ }
+      await store.del("sync-config"); cfg = null; k = null;
+    }
+    async function status() { await load(); if (!cfg) return { paired: false }; return Object.assign({ paired: true, maxDevices: cfg.maxDevices }, await call("status")); }
+    async function phrase() { await load(); return cfg ? [PHRASE_PREFIX, cfg.syncId, cfg.token, cfg.key].join(".") : null; }
+
+    // One full sync pass. Mutates `state` in place and returns {pulled, pushed, changed}.
+    // opts2.replace: drop local data first (joining phone chose "use the shared log").
+    async function sync(state, opts2) {
+      opts2 = opts2 || {};
+      await load();
+      if (!cfg) throw new Error("not paired");
+      const sh = cfg.shadow;
+      if (opts2.replace) { COLLECTIONS.forEach((c) => setList(state, c, [])); cfg.shadow = {}; cfg.since = 0; }
+      const shadow = cfg.shadow;
+      const t = now();
+      // 1) detect local edits and deletions (no app changes needed to track them)
+      const live = new Map();
+      for (const c of COLLECTIONS) {
+        for (const rec of listOf(state, c)) {
+          if (!rec || !rec.id) continue;
+          live.set(await recordKey(k, c, rec.id), { c, rec });
+        }
+      }
+      const vanished = Object.keys(shadow).filter((key) => !live.has(key) && !shadow[key].d);
+      const known = Object.keys(shadow).filter((key) => !shadow[key].d).length;
+      if (vanished.length >= 5 && vanished.length * 2 >= known && !opts2.allowMassDelete) {
+        const e = new Error("This phone suddenly has " + vanished.length + " fewer records. Not deleting them on the shared log without asking."); e.code = "mass-delete"; e.count = vanished.length; throw e;
+      }
+      for (const [key, v] of live) {
+        const h = hashRec(v.rec); const s = shadow[key];
+        if (!s) shadow[key] = { c: v.c, id: v.rec.id, h, u: t, by: cfg.deviceId, d: 0, pu: 0 };
+        else if (s.d || s.h !== h) { s.h = h; s.u = t; s.by = cfg.deviceId; s.d = 0; }
+      }
+      for (const key of vanished) { const s = shadow[key]; s.d = t; s.u = t; s.by = cfg.deviceId; s.h = ""; }
+      // 2) pull and merge
+      let pulled = 0, changed = false, more = true;
+      const byId = {};
+      while (more) {
+        const j = await call("pull", { since: cfg.since });
+        for (const it of j.items) {
+          let rec;
+          try { rec = await open(k, cfg.syncId, it.ct); } catch (e) { continue; } // wrong key / tampered: ignore
+          if (!rec || !COLLECTIONS.includes(rec.c) || !rec.id) continue;
+          const key = await recordKey(k, rec.c, rec.id);
+          if (key !== it.k) continue; // record key does not match its contents
+          pulled++;
+          const s = shadow[key];
+          const remoteWins = !s || rec.u > s.u || (rec.u === s.u && String(rec.by) > String(s.by));
+          const list = listOf(state, rec.c);
+          const idx = list.findIndex((x) => x.id === rec.id);
+          if (s && rec.u === s.u && rec.by === s.by) { s.pu = Math.max(s.pu || 0, rec.u); continue; } // our own echo
+          const localDirty = !!s && (s.pu || 0) < s.u;
+          const remoteShadow = { c: rec.c, id: rec.id, h: rec.d ? "" : hashRec(rec.r), u: rec.u, by: rec.by, d: rec.d || 0, pu: rec.u };
+          if (!rec.d && localDirty && !s.d && idx >= 0) {
+            // true conflict: both phones changed it. Newest wins, but mileage/hours and reminder history are never lost.
+            const merged = withLocalFiles(remoteWins ? mergeConflict(rec.c, rec.r, list[idx]) : mergeConflict(rec.c, list[idx], rec.r), list[idx]);
+            const mh = hashRec(merged);
+            if (mh !== hashRec(list[idx])) { list[idx] = merged; changed = true; }
+            if (mh === hashRec(rec.r)) shadow[key] = remoteShadow;
+            else if (remoteWins || mh !== s.h) shadow[key] = { c: rec.c, id: rec.id, h: mh, u: Math.max(t, rec.u + 1, s.u + 1), by: cfg.deviceId, d: 0, pu: 0 };
+            else { s.h = mh; }
+          } else if (remoteWins) {
+            if (rec.d) { if (idx >= 0) { list.splice(idx, 1); changed = true; } }
+            else if (idx >= 0) { list[idx] = withLocalFiles(rec.r, list[idx]); changed = true; } else { list.push(withLocalFiles(rec.r, null)); changed = true; }
+            shadow[key] = remoteShadow;
+          }
+          byId[key] = true;
+        }
+        cfg.since = Math.max(cfg.since, ...j.items.map((i) => i.seq), 0);
+        more = !!j.more && j.items.length > 0;
+      }
+      // 3) push everything not yet pushed
+      const dirty = Object.keys(shadow).filter((key) => (shadow[key].pu || 0) < shadow[key].u);
+      let pushed = 0;
+      for (let i = 0; i < dirty.length; i += 100) {
+        const batch = [];
+        for (const key of dirty.slice(i, i + 100)) {
+          const s = shadow[key];
+          const rec = s.d ? null : listOf(state, s.c).find((x) => x.id === s.id) || null;
+          batch.push({ key, s, item: { k: key, ct: await seal(k, cfg.syncId, { c: s.c, id: s.id, u: s.u, by: s.by, d: s.d || 0, r: strip(rec) }) } });
+        }
+        const j = await call("push", { items: batch.map((b) => b.item) });
+        const bad = new Set(j.rejected || []);
+        batch.forEach((b) => { if (!bad.has(b.key)) { b.s.pu = b.s.u; pushed++; } });
+      }
+      // Tombstones are kept (small) so deletions keep propagating to a phone that was offline.
+      await store.set("sync-config", cfg);
+      return { pulled, pushed, changed };
+    }
+
+    return { startPairing, joinPairing, unpair, status, sync, phrase, load, isPaired: async () => !!(await load()), _cfg: () => cfg };
+  }
+
+  return { create, newPairing, parsePhrase, COLLECTIONS, _b64u: b64u, _unb64u: unb64u, _keys: keys, _seal: seal, _open: open, _recordKey: recordKey, mergeConflict, strip };
+});
+
+
+/* Rig Log couple sync: settings card, pairing (QR + copy phrase), and the background sync loop.
+   Everything is local-first: the app works exactly the same if the sync server is down or switched off. */
+(function (root) {
+  const KEY = "riglog-sync";
+  let ctx = null, engine = null, status = { paired: false }, busy = false, timer = null, lastErr = "", lastOk = 0, pendingJoin = "", showCode = false, massDelete = 0, message = "";
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const cfg = () => (root.RIG_CONFIG && root.RIG_CONFIG.sync) || { enabled: false };
+  const enabled = () => !!(cfg().enabled && cfg().url);
+  const webOk = () => /^https?:$/.test(location.protocol);
+  const tier = () => String(ctx.tier() || "free").toLowerCase();
+  const maxDevices = () => (tier() === "fleet" ? 4 : tier() === "pro" ? 2 : 0);
+  const allowed = () => maxDevices() > 0;
+
+  function store() {
+    return {
+      get: async (k) => (await ctx.idbGet(KEY + ":" + k)) || null,
+      set: async (k, v) => { await ctx.idbSet(KEY + ":" + k, v); },
+      del: async (k) => { await ctx.idbSet(KEY + ":" + k, null); },
+    };
+  }
+  function joinLink(phrase) { return new URL("#/sync-join/" + phrase, ctx.baseUrl || location.href).href; }
+
+  async function init(c) {
+    ctx = c;
+    if (!enabled() || !root.RigSync || !webOk() || !ctx.hasStorage()) return;
+    engine = root.RigSync.create({ base: cfg().url, store: store() });
+    // A pairing link (from the QR on the other phone) lands here: remember the phrase, then tidy the address bar.
+    const m = /^#\/sync-join\/(.+)$/.exec(location.hash || "");
+    if (m) { pendingJoin = decodeURIComponent(m[1]); history.replaceState(null, "", location.pathname + location.search + "#/settings"); }
+    try { status = (await engine.isPaired()) ? { paired: true } : { paired: false }; } catch (e) { status = { paired: false }; }
+    const mo = new MutationObserver(drawQr);
+    mo.observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+    root.addEventListener("online", () => run());
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) run(); });
+    document.addEventListener("click", onClick);
+    timer = setInterval(() => { if (!document.hidden) run(); }, 60000);
+    setTimeout(run, 1500);
+  }
+
+  let debounce = null;
+  function changed() { if (!engine || !status.paired) return; clearTimeout(debounce); debounce = setTimeout(run, 4000); }
+
+  async function run(opts) {
+    if (!engine || !status.paired || busy || !allowed()) return;
+    busy = true;
+    try {
+      const r = await engine.sync(ctx.getState(), opts || {});
+      lastErr = ""; massDelete = 0; lastOk = Date.now();
+      if (r.changed) { await ctx.save(); softRender(); }
+      try { const st = await engine.status(); status = Object.assign({ paired: true }, st); } catch (e) { /* offline is fine */ }
+    } catch (e) {
+      if (e && e.code === "mass-delete") { massDelete = e.count; lastErr = ""; }
+      else if (e && e.status === 401) lastErr = "This phone is no longer paired. Stop sharing and pair again.";
+      else lastErr = "Can't reach the share server. Your log is safe on this phone and will sync when it's back.";
+    } finally { busy = false; softRender(); }
+  }
+  function softRender() {
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; // never wipe a form someone is typing in
+    if (/^#\/(settings)?$/.test(location.hash || "#/") || /settings/.test(location.hash)) ctx.render();
+    else if (/^#\/($|equipment$|queue$|calendar$|more$|services$|fuel$|reminders$|tasks$)/.test(location.hash || "#/")) ctx.render();
+  }
+
+  function ago(ts) {
+    if (!ts) return "not yet";
+    const s = Math.round((Date.now() - ts) / 1000);
+    return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : Math.round(s / 3600) + " h ago";
+  }
+
+  function card() {
+    if (!ctx) return "";
+    if (!cfg().enabled) return `<div class="card"><h2>Couple sync <span class="chip">Coming soon</span></h2><p class="small muted">Share one log between two phones automatically, end-to-end encrypted. Not switched on yet.</p></div>`;
+    if (!engine) return `<div class="card"><h2>Couple sync</h2><p class="small muted">${webOk() ? "This browser is not letting Rig Log keep the pairing on this phone, so sync is unavailable here." : "Couple sync works in the installed web app at dbcsec.github.io/rig-log, not in a saved copy of the file."}</p></div>`;
+    const n = maxDevices();
+    if (!allowed()) return `<div class="card"><h2>Couple sync <span class="chip">Pro &amp; Fleet</span></h2>
+      <p class="small muted">Keep one log on two phones, automatically. Encrypted on your phones, so the server only ever sees scrambled data. Works offline.</p>
+      <div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div></div>`;
+    let h = `<div class="card"><h2>Couple sync</h2>`;
+    if (!status.paired) {
+      h += `<p class="small muted">Share one log between ${n === 2 ? "two phones" : "up to " + n + " phones"}. Your data is encrypted on this phone before it leaves. The key never goes to the server.</p>`;
+      if (message) h += `<p class="small" role="status">${esc(message)}</p>`;
+      h += `<div class="btn-row"><button class="btn small" data-sync="start">Start sharing</button></div>
+        <label class="field" style="margin-top:12px">Have a pairing code from the other phone?
+          <textarea id="sync-join-text" rows="2" placeholder="Paste it here">${esc(pendingJoin)}</textarea></label>
+        <div class="btn-row"><button class="btn small secondary" data-sync="join-merge">Join and merge</button>
+        <button class="btn small danger secondary" data-sync="join-replace">Join and replace this phone</button></div>
+        <p class="help" style="margin-top:8px">Merge keeps what is on this phone and adds the shared log. Replace swaps this phone's log for the shared one.</p>`;
+    } else {
+      const dev = status.devices ? ` with ${status.devices} of ${status.maxDevices} phones` : "";
+      h += `<p class="small"><strong>Sharing${esc(dev)}.</strong> Last synced ${esc(ago(lastOk))}${busy ? " · syncing…" : ""}.</p>`;
+      if (lastErr) h += `<p class="small" role="alert" style="color:var(--danger,#b91c1c)">${esc(lastErr)}</p>`;
+      if (massDelete) h += `<div class="save-error" style="position:static;margin:8px 0"><div class="save-error-msg"><strong>Hold on.</strong> This phone suddenly has ${massDelete} fewer records. Delete them on the shared log too, or bring them back?</div>
+        <div class="save-error-btns"><button class="btn small danger" data-sync="allow-delete">Delete everywhere</button><button class="btn small secondary" data-sync="restore">Bring them back</button></div></div>`;
+      h += `<div class="btn-row"><button class="btn small" data-sync="now">Sync now</button>
+        <button class="btn small secondary" data-sync="code">${showCode ? "Hide" : "Show"} pairing code</button>
+        <button class="btn small danger secondary" data-sync="stop">Stop sharing</button></div>`;
+      if (showCode) h += `<div id="sync-code-box" style="margin-top:12px"><p class="small muted">On the other phone, scan this with the camera, or paste the code. Anyone with this code can read your log, so share it only with your partner.</p>
+        <canvas data-sync-qr style="max-width:100%;background:#fff;border-radius:8px"></canvas>
+        <textarea id="sync-code-text" rows="3" readonly style="width:100%;margin-top:8px"></textarea>
+        <div class="btn-row"><button class="btn small secondary" data-sync="copy">Copy code</button></div></div>`;
+    }
+    return h + `</div>`;
+  }
+
+  async function drawQr() {
+    const cv = document.querySelector("canvas[data-sync-qr]");
+    if (!cv || cv.dataset.done || !engine) return;
+    cv.dataset.done = "1";
+    const phrase = await engine.phrase(); if (!phrase) return;
+    try { ctx.QR.drawCanvas(joinLink(phrase), { canvas: cv, scale: 4, margin: 3 }); } catch (e) { console.warn(e); }
+    const t = document.getElementById("sync-code-text"); if (t) t.value = phrase;
+  }
+
+  async function onClick(ev) {
+    const b = ev.target.closest && ev.target.closest("[data-sync]");
+    if (!b || !engine) return;
+    ev.preventDefault();
+    const act = b.dataset.sync;
+    b.disabled = true;
+    try {
+      if (act === "start") {
+        await engine.startPairing(maxDevices()); status = { paired: true }; showCode = true; message = "";
+        await run(); ctx.toast("Sharing started. Show the code to your partner.", 5000);
+      } else if (act === "join-merge" || act === "join-replace") {
+        const text = (document.getElementById("sync-join-text") || {}).value || "";
+        const replace = act === "join-replace";
+        if (replace && !ctx.confirm("Replace this phone's log with the shared one? What is on this phone now will be removed from this phone.")) { b.disabled = false; return; }
+        let j;
+        try { j = await engine.joinPairing(text); } catch (e) {
+          message = e.message === "room full" ? "That log already has the most phones your plan allows." : e.message === "unauthorized" || e.message === "no such room" ? "That code didn't work. Check it, or ask for a fresh one." : e.message || "Couldn't join.";
+          ctx.render(); return;
+        }
+        pendingJoin = ""; status = { paired: true, devices: j.devices, maxDevices: j.maxDevices }; message = "";
+        await run({ replace }); ctx.toast("Joined. Your logs are syncing.", 4000);
+      } else if (act === "now") { await run(); ctx.toast(lastErr ? "Couldn't sync right now." : "Synced.", 2200); }
+      else if (act === "code") { showCode = !showCode; ctx.render(); }
+      else if (act === "copy") {
+        const t = document.getElementById("sync-code-text");
+        try { await navigator.clipboard.writeText(t.value); ctx.toast("Code copied."); } catch (e) { t.select(); ctx.toast("Select and copy the code."); }
+      } else if (act === "stop") {
+        if (!ctx.confirm("Stop sharing on this phone? Your log stays here. The other phone keeps its copy.")) { b.disabled = false; return; }
+        await engine.unpair(); status = { paired: false }; showCode = false; lastErr = ""; ctx.toast("Stopped sharing."); ctx.render();
+      } else if (act === "allow-delete") { await run({ allowMassDelete: true }); }
+      else if (act === "restore") { await run({ replace: true }); }
+    } finally { if (b.isConnected) b.disabled = false; }
+  }
+
+  root.RigSyncUI = { init, card, changed, run, _status: () => status, _dbg: () => ({ busy, lastErr, lastOk, massDelete, paired: status.paired, tier: tier() }) };
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+
 /* Rig Log — local-first RV-friendly maintenance tracker */
 (function () {
   const CONFIG = window.RIG_CONFIG;
@@ -1911,7 +2324,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.11"; // keep in step with CACHE in sw.js (rig-log-v19)
+  const APP_VERSION = "1.2.12"; // keep in step with CACHE in sw.js (rig-log-v20)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -2411,6 +2824,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       try { localStorage.removeItem(STATE_KEY); } catch (e2) { /* ignore */ }
       if (!idb) { showSaveError(e); return false; }
     }
+    try { if (window.RigSyncUI) window.RigSyncUI.changed(); } catch (e) { /* sync never blocks saving */ }
     return true;
   }
   function snapshotState() { return JSON.stringify(state); }
@@ -3974,6 +4388,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       <div class="row"><div><div class="strong">In-app reminders</div><div class="muted small">Browser notifications while Rig Log is open. Email reminders would need a server.</div></div>
         <button class="btn small secondary" data-action="toggle-notify">${state.settings.notifyEnabled ? "On" : "Off"}</button></div>
     </div>
+    ${window.RigSyncUI ? window.RigSyncUI.card() : ""}
     <div class="card">
       <h2>Backup</h2>
       <p class="small muted">${n} records on this device.</p>
@@ -5409,6 +5824,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     idb = await openDB();
     await load();
     applyTheme();
+    try {
+      if (window.RigSyncUI) await window.RigSyncUI.init({ getState: () => state, save, render, toast, tier: currentTier, QR, confirm: (m) => window.confirm(m),
+        idbGet: (k) => idbGet(k), idbSet: (k, v) => idbSet(k, v), hasStorage: () => !!idb, baseUrl: document.baseURI });
+    } catch (e) { console.error(e); }
     try { await migrateInlineFiles(); } catch (e) { console.error(e); }
     requestPersistentStorage();
     render();
