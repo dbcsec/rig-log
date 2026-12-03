@@ -925,6 +925,7 @@ window.RIG_LOG_SINGLE = true;
           "Everything in Pro",
         ],
         price: { monthly: 19.99, yearly: 179 },
+        trialDays: 7,
         productIds: ["uDi-2JVS8JTZm5h7FLqYIw=="],
         checkout: {
           monthly: "https://rsventures.gumroad.com/l/upfqsv?recurrence=monthly",
@@ -1910,7 +1911,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.10"; // keep in step with CACHE in sw.js (rig-log-v18)
+  const APP_VERSION = "1.2.11"; // keep in step with CACHE in sw.js (rig-log-v19)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";

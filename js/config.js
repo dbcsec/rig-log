@@ -60,6 +60,7 @@
           "Everything in Pro",
         ],
         price: { monthly: 19.99, yearly: 179 },
+        trialDays: 7,
         productIds: ["uDi-2JVS8JTZm5h7FLqYIw=="],
         checkout: {
           monthly: "https://rsventures.gumroad.com/l/upfqsv?recurrence=monthly",
