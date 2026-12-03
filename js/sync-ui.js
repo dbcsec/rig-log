@@ -20,7 +20,12 @@
       del: async (k) => { await ctx.idbSet(KEY + ":" + k, null); },
     };
   }
-  function joinLink(phrase) { return new URL("#/sync-join/" + phrase, ctx.baseUrl || location.href).href; }
+  function joinLink(phrase) {
+    const base = (typeof RIG_CONFIG !== "undefined" && typeof RIG_CONFIG.publicAppUrl === "function")
+      ? RIG_CONFIG.publicAppUrl()
+      : (ctx.baseUrl || location.href);
+    return new URL("#/sync-join/" + phrase, base).href;
+  }
 
   async function init(c) {
     ctx = c;
@@ -73,7 +78,7 @@
     if (!ctx) return "";
     const label = syncName();
     if (!cfg().enabled) return `<div class="card"><h2>${esc(label)} <span class="chip">Coming soon</span></h2><p class="small muted">Share one log between two phones automatically, end-to-end encrypted. Not switched on yet.</p></div>`;
-    if (!engine) return `<div class="card"><h2>${esc(label)}</h2><p class="small muted">${webOk() ? "This browser is not letting Rig Log keep the pairing on this phone, so sync is unavailable here." : esc(label) + " works in the installed web app at dbcsec.github.io/rig-log, not in a saved copy of the file."}</p></div>`;
+    if (!engine) return `<div class="card"><h2>${esc(label)}</h2><p class="small muted">${webOk() ? "This browser is not letting Rig Log keep the pairing on this phone, so sync is unavailable here." : esc(label) + " works in the installed web app at " + ((typeof RIG_CONFIG !== "undefined" && RIG_CONFIG.publicLabel) ? RIG_CONFIG.publicLabel : "GetRigLog.com") + ", not in a saved copy of the file."}</p></div>`;
     const n = maxDevices();
     if (!allowed()) return `<div class="card"><h2>${esc(label)} <span class="chip">Pro &amp; Fleet</span></h2>
       <p class="small muted">${esc(syncName("pro"))} keeps one log on two phones. Fleet includes ${esc(syncName("fleet"))} for up to four phones. Encrypted on your phones, so the server only ever sees scrambled data. Works offline.</p>

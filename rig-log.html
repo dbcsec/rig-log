@@ -949,6 +949,20 @@ window.RIG_LOG_SINGLE = true;
       reverifyHours: 24,
       graceDays: 14,
     },
+    // Public share and marketing URL. The app itself stays on GitHub Pages so
+    // existing on-device data at that origin is not stranded.
+    publicUrl: "https://www.getriglog.com/",
+    publicLabel: "GetRigLog.com",
+  };
+  root.RIG_CONFIG.publicAppUrl = function publicAppUrl() {
+    const raw = String(root.RIG_CONFIG.publicUrl || "").trim();
+    if (raw) return raw.endsWith("/") ? raw : raw + "/";
+    try {
+      if (typeof location !== "undefined" && location.origin && location.origin !== "null") {
+        return location.origin + (location.pathname || "/");
+      }
+    } catch (e) { /* ignore */ }
+    return "rig-log.html";
   };
   // Single helper for user-facing sync names. Fleet = Global Sync; everyone else sees Phone Sync
   // (Pro's name, and the upsell name on Free/Solo). Plan cards use syncFeature(planKey).
@@ -2199,7 +2213,12 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       del: async (k) => { await ctx.idbSet(KEY + ":" + k, null); },
     };
   }
-  function joinLink(phrase) { return new URL("#/sync-join/" + phrase, ctx.baseUrl || location.href).href; }
+  function joinLink(phrase) {
+    const base = (typeof RIG_CONFIG !== "undefined" && typeof RIG_CONFIG.publicAppUrl === "function")
+      ? RIG_CONFIG.publicAppUrl()
+      : (ctx.baseUrl || location.href);
+    return new URL("#/sync-join/" + phrase, base).href;
+  }
 
   async function init(c) {
     ctx = c;
@@ -2252,7 +2271,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (!ctx) return "";
     const label = syncName();
     if (!cfg().enabled) return `<div class="card"><h2>${esc(label)} <span class="chip">Coming soon</span></h2><p class="small muted">Share one log between two phones automatically, end-to-end encrypted. Not switched on yet.</p></div>`;
-    if (!engine) return `<div class="card"><h2>${esc(label)}</h2><p class="small muted">${webOk() ? "This browser is not letting Rig Log keep the pairing on this phone, so sync is unavailable here." : esc(label) + " works in the installed web app at dbcsec.github.io/rig-log, not in a saved copy of the file."}</p></div>`;
+    if (!engine) return `<div class="card"><h2>${esc(label)}</h2><p class="small muted">${webOk() ? "This browser is not letting Rig Log keep the pairing on this phone, so sync is unavailable here." : esc(label) + " works in the installed web app at " + ((typeof RIG_CONFIG !== "undefined" && RIG_CONFIG.publicLabel) ? RIG_CONFIG.publicLabel : "GetRigLog.com") + ", not in a saved copy of the file."}</p></div>`;
     const n = maxDevices();
     if (!allowed()) return `<div class="card"><h2>${esc(label)} <span class="chip">Pro &amp; Fleet</span></h2>
       <p class="small muted">${esc(syncName("pro"))} keeps one log on two phones. Fleet includes ${esc(syncName("fleet"))} for up to four phones. Encrypted on your phones, so the server only ever sees scrambled data. Works offline.</p>
@@ -2340,7 +2359,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.15"; // keep in step with CACHE in sw.js (rig-log-v23)
+  const APP_VERSION = "1.2.16"; // keep in step with CACHE in sw.js (rig-log-v24)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -3718,8 +3737,12 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 
   // The code holds just the link, so any phone camera reads it as a link and offers to open it.
   function equipmentQrText(e) {
-    const origin = (location.origin && location.origin !== "null") ? location.origin + location.pathname : "rig-log.html";
-    return origin + "#/equipment/" + e.id;
+    let base = (typeof RIG_CONFIG !== "undefined" && typeof RIG_CONFIG.publicAppUrl === "function")
+      ? RIG_CONFIG.publicAppUrl()
+      : ((location.origin && location.origin !== "null") ? location.origin + location.pathname : "rig-log.html");
+    base = String(base).replace(/#.*$/, "");
+    if (/^https?:\/\//i.test(base) && !base.endsWith("/")) base += "/";
+    return base + "#/equipment/" + e.id;
   }
 
   // Readable label shown under the code: wraps instead of running off the card.

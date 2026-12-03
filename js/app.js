@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.15"; // keep in step with CACHE in sw.js (rig-log-v23)
+  const APP_VERSION = "1.2.16"; // keep in step with CACHE in sw.js (rig-log-v24)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -1385,8 +1385,12 @@
 
   // The code holds just the link, so any phone camera reads it as a link and offers to open it.
   function equipmentQrText(e) {
-    const origin = (location.origin && location.origin !== "null") ? location.origin + location.pathname : "rig-log.html";
-    return origin + "#/equipment/" + e.id;
+    let base = (typeof RIG_CONFIG !== "undefined" && typeof RIG_CONFIG.publicAppUrl === "function")
+      ? RIG_CONFIG.publicAppUrl()
+      : ((location.origin && location.origin !== "null") ? location.origin + location.pathname : "rig-log.html");
+    base = String(base).replace(/#.*$/, "");
+    if (/^https?:\/\//i.test(base) && !base.endsWith("/")) base += "/";
+    return base + "#/equipment/" + e.id;
   }
 
   // Readable label shown under the code: wraps instead of running off the card.

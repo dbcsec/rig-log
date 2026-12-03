@@ -84,6 +84,20 @@
       reverifyHours: 24,
       graceDays: 14,
     },
+    // Public share and marketing URL. The app itself stays on GitHub Pages so
+    // existing on-device data at that origin is not stranded.
+    publicUrl: "https://www.getriglog.com/",
+    publicLabel: "GetRigLog.com",
+  };
+  root.RIG_CONFIG.publicAppUrl = function publicAppUrl() {
+    const raw = String(root.RIG_CONFIG.publicUrl || "").trim();
+    if (raw) return raw.endsWith("/") ? raw : raw + "/";
+    try {
+      if (typeof location !== "undefined" && location.origin && location.origin !== "null") {
+        return location.origin + (location.pathname || "/");
+      }
+    } catch (e) { /* ignore */ }
+    return "rig-log.html";
   };
   // Single helper for user-facing sync names. Fleet = Global Sync; everyone else sees Phone Sync
   // (Pro's name, and the upsell name on Free/Solo). Plan cards use syncFeature(planKey).

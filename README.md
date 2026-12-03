@@ -2,7 +2,7 @@
 
 A standalone, offline-friendly maintenance tracker for an RV and the vehicles around it. Your records stay on your device unless you turn on Phone Sync (Pro) or Global Sync (Fleet). There is no account to create.
 
-**Open the app:** [https://dbcsec.github.io/rig-log/](https://dbcsec.github.io/rig-log/)
+**Open the app:** [GetRigLog.com](https://www.getriglog.com)
 
 On iPhone Safari: Share → Add to Home Screen. On Android Chrome: Install app, or the menu → Add to Home Screen. After the first visit, it works offline.
 
