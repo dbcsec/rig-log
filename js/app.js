@@ -7,7 +7,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.17"; // keep in step with CACHE in sw.js (rig-log-v25)
+  const APP_VERSION = "1.2.18"; // keep in step with CACHE in sw.js (rig-log-v26)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -424,7 +424,8 @@
         notifyEnabled: false,
         lastNotifyKey: "",
         team: [],
-        license: { tier: "free", source: null, key: "", productId: "", verifiedAt: 0, lastOnlineCheck: 0, lastError: "", revoked: false },
+        license: { tier: "free", source: null, key: "", productId: "", verifiedAt: 0, lastOnlineCheck: 0, lastError: "", revoked: false,
+          activatedAt: 0, saleAt: 0, subscription: null, trialEndsAt: 0, trialNoticeDismissed: false },
       },
       equipment: [],
       services: [],
@@ -1041,6 +1042,7 @@
     fuel: "Fuel", "fuel-new": "Log fill-up", "fuel-edit": "Fill-up",
     queue: "Work queue", calendar: "Calendar", predictions: "Predictions", analytics: "Analytics",
     reports: "Reports", team: "Team", upgrade: "Upgrade", settings: "Settings", more: "More",
+    "start-fuel": "Add fill-ups", "start-reminder": "First reminder", "start-next": "You're set up",
   };
 
   function pageKind(rt) {
@@ -1057,6 +1059,7 @@
     if (n === "tasks" && rt.param) return "task-edit";
     if (n === "fuel" && rt.param === "new") return "fuel-new";
     if (n === "fuel" && rt.param) return "fuel-edit";
+    if (n === "start") return rt.param === "fuel" ? "start-fuel" : rt.param === "reminder" ? "start-reminder" : "start-next";
     return n;
   }
 
@@ -1176,6 +1179,330 @@
     return `<span class="badge ${cls}">${lab}</span>`;
   }
 
+  /* ---------------- day-one onboarding ---------------- */
+  // Progress is kept in localStorage on this device only (never synced, exported, or shared),
+  // so the guide never repeats. Settings → "Restart setup guide" clears it.
+  const OB_KEY = "riglog-onboarding";
+  const FUEL_CATS = ["RV", "Car", "Truck"]; // assets that get "add your last few fill-ups"
+  const DAY_MS = 86400000;
+  function obGet() {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(OB_KEY) || "null"); } catch (e) { o = null; }
+    o = (o && typeof o === "object") ? o : {};
+    if (!Array.isArray(o.skipFuel)) o.skipFuel = [];
+    return o;
+  }
+  function obSet(patch) {
+    const o = Object.assign(obGet(), patch || {});
+    try { localStorage.setItem(OB_KEY, JSON.stringify(o)); } catch (e) { /* private mode: the guide may show again */ }
+    return o;
+  }
+  function obReset() { try { localStorage.removeItem(OB_KEY); } catch (e) { /* ignore */ } }
+  function obSkipFuel(eqId) {
+    const ob = obGet();
+    if (eqId && !ob.skipFuel.includes(eqId)) ob.skipFuel.push(eqId);
+    obSet({ skipFuel: ob.skipFuel });
+  }
+  function takesFuel(e) { return !!e && FUEL_CATS.includes(e.category); }
+  function fillCount(eqId) { return state.fuel.filter((f) => f.equipmentId === eqId).length; }
+  function needsFills(e, ob) { return takesFuel(e) && !fillCount(e.id) && !(ob || obGet()).skipFuel.includes(e.id); }
+  // Only the steps this log is still missing. Existing users with data see just those, never the full guide.
+  function obMissing() {
+    const ob = obGet();
+    return {
+      fuelEq: state.equipment.find((e) => needsFills(e, ob)) || null,
+      reminder: state.equipment.length > 0 && !state.reminders.length && !ob.skipReminder,
+      asset: state.equipment.length === 1 && !ob.skipAsset,
+    };
+  }
+  function startHref(step, q) {
+    const parts = [];
+    Object.keys(q || {}).forEach((k) => { if (q[k] != null && q[k] !== "") parts.push(k + "=" + encodeURIComponent(q[k])); });
+    return "#/start/" + step + (parts.length ? "?" + parts.join("&") : "");
+  }
+  function trialWords() {
+    const pro = (CONFIG.tiers && CONFIG.tiers.pro) || {};
+    const trial = trialPhrase(pro.trialDays);
+    const refund = refundPhrase(CONFIG.refundDays);
+    return { trial, refund };
+  }
+
+  // Home: a small "Finish setting up" list with only the missing steps. Never blocks the app.
+  function setupCard() {
+    if (!state.equipment.length) return "";
+    const ob = obGet();
+    if (ob.hideChecklist) return "";
+    const m = obMissing();
+    const rows = [];
+    if (m.fuelEq) rows.push([startHref("fuel", { eq: m.fuelEq.id }), "Add your last few fill-ups", "So " + m.fuelEq.name + " has an MPG right away"]);
+    if (m.reminder) rows.push([startHref("reminder"), "Set your first reminder", "Oil change or generator service, by date, miles, or hours"]);
+    if (!rows.length) return "";
+    let html = `<div class="card setup-card" data-setup-card="1"><div class="row"><h2 style="margin:0">Finish setting up</h2>
+      <button class="btn small ghost" data-action="ob-hide-checklist" aria-label="Hide the setup list">Hide</button></div>`;
+    rows.forEach((r) => {
+      html += `<div class="x-item"><div class="grow">${xmain(r[0], r[1], r[1])}<div class="meta">${esc(r[2])}</div></div>${CHEV}</div>`;
+    });
+    return html + "</div>";
+  }
+
+  // Friendly nudge toward a second asset. Free (1 asset) goes to the existing Upgrade screen; paid plans just add it.
+  const NUDGE_PICKS = [
+    { category: "Car", name: "Toad", sub: "The car you tow" },
+    { category: "Generator", name: "Generator", sub: "Hours and oil changes" },
+    { category: "Other", name: "House batteries", sub: "Water levels and age" },
+  ];
+  function assetNudgeCard(where) {
+    const first = state.equipment[0];
+    const lim = limits();
+    const atCap = !canAddEquipment();
+    const tw = trialWords();
+    const hide = where === "home" ? `<button class="btn small ghost" data-action="ob-skip-asset" aria-label="Hide this suggestion">Not now</button>` : "";
+    const picks = NUDGE_PICKS.map((p) => `<button type="button" class="nudge-pick" data-action="ob-add-asset" data-category="${esc(p.category)}" data-name="${esc(p.name)}" aria-label="Add ${esc(p.name)}">
+        <span class="nudge-name">${esc(p.name)}</span><span class="nudge-sub">${esc(p.sub)}</span></button>`).join("");
+    const capNote = atCap
+      ? `<p class="help nudge-note">${esc(lim.label)} covers ${plural(lim.assets, "asset")}. Solo or Pro adds more${tw.trial ? ", with a " + esc(tw.trial) + " free trial" : ""}${tw.refund ? " and a " + esc(tw.refund) + " money-back guarantee" : ""}.</p>`
+      : "";
+    return `<div class="card nudge-card" data-nudge="${esc(where)}">
+      <div class="row"><h2 style="margin:0">Add a second asset</h2>${hide}</div>
+      <p class="small nudge-lede">Most rigs travel with company. Keep the toad, the generator, or the house batteries next to ${esc(first ? first.name : "your rig")} so every service and cost is in one place.</p>
+      <div class="nudge-picks">${picks}</div>
+      ${capNote}
+    </div>`;
+  }
+
+  // Equipment page: offer the batch screen for any rig that still has no fill-ups.
+  function fillsPromptCard(e) {
+    if (!needsFills(e)) return "";
+    return `<div class="card setup-card" data-fills-prompt="${esc(e.id)}">
+      <h2>No fill-ups yet</h2>
+      <p class="small">Add your last few fill-ups so MPG isn't blank.</p>
+      <div class="btn-row">
+        <button class="btn small" data-nav="${esc(startHref("fuel", { eq: e.id }))}">Add your last few fill-ups</button>
+        <button class="btn small secondary" data-action="ob-skip-fuel" data-id="${esc(e.id)}">Not now</button>
+      </div></div>`;
+  }
+
+  function fillRowHtml(i) {
+    return `<fieldset class="fill-row" data-fill-row aria-label="Fill-up ${i + 1}">
+      <div class="fill-row-grid">
+        <label class="field">Date<input type="date" name="date" max="${todayStr()}"></label>
+        <label class="field">Odometer<input type="text" inputmode="numeric" name="odometer" autocomplete="off" placeholder="Miles"></label>
+        <label class="field">Gallons<input type="text" inputmode="decimal" name="gallons" autocomplete="off" placeholder="0.0"></label>
+        <label class="field">Total $<input type="text" inputmode="decimal" name="cost" autocomplete="off" placeholder="Optional"></label>
+      </div>
+      <label class="fill-partial"><input type="checkbox" name="partial"> Partial fill (tank not topped off)</label>
+    </fieldset>`;
+  }
+
+  function viewStartFuel(rt) {
+    const q = rt.query || {};
+    const flow = q.flow === "1";
+    if (!state.equipment.length) return emptyBlock("Add your rig first", "Fill-ups are tied to a rig.", "#/equipment/new", "Add equipment");
+    const fuelEqs = state.equipment.filter(takesFuel);
+    const pool = fuelEqs.length ? fuelEqs : state.equipment;
+    const e = findEq(q.eq) || pool.find((x) => !fillCount(x.id)) || pool[0];
+    const skipTo = flow ? startHref("reminder", { flow: 1 }) : "";
+    const picker = pool.length > 1
+      ? `<label class="field fill-picker">Rig<select name="obEq" data-flow="${flow ? "1" : ""}">${pool.map((x) => `<option value="${esc(x.id)}" ${x.id === e.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></label>`
+      : "";
+    const have = fillCount(e.id);
+    return `${flow ? `<p class="ob-step muted small">Step 1 of 3</p>` : ""}
+      <p class="lede">Add your last few fill-ups so <strong>${esc(e.name)}</strong> has an MPG right away. Receipts or memory are fine. Leave any row blank.</p>
+      ${have ? `<div class="banner info">${esc(e.name)} already has ${plural(have, "fill-up")}. These are added to them.</div>` : ""}
+      ${picker}
+      <form data-form="fuel-batch" data-eq="${esc(e.id)}" data-flow="${flow ? "1" : ""}" class="fill-batch">
+        <div class="fill-rows">${[0, 1, 2].map(fillRowHtml).join("")}</div>
+        <button type="button" class="btn small secondary" data-action="ob-fill-row">Add another row</button>
+        <p class="help">MPG needs two full fills with odometer readings. Tick Partial when you didn't top off; those gallons count toward the next full fill.</p>
+        <p class="form-error" id="batch-error" role="alert" hidden></p>
+        <div class="btn-row">
+          <button class="btn" type="submit">Save fill-ups</button>
+          <button class="btn secondary" type="button" data-action="ob-skip-fuel" data-id="${esc(e.id)}" data-next="${esc(skipTo)}">Skip for now</button>
+        </div>
+      </form>`;
+  }
+
+  const REM_PRESETS = [
+    { id: "oil", label: "Oil change" },
+    { id: "gen", label: "Generator service" },
+    { id: "roof", label: "Roof and seal check" },
+  ];
+  function reminderPreset(id) {
+    const today = todayStr();
+    if (id === "gen") {
+      const g = state.equipment.find((x) => x.category === "Generator") || state.equipment.find((x) => x.hours != null) || state.equipment[0];
+      const h = g && g.hours != null ? Number(g.hours) : null;
+      return { title: "Generator service", type: "hours", equipmentId: g && g.id, dueHours: h != null ? Math.round((h + 100) * 10) / 10 : null, intervalHours: 100 };
+    }
+    if (id === "roof") {
+      const r = state.equipment.find((x) => x.category === "RV") || state.equipment[0];
+      return { title: "Roof and seal check", type: "date", equipmentId: r && r.id, dueDate: addDays(today, 90), intervalDays: 90 };
+    }
+    const v = state.equipment.find((x) => takesFuel(x)) || state.equipment[0];
+    const mi = v && v.mileage != null ? Number(v.mileage) : null;
+    return { title: "Oil change", type: "mileage", equipmentId: v && v.id, dueMileage: mi != null ? Math.round(mi + 5000) : null, intervalMiles: 5000 };
+  }
+
+  function viewStartReminder(rt) {
+    const q = rt.query || {};
+    const flow = q.flow === "1";
+    if (!state.equipment.length) return emptyBlock("Add your rig first", "Reminders are tied to a rig.", "#/equipment/new", "Add equipment");
+    const onlyGen = state.equipment.every((x) => x.category === "Generator");
+    const presetId = REM_PRESETS.some((p) => p.id === q.preset) ? q.preset : (onlyGen ? "gen" : "oil");
+    const chips = REM_PRESETS.map((p) => `<button type="button" class="chip preset-chip${p.id === presetId ? " on" : ""}" aria-pressed="${p.id === presetId}" data-nav="${esc(startHref("reminder", { preset: p.id, flow: flow ? 1 : "" }))}">${esc(p.label)}</button>`).join("");
+    const next = flow ? "#/start/next" : "#/reminders";
+    return `${flow ? `<p class="ob-step muted small">Step 2 of 3</p>` : ""}
+      <p class="lede">Set your first reminder. Pick one to start from, then change anything. Remind by date, miles, or hours.</p>
+      <div class="preset-row" role="group" aria-label="Reminder ideas">${chips}</div>
+      ${viewReminderForm(reminderPreset(presetId), { next, skip: flow ? "#/start/next" : "#/" })}`;
+  }
+
+  function viewStartNext() {
+    obSet({ finished: true });
+    const e = state.equipment[0];
+    if (!e) return emptyBlock("Add your rig first", "Start with the rig you drive or tow.", "#/equipment/new", "Add equipment");
+    const fills = fillCount(e.id);
+    const sm = fills ? fuelSummary(e.id) : null;
+    const rem = activeReminders()[0];
+    const line = (done, text) => `<li class="${done ? "done" : ""}"><span class="tick" aria-hidden="true">${done ? "\u2713" : "\u2013"}</span>${esc(text)}</li>`;
+    let html = `<p class="ob-step muted small">Step 3 of 3</p>
+      <div class="card welcome">
+        <h2>Your rig so far</h2>
+        <ul class="ob-list">
+          ${line(true, e.name + " added")}
+          ${line(fills > 0, fills ? plural(fills, "fill-up") + (sm && sm.mpg ? ", " + sm.mpg.toFixed(1) + " mpg so far" : "") : "No fill-ups yet")}
+          ${line(!!rem, rem ? "Reminder: " + rem.title : "No reminder yet")}
+        </ul>
+        <div class="btn-row">
+          <button class="btn" data-nav="${esc(hrefEq(e.id))}">Go to ${esc(e.name)}</button>
+          <button class="btn secondary" data-nav="#/">Home</button>
+        </div>
+      </div>`;
+    if (state.equipment.length === 1) html += assetNudgeCard("start");
+    return html;
+  }
+
+  async function addFuelBatchFromForm(form) {
+    const eqId = form.dataset.eq;
+    const e = findEq(eqId);
+    const flow = form.dataset.flow === "1";
+    const errEl = document.getElementById("batch-error");
+    const fail = (msg) => { if (errEl) { errEl.textContent = msg; errEl.hidden = false; errEl.scrollIntoView && errEl.scrollIntoView({ block: "nearest" }); } else toast(msg, 5000); };
+    if (!e) { fail("Pick a rig first."); return; }
+    const today = todayStr();
+    const rows = [];
+    let err = "";
+    [...form.querySelectorAll("[data-fill-row]")].forEach((row, i) => {
+      if (err) return;
+      const v = (n) => String((row.querySelector('[name="' + n + '"]') || {}).value || "").trim();
+      const date = v("date"), odoRaw = v("odometer"), galRaw = v("gallons"), costRaw = v("cost");
+      const partialEl = row.querySelector('[name="partial"]');
+      if (!date && !odoRaw && !galRaw && !costRaw) return; // blank rows are fine
+      const n = i + 1;
+      if (!validYmd(date)) { err = "Fill-up " + n + ": pick a date."; return; }
+      if (date > today) { err = "Fill-up " + n + ": the date is in the future."; return; }
+      const gallons = numOrNull(galRaw);
+      if (gallons == null || gallons <= 0) { err = "Fill-up " + n + ": enter the gallons."; return; }
+      const odometer = numOrNull(odoRaw);
+      if (odoRaw && (odometer == null || odometer < 0)) { err = "Fill-up " + n + ": enter a valid odometer reading."; return; }
+      const cost = numOrNull(costRaw);
+      if (costRaw && (cost == null || cost < 0)) { err = "Fill-up " + n + ": enter a valid total, or leave it blank."; return; }
+      rows.push({ n, date, gallons, odometer, cost, partial: !!(partialEl && partialEl.checked) });
+    });
+    if (err) { fail(err); return; }
+    if (!rows.length) { fail("Fill in at least one row, or tap Skip for now."); return; }
+    rows.sort((a, b) => a.date.localeCompare(b.date) || ((a.odometer == null ? 0 : a.odometer) - (b.odometer == null ? 0 : b.odometer)));
+    let prev = null;
+    for (const r of rows) {
+      if (r.odometer == null) continue;
+      if (prev && r.odometer < prev.odometer) { fail("Fill-up " + r.n + " has fewer miles than an earlier date. Check the dates and odometer."); return; }
+      prev = r;
+    }
+    const next = flow ? startHref("reminder", { flow: 1 }) : fuelHref({ equipmentId: eqId });
+    if (findFuel(form.dataset.token + "-0")) { go(next); return; } // a repeat tap already saved these
+    const snap = snapshotState();
+    const base = Date.now();
+    rows.forEach((r, i) => {
+      state.fuel.push({
+        id: form.dataset.token + "-" + i, createdAt: base + i, equipmentId: eqId, date: r.date,
+        gallons: r.gallons, cost: r.cost || 0, odometer: r.odometer, notes: "", fillType: r.partial ? "partial" : "full",
+      });
+    });
+    const odos = rows.map((r) => r.odometer).filter((x) => x != null);
+    if (odos.length) {
+      const top = Math.max(...odos);
+      if (e.mileage == null || top > Number(e.mileage)) e.mileage = top;
+    }
+    if (!(await commit(snap))) return;
+    const sm = fuelSummary(eqId);
+    toast("Added " + plural(rows.length, "fill-up") + "." + (sm.mpg ? " " + sm.mpg.toFixed(1) + " mpg so far." : " One more full fill with miles shows MPG."), 4000);
+    go(next);
+  }
+
+  // Trial-end reminder (in-app only). Gumroad's license check tells us the purchase date and whether it is a
+  // membership, but not the trial end, so the end is the sale date (or, failing that, the local unlock date)
+  // plus the plan's trialDays. If Gumroad ever sends free_trial_ends_at, that exact time wins.
+  function tsOf(s) { const n = Date.parse(s || ""); return Number.isFinite(n) ? n : 0; }
+  function trialFieldsFrom(purchase) {
+    if (!purchase || typeof purchase !== "object") return {};
+    return {
+      saleAt: tsOf(purchase.sale_timestamp) || tsOf(purchase.created_at),
+      subscription: !!purchase.subscription_id,
+      trialEndsAt: tsOf(purchase.free_trial_ends_at),
+    };
+  }
+  function licenseFromResult(result, code) {
+    const prev = state.settings.license || {};
+    const now = Date.now();
+    const key = result.key || code;
+    const same = !!(prev.key && prev.key === key && prev.tier === result.tier);
+    const tf = trialFieldsFrom(result.purchase);
+    return {
+      tier: result.tier,
+      source: result.source,
+      key,
+      productId: result.productId || "",
+      verifiedAt: now,
+      lastOnlineCheck: now,
+      lastError: "",
+      revoked: false,
+      activatedAt: same && prev.activatedAt ? prev.activatedAt : now,
+      saleAt: tf.saleAt || (same ? prev.saleAt || 0 : 0),
+      subscription: result.purchase ? tf.subscription : null,
+      trialEndsAt: tf.trialEndsAt || 0,
+      trialNoticeDismissed: !!(same && prev.trialNoticeDismissed),
+    };
+  }
+  function trialNotice(now) {
+    now = now || Date.now();
+    const lic = state.settings.license || {};
+    const info = licenseInfo();
+    const tier = String(info.tier || "free").toLowerCase();
+    if (tier !== "solo" && tier !== "pro") return null;
+    if (lic.source !== "gumroad" || lic.revoked || lic.trialNoticeDismissed) return null;
+    if (info.status !== "active" && info.status !== "grace") return null;
+    const days = Number(((CONFIG.tiers || {})[tier] || {}).trialDays) || 0;
+    if (!days) return null;
+    let end = Number(lic.trialEndsAt) || 0;
+    if (!end) {
+      if (lic.subscription === false) return null; // Gumroad says this is not a membership, so no trial
+      const start = Number(lic.saleAt) || Number(lic.activatedAt) || 0;
+      if (!start) return null; // unlocked before this was tracked and not re-checked yet: don't guess
+      end = start + days * DAY_MS;
+    }
+    const showFrom = end - Math.min(2, days) * DAY_MS; // days 5 and 6 of a 7-day trial
+    if (now < showFrom || now >= end) return null;
+    return { daysLeft: Math.max(1, Math.ceil((end - now) / DAY_MS)), endsAt: end };
+  }
+  function trialBanner() {
+    const t = trialNotice();
+    if (!t) return "";
+    const refund = refundPhrase(CONFIG.refundDays);
+    const msg = "Your Rig Log trial renews in " + plural(t.daysLeft, "day") + ". Keep it, or cancel in Gumroad before then \u2014 and you're still covered by our " + (refund || "30-day") + " money-back guarantee.";
+    return `<div class="banner info trial-banner" role="status" data-trial-banner="1"><span class="grow">${esc(msg)}</span>
+      <button class="btn small ghost" data-action="dismiss-trial" aria-label="Dismiss the trial reminder">Got it</button></div>`;
+  }
+
   /* view functions are assigned below after helpers */
 
 
@@ -1227,7 +1554,7 @@
       <a class="stat stat-link" href="#/tasks" aria-label="Open tasks: ${openTasks}. Open tasks"><div class="lbl">Open tasks</div><div class="val">${openTasks}</div><div class="sub">On the work queue</div></a>
       <a class="stat stat-link" href="#/equipment" aria-label="Equipment: ${state.equipment.length}. Open equipment"><div class="lbl">Equipment</div><div class="val">${state.equipment.length}</div><div class="sub">${lim.assets === Infinity ? "Unlimited plan" : `of ${lim.assets} on ${lim.label}`}</div></a>
     </div>`;
-    let body = licBanner + installCard("banner");
+    let body = licBanner + trialBanner() + installCard("banner");
     if (!state.equipment.length) {
       // First visit: a clean welcome instead of empty charts and zeros.
       body += `<div class="card welcome">
@@ -1242,6 +1569,8 @@
       return body;
     }
     body += planChipRow();
+    body += setupCard();
+    if (obMissing().asset) body += assetNudgeCard("home");
     body += `<div class="cat-row">${chips}</div>`;
     body += statGrid;
     // Needs attention: every row opens its item. No buttons inside the rows.
@@ -1359,6 +1688,7 @@
       </div>
       ${linkBar([xlink("#/fuel?equipmentId=" + e.id, "Fuel log", "Open fuel log for " + e.name), xlink("#/predictions", "Predictions", "Open predictions"), xlink("#/analytics", "Analytics", "Open analytics")])}
     </div>`;
+    html += fillsPromptCard(e);
     html += `<div class="card"><h2>Photos & documents</h2>${mediaList(e.photos, e.documents, { kind: "eq", id: e.id, editable: false })}</div>`;
     if (fleetOn()) {
       const payload = equipmentQrText(e);
@@ -1498,12 +1828,13 @@
     return html;
   }
 
-  function viewReminderForm(edit) {
+  function viewReminderForm(edit, opts) {
+    opts = opts || {};
     if (!state.equipment.length) return emptyBlock("Add equipment first", "Reminders are tied to a rig.", "#/equipment/new", "Add equipment");
     const r = edit || { type: "date", dueDate: addDays(todayStr(), 30) };
     const rtype = ["date", "mileage", "hours"].includes(r.type) ? r.type : "date";
     const bar = r.id ? linkBar([eqLink(r.equipmentId), lastServiceLink(r.equipmentId, r.title), xlink("#/predictions", "Predictions", "Open predictions")]) : "";
-    return bar + `<form data-form="reminder" data-id="${esc(r.id || "")}">
+    return bar + `<form data-form="reminder" data-id="${esc(r.id || "")}"${opts.next ? ` data-next="${esc(opts.next)}"` : ""}>
       <label class="field">Title<input name="title" required value="${esc(r.title || "")}" placeholder="Oil change"></label>
       <label class="field">Equipment<select name="equipmentId" required>${eqOptions(r.equipmentId)}</select></label>
       <label class="field">Remind by
@@ -1531,6 +1862,7 @@
         <button class="btn" type="submit">Save</button>
         ${r.id ? `${r.completed ? "" : `<button class="btn secondary" type="button" data-action="complete-reminder" data-id="${r.id}">Mark done</button>`}
                   <button class="btn danger secondary" type="button" data-action="delete-reminder" data-id="${r.id}">Delete</button>` : ""}
+        ${!r.id && opts.skip ? `<button class="btn secondary" type="button" data-action="ob-skip-reminder" data-next="${esc(opts.skip)}">Skip for now</button>` : ""}
       </div>
     </form>`;
   }
@@ -2109,6 +2441,13 @@
       </div>
     </div>
     <div class="card">
+      <h2>Setup guide</h2>
+      <p class="small muted">Walk through adding recent fill-ups, a first reminder, and a second asset again.</p>
+      <div class="btn-row">
+        <button class="btn small secondary" data-action="ob-restart">Restart setup guide</button>
+      </div>
+    </div>
+    <div class="card">
       <h2>Reset</h2>
       <div class="reset-row">
         <button class="btn danger secondary" data-action="reset-data">Delete all local data</button>
@@ -2251,6 +2590,9 @@
       case "team": return viewTeam();
       case "upgrade": return viewUpgrade();
       case "settings": return viewSettings();
+      case "start-fuel": return viewStartFuel(rt);
+      case "start-reminder": return viewStartReminder(rt);
+      case "start-next": return viewStartNext();
       case "more": return viewMore();
       default: return viewHome();
     }
@@ -2267,6 +2609,11 @@
       lic.verifiedAt = Date.now();
       lic.productId = result.productId || lic.productId;
       lic.lastError = "";
+      // Keep the trial-reminder facts current (licenses unlocked before 1.2.18 get the sale date here).
+      const tf = trialFieldsFrom(result.purchase);
+      if (result.purchase) lic.subscription = tf.subscription;
+      if (tf.saleAt && !lic.saleAt) lic.saleAt = tf.saleAt;
+      if (tf.trialEndsAt) lic.trialEndsAt = tf.trialEndsAt;
       await save();
     } else if (result.offline) {
       /* keep grace */
@@ -2319,9 +2666,15 @@
     e.updatedAt = Date.now();
     e.photos = (e.photos || []).concat(staged.photos.map((x) => x.meta));
     e.documents = (e.documents || []).concat(staged.documents.map((x) => x.meta));
+    const firstRig = isNew && state.equipment.length === 0;
     if (isNew) state.equipment.push(e);
     if (!(await commit(snap))) { await deleteFiles(written); return; }
     toast(isNew ? "Equipment saved." : "Updated.");
+    if (firstRig && !obGet().finished) {
+      // Day one: recent fill-ups (rigs that take fuel), then a first reminder, then the second-asset nudge.
+      go(takesFuel(e) ? startHref("fuel", { eq: e.id, flow: 1 }) : startHref("reminder", { flow: 1 }));
+      return;
+    }
     go("#/equipment/" + e.id);
   }
 
@@ -2394,7 +2747,7 @@
     if (isNew) state.reminders.push(r);
     if (!(await commit(snap))) return;
     toast("Reminder saved.");
-    go("#/reminders");
+    go((isNew && form.dataset.next) || "#/reminders");
   }
 
   const completing = new Set();
@@ -2591,16 +2944,7 @@
       return;
     }
     const snap = snapshotState();
-    state.settings.license = {
-      tier: result.tier,
-      source: result.source,
-      key: result.key || code,
-      productId: result.productId || "",
-      verifiedAt: Date.now(),
-      lastOnlineCheck: result.source === "gumroad" ? Date.now() : Date.now(),
-      lastError: "",
-      revoked: false,
-    };
+    state.settings.license = licenseFromResult(result, code);
     if (!(await commit(snap))) return;
     toast("Unlocked " + License.limits(result.tier).label + ".");
     render();
@@ -3253,6 +3597,74 @@
       case "load-sample":
         await loadSample(false);
         break;
+      case "ob-fill-row": {
+        const box = document.querySelector(".fill-rows");
+        if (!box) break;
+        const n = box.querySelectorAll("[data-fill-row]").length;
+        if (n >= 12) { toast("That's plenty for a start. Save these, then add more from the fuel log."); break; }
+        box.insertAdjacentHTML("beforeend", fillRowHtml(n));
+        const added = box.querySelectorAll("[data-fill-row]")[n];
+        const first = added && added.querySelector("input");
+        if (first) first.focus();
+        break;
+      }
+      case "ob-skip-fuel": {
+        obSkipFuel(id);
+        const next = btn.getAttribute("data-next");
+        if (next) go(next);
+        else if (parseRoute().name === "start") go(id && findEq(id) ? hrefEq(id) : "#/");
+        else renderKeepScroll();
+        break;
+      }
+      case "ob-skip-reminder":
+        obSet({ skipReminder: true });
+        go(btn.getAttribute("data-next") || "#/");
+        break;
+      case "ob-skip-asset":
+        obSet({ skipAsset: true });
+        renderKeepScroll();
+        break;
+      case "ob-hide-checklist":
+        obSet({ hideChecklist: true });
+        renderKeepScroll();
+        break;
+      case "ob-add-asset": {
+        const cat = CATS.includes(btn.getAttribute("data-category")) ? btn.getAttribute("data-category") : "Other";
+        const name = String(btn.getAttribute("data-name") || cat).slice(0, 80);
+        if (!canAddEquipment()) {
+          // Existing upgrade path: the same Upgrade screen (plans show the trial and money-back guarantee).
+          const lim = limits();
+          toast(lim.label + " covers " + plural(lim.assets, "asset") + ". Solo or Pro adds your " + name.toLowerCase() + ".", 5000);
+          go("#/upgrade");
+          break;
+        }
+        const snap = snapshotState();
+        const e = { id: uid(), name, category: cat, year: "", make: "", model: "", bodyType: "", vin: "", vinAutofill: {},
+          mileage: null, hours: null, notes: "", photos: [], documents: [], createdAt: Date.now(), updatedAt: Date.now() };
+        state.equipment.push(e);
+        if (!(await commit(snap))) break;
+        obSet({ skipAsset: true });
+        toast(name + " added. Fill in what you know.", 3500);
+        go("#/equipment/" + e.id + "/edit");
+        break;
+      }
+      case "ob-restart": {
+        obReset();
+        obSet({ restartedAt: Date.now() });
+        if (!state.equipment.length) { toast("Add your rig to start the guide."); go("#/equipment/new"); break; }
+        const e = state.equipment.find(takesFuel);
+        go(e ? startHref("fuel", { eq: e.id, flow: 1 }) : startHref("reminder", { flow: 1 }));
+        break;
+      }
+      case "dismiss-trial": {
+        const lic = state.settings.license;
+        if (!lic) break;
+        const snap = snapshotState();
+        lic.trialNoticeDismissed = true;
+        await commit(snap);
+        renderKeepScroll();
+        break;
+      }
       case "export-json": await exportJSON(); break;
       case "import-json": {
         const inp = document.getElementById("import-file");
@@ -3407,6 +3819,7 @@
       else if (kind === "reminder") await addReminderFromForm(form);
       else if (kind === "task") await addTaskFromForm(form);
       else if (kind === "fuel") await addFuelFromForm(form);
+      else if (kind === "fuel-batch") await addFuelBatchFromForm(form);
       else if (kind === "redeem") await redeemFromForm(form);
       else if (kind === "analytics-range") {
         const fd = new FormData(form);
@@ -3425,7 +3838,7 @@
       }
     } catch (err) {
       console.error(err);
-      if (["equipment", "service", "reminder", "task", "fuel", "redeem", "team-add"].includes(kind)) showSaveError(err);
+      if (["equipment", "service", "reminder", "task", "fuel", "fuel-batch", "redeem", "team-add"].includes(kind)) showSaveError(err);
       else toast(err.message || "Could not save that.", 5000);
     } finally {
       delete form.dataset.busy;
@@ -3453,6 +3866,10 @@
     if (af && ev.target.name) {
       const statusChanged = ev.target.name === "status";
       saveTaskEdits(af).then((ok) => { if (ok && statusChanged && af.isConnected) render(); });
+    }
+    if (ev.target && ev.target.name === "obEq") {
+      go(startHref("fuel", { eq: ev.target.value, flow: ev.target.getAttribute("data-flow") === "1" ? 1 : "" }));
+      return;
     }
     if (ev.target && ev.target.name === "type" && ev.target.closest && ev.target.closest('form[data-form="reminder"]')) {
       applyReminderType(ev.target.closest("form"));
@@ -3496,11 +3913,7 @@
       const result = await Commerce.redeemCode(code);
       if (result.ok) {
         const snap = snapshotState();
-        state.settings.license = {
-          tier: result.tier, source: result.source, key: result.key || code,
-          productId: result.productId || "", verifiedAt: Date.now(),
-          lastOnlineCheck: Date.now(), lastError: "", revoked: false,
-        };
+        state.settings.license = licenseFromResult(result, code);
         const saved = await commit(snap);
         if (saved) render();
         return Object.assign({}, result, { saved });
@@ -3513,6 +3926,7 @@
     getFileBlob, migrateInlineFiles,
     shareFilename, canShareFiles, shareWithPartner, importJSONFile, mergePartnerData, buildBackupCopy, maybeConsumePartnerShare,
     yearlyPerMonth, yearlyOffPercent, moneyAbout, money, trialPhrase, refundPhrase, trialLine,
+    trialNotice, obGet, obMissing, mpgFor, fuelSummary,
   };
 
   async function boot() {

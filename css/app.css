@@ -841,3 +841,36 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
 /* Danger buttons that are "secondary" were dark text on solid red; make them a clear red outline */
 .btn.danger.secondary { background: var(--card); color: var(--danger); border-color: var(--danger); }
 [data-theme="dark"] .btn.danger.secondary { color: #f97066; border-color: #f97066; }
+
+/* Day-one onboarding: batch fill-ups, first reminder, second-asset nudge, trial reminder */
+.ob-step { margin: 0 0 4px; font-weight: 650; letter-spacing: 0.02em; }
+.fill-batch { gap: 10px; }
+.fill-picker { margin-bottom: 12px; }
+.fill-rows { display: flex; flex-direction: column; gap: 8px; }
+.fill-row { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--card); padding: 10px; min-width: 0; }
+.fill-row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fill-row .field { gap: 4px; font-size: 0.78rem; }
+.fill-row .field input { min-height: 42px; padding: 8px 10px; min-width: 0; }
+.fill-partial { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 32px; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
+.fill-partial input { width: 20px; height: 20px; accent-color: var(--green-700); }
+.fill-batch > .btn.small { align-self: flex-start; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.preset-chip { min-height: 40px; padding: 0 14px; cursor: pointer; font: inherit; font-size: 0.85rem; font-weight: 650; }
+.preset-chip.on { background: var(--green-700); border-color: var(--green-700); color: #fff; }
+[data-theme="dark"] .preset-chip.on { color: #fff; }
+.setup-card { border-color: var(--green-200); }
+.nudge-card { border-color: var(--green-200); background: var(--green-50); }
+.nudge-lede { margin: 6px 0 10px; color: var(--ink-soft); line-height: 1.4; }
+.nudge-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nudge-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 10px; border: 1px solid var(--green-200); border-radius: var(--radius-sm); background: var(--card); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.nudge-pick:active { background: var(--green-100); }
+.nudge-name { font-weight: 750; font-size: 0.92rem; }
+.nudge-sub { font-size: 0.75rem; color: var(--muted); line-height: 1.25; }
+.nudge-note { margin-top: 10px; }
+.ob-list { list-style: none; margin: 8px 0 4px; display: flex; flex-direction: column; gap: 6px; }
+.ob-list li { display: flex; gap: 8px; align-items: baseline; color: var(--muted); }
+.ob-list li.done { color: var(--ink); }
+.ob-list .tick { width: 18px; font-weight: 800; color: var(--muted); }
+.ob-list li.done .tick { color: var(--green-700); }
+.trial-banner { align-items: center; }
+@media (max-width: 360px) { .nudge-picks { grid-template-columns: 1fr; } }
