@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "version": "1.2.19",
+      "date": "2026-12-05",
+      "bullets": [
+        "When a new version of Rig Log is ready, you'll see a banner with an Update button. Nothing reloads while you're typing.",
+        "After an update, a short What's new note tells you what changed.",
+        "Settings has a new Version and check for updates row.",
+        "Behind the scenes: your saved data now carries a version number so future updates can change it safely."
+      ]
+    },
+    {
       "version": "1.2.18",
       "date": "2026-12-04",
       "bullets": [

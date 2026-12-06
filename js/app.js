@@ -9,7 +9,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.18"; // keep in step with CACHE in sw.js (rig-log-v26)
+  const APP_VERSION = "1.2.19"; // keep in step with CACHE in sw.js (rig-log-v27)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";

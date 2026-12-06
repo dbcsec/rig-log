@@ -941,7 +941,7 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
   <div id="app"></div>
   <script>
 window.RIG_LOG_SINGLE = true;
-window.RIG_CHANGELOG = {"entries":[{"version":"1.2.18","date":"2026-12-04","bullets":["Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.","A reminder in the app before a Solo or Pro free trial ends.","You can restart the setup guide any time from Settings."]},{"version":"1.2.17","date":"2026-12-03","bullets":["Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."]},{"version":"1.2.16","date":"2026-12-03","bullets":["Share and QR links now point to GetRigLog.com."]}]};
+window.RIG_CHANGELOG = {"entries":[{"version":"1.2.19","date":"2026-12-05","bullets":["When a new version of Rig Log is ready, you'll see a banner with an Update button. Nothing reloads while you're typing.","After an update, a short What's new note tells you what changed.","Settings has a new Version and check for updates row.","Behind the scenes: your saved data now carries a version number so future updates can change it safely."]},{"version":"1.2.18","date":"2026-12-04","bullets":["Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.","A reminder in the app before a Solo or Pro free trial ends.","You can restart the setup guide any time from Settings."]},{"version":"1.2.17","date":"2026-12-03","bullets":["Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."]},{"version":"1.2.16","date":"2026-12-03","bullets":["Share and QR links now point to GetRigLog.com."]}]};
 /* All sellable pricing, Gumroad IDs, and checkout URLs live here.
    Replace placeholder product IDs and URLs before listing on Gumroad. */
 (function (root) {
@@ -2785,7 +2785,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.18"; // keep in step with CACHE in sw.js (rig-log-v26)
+  const APP_VERSION = "1.2.19"; // keep in step with CACHE in sw.js (rig-log-v27)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
