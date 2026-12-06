@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "version": "1.2.22",
+      "date": "2026-12-06",
+      "bullets": [
+        "Rig Log now opens at getriglog.com/app. Your Home Screen icon, data and offline use carry over as before.",
+        "Old links, QR codes and shared files still find their way into the app."
+      ]
+    },
+    {
       "version": "1.2.21",
       "date": "2026-12-05",
       "bullets": [
