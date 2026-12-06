@@ -2,7 +2,7 @@
 
 A standalone, offline-friendly maintenance tracker for an RV and the vehicles around it. Your records stay on your device unless you turn on Phone Sync (Pro) or Global Sync (Fleet), or use cloud backup (Solo, Pro and Fleet), which is encrypted on your phone so the server only stores scrambled data. There is no account to create: a recovery code restores your log on a new phone.
 
-**Open the app:** [GetRigLog.com](https://www.getriglog.com)
+**Open the app:** [GetRigLog.com/app](https://www.getriglog.com/app/), or tap **Start for free** on the [homepage](https://www.getriglog.com/).
 
 On iPhone Safari: Share → Add to Home Screen. On Android Chrome: Install app, or the menu → Add to Home Screen. After the first visit, it works offline.
 

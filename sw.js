@@ -6,8 +6,8 @@
      - an offline launch of "/" or "/index.html" is sent on to /app/ (which works offline);
      - an old Share-to-Rig-Log POST aimed at /index.html is passed on to /app/ (307 keeps the file);
      - everything else is left alone: it caches nothing and never touches /app/ pages.
-   Online, "/" and "/index.html" come straight from the network (the redirect page today, the
-   homepage later), so this never serves a stale page. */
+   Online, "/" and "/index.html" come straight from the network (the landing page), so this never
+   serves a stale page. Only an offline or very slow launch of those two URLs is sent to /app/. */
 const NET_TIMEOUT_MS = 4000;
 
 self.addEventListener("install", (event) => { event.waitUntil(self.skipWaiting()); });

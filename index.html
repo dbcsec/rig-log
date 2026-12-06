@@ -7,6 +7,7 @@
   <meta name="description" content="Living on the road? Keep up with the rig. The offline maintenance tracker for RVers — free to start. Every log your rig needs. Works anywhere you park.">
   <meta name="theme-color" content="#14532d">
   <link rel="canonical" href="https://www.getriglog.com/">
+  <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="assets/icons/favicon.png">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <meta property="og:type" content="website">
@@ -35,7 +36,7 @@
         <img src="assets/icons/icon-192.png" width="36" height="36" alt="">
         Rig Log
       </a>
-      <a class="btn header-cta" href="/app/">Open Rig Log</a>
+      <a class="btn header-cta" href="/app/">Start free</a>
     </div>
   </header>
 
@@ -46,7 +47,7 @@
           <h1>Living on the road? Keep up with the rig.</h1>
           <p class="subhead">The offline maintenance tracker for RVers — free to start.</p>
           <div class="hero-actions">
-            <a class="btn btn-lg" href="/app/">Open Rig Log</a>
+            <a class="btn btn-lg" href="/app/">Start for free</a>
             <p class="hero-note">Works on your phone, even without a signal.</p>
           </div>
         </div>
@@ -55,10 +56,10 @@
             <source type="image/webp" srcset="assets/images/hero-road.webp">
             <img class="scene" src="assets/images/hero-road.jpg" width="1280" height="704" alt="A motorhome heading down a desert highway at sunset.">
           </picture>
-          <div class="device" aria-hidden="true">
+          <div class="device">
             <picture>
-              <source type="image/webp" srcset="assets/images/screen-fuel-sm.webp 390w, assets/images/screen-fuel.webp 780w" sizes="240px">
-              <img src="assets/images/screen-fuel-sm.jpg" width="390" height="844" alt="">
+              <source type="image/webp" srcset="assets/images/screen-service-sm.webp 390w, assets/images/screen-service.webp 780w" sizes="240px">
+              <img src="assets/images/screen-service-sm.jpg" srcset="assets/images/screen-service-sm.jpg 390w, assets/images/screen-service.jpg 780w" sizes="240px" width="390" height="540" alt="Rig Log service entry for an oil change on a motorhome named The Wanderer: Nov 18, 2026, $189.50, 41,250 miles, with a note about the filter and belts.">
             </picture>
           </div>
         </div>
@@ -113,30 +114,71 @@
         </div>
       </article>
 
-      <article class="feature feature-solo">
+      <article class="feature feature-solo" id="couple-sync">
         <div class="feature-copy">
-          <h2>Shared across your whole crew.</h2>
-          <p>Paid plans can keep one log on the phones you already use. Records are encrypted on the device, so the server only ever sees scrambled data.</p>
+          <h2>Couple sync: share one log between both your phones.</h2>
+          <p>On the Pro plan, both of your phones keep the same log, so either of you can add a fuel stop or a repair. Records are encrypted on the device, so the server only ever sees scrambled data.</p>
         </div>
       </article>
     </section>
 
     <section class="pricing wrap" id="pricing" aria-labelledby="pricing-title">
       <h2 id="pricing-title">Free forever for one rig.</h2>
-      <p class="lead">Paid plans from $34.95 a year — more rigs, and a log shared across your whole crew.</p>
+      <p class="lead">Paid plans from $34.95 a year — more rigs, and couple sync on Pro. Start in the app and upgrade only when you need to.</p>
       <div class="plan-grid">
         <article class="plan featured">
           <p class="label">Free</p>
+          <p class="who">For trying it out, or one rig.</p>
           <p class="price">$0, forever</p>
-          <p>One rig, with service, fuel, reminders, and the rest of the log. Yours to keep. Works offline.</p>
+          <ul class="plan-list">
+            <li>1 rig or piece of equipment</li>
+            <li>Service, reminder and fuel logs</li>
+            <li>Tasks, work queue and calendar</li>
+            <li>Predictions and analytics</li>
+            <li>Works offline on your phone</li>
+          </ul>
         </article>
         <article class="plan">
-          <p class="label">Paid plans</p>
-          <p class="price">From $34.95 a year</p>
-          <p>More rigs, and sharing across your whole crew. Start in the app when you need it. Paid plans include a 1-week free trial and a 30-day money-back guarantee.</p>
+          <p class="label">Solo</p>
+          <p class="who">For one traveler with an RV, a toad and a generator.</p>
+          <p class="price">$34.95<span class="per"> a year</span></p>
+          <ul class="plan-list">
+            <li>Up to 4 rigs or pieces of equipment</li>
+            <li>Cloud backup, encrypted on your phone</li>
+            <li>One-tap partner share</li>
+            <li>No phone-to-phone sync</li>
+          </ul>
+        </article>
+        <article class="plan plan-pro">
+          <p class="badge">Couple sync</p>
+          <p class="label">Pro</p>
+          <p class="who">For couples: both phones share one log.</p>
+          <p class="price">$59.95<span class="per"> a year</span></p>
+          <p class="price-alt">or $9.99 a month</p>
+          <ul class="plan-list">
+            <li>Up to 10 rigs or pieces of equipment</li>
+            <li>Phone Sync for 2 phones</li>
+            <li>Cloud backup, encrypted on your phone</li>
+            <li>Everything in Free</li>
+          </ul>
+        </article>
+        <article class="plan">
+          <p class="label">Fleet</p>
+          <p class="who">For several rigs, a team or a small business.</p>
+          <p class="price">$179<span class="per"> a year</span></p>
+          <p class="price-alt">or $19.99 a month</p>
+          <ul class="plan-list">
+            <li>Unlimited rigs and equipment</li>
+            <li>Global Sync for up to 4 phones</li>
+            <li>Team members (up to 4) and assignments</li>
+            <li>Per-equipment QR codes</li>
+            <li>Printable PDF and Excel reports</li>
+            <li>Everything in Pro</li>
+          </ul>
         </article>
       </div>
-      <p class="fineprint">Upgrade anytime from inside Rig Log. No account to create to get started.</p>
+      <p class="plan-compare"><strong>Solo or Pro?</strong> Pro costs $25 a year more than Solo ($59.95 vs $34.95). For that you get room for 10 rigs instead of 4, plus couple sync across 2 phones.</p>
+      <p class="fineprint">Paid plans include a 1-week free trial and a 30-day money-back guarantee. Upgrade anytime from inside Rig Log. No account to create to get started.</p>
     </section>
 
     <section class="install wrap" id="install" aria-labelledby="install-title">
@@ -160,7 +202,7 @@
       <h2 id="bottom-cta-title">Living on the road? Keep up with the rig.</h2>
       <p class="sub">The offline maintenance tracker for RVers — free to start.</p>
       <div class="hero-actions">
-        <a class="btn btn-lg btn-on-dark" href="/app/">Open Rig Log</a>
+        <a class="btn btn-lg btn-on-dark" href="/app/">Start for free</a>
       </div>
     </div>
   </section>
@@ -168,7 +210,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <p class="byline">Built by Rian Smith, who lives full time in a 1986 Coachman.</p>
-      <p>© 2026 Rig Log · GetRigLog.com</p>
+      <p>© 2026 Rig Log · GetRigLog.com · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>
     </div>
   </footer>
 
