@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "version": "1.2.21",
+      "date": "2026-12-05",
+      "bullets": [
+        "Fleet trials now get the same reminder two days before the trial renews.",
+        "The trial reminder now says plainly that cancelling in Gumroad ends your plan's access right away."
+      ]
+    },
+    {
       "version": "1.2.20",
       "date": "2026-12-05",
       "bullets": [
