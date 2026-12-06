@@ -890,12 +890,58 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
 .trial-banner { align-items: center; }
 @media (max-width: 360px) { .nudge-picks { grid-template-columns: 1fr; } }
 
+/* Update banner and What's new sheet (live outside #app so a re-draw never removes them) */
+.update-banner {
+  position: fixed;
+  left: 12px; right: 12px;
+  top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + 8px);
+  margin: 0 auto;
+  max-width: 736px;
+  z-index: 90;
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 10px 10px 14px;
+  background: var(--green-900);
+  color: #fff;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+}
+.update-banner .update-text { flex: 1; display: flex; flex-direction: column; gap: 2px; line-height: 1.3; }
+.update-banner .update-note { font-size: 0.8rem; opacity: 0.9; }
+.update-banner button { min-height: 44px; padding: 0 14px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; border: 0; cursor: pointer; }
+.update-banner .update-btn { background: #fff; color: var(--green-900); }
+.update-banner .update-btn:disabled { opacity: 0.7; }
+.update-banner .update-later { background: transparent; color: #fff; padding: 0 8px; opacity: 0.85; }
+[data-theme="dark"] .update-banner { background: var(--green-800); }
+
+.wn-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(10, 20, 14, 0.5);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.wn-sheet {
+  width: 100%; max-width: 560px; max-height: 82dvh;
+  display: flex; flex-direction: column;
+  background: var(--card); color: var(--ink);
+  border-radius: 18px 18px 0 0;
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.25);
+}
+.wn-grip { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 12px; }
+.wn-sheet h2 { font-size: 1.15rem; margin-bottom: 8px; }
+.wn-body { overflow-y: auto; margin-bottom: 14px; -webkit-overflow-scrolling: touch; }
+.wn-entry + .wn-entry { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.wn-entry h3 { font-size: 0.95rem; margin-bottom: 4px; }
+.wn-date { font-weight: 500; color: var(--muted); font-size: 0.8rem; margin-left: 6px; }
+.wn-entry ul { padding-left: 20px; display: grid; gap: 6px; font-size: 0.93rem; line-height: 1.4; }
+
   </style>
 </head>
 <body>
   <div id="app"></div>
   <script>
 window.RIG_LOG_SINGLE = true;
+window.RIG_CHANGELOG = {"entries":[{"version":"1.2.18","date":"2026-12-04","bullets":["Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.","A reminder in the app before a Solo or Pro free trial ends.","You can restart the setup guide any time from Settings."]},{"version":"1.2.17","date":"2026-12-03","bullets":["Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."]},{"version":"1.2.16","date":"2026-12-03","bullets":["Share and QR links now point to GetRigLog.com."]}]};
 /* All sellable pricing, Gumroad IDs, and checkout URLs live here.
    Replace placeholder product IDs and URLs before listing on Gumroad. */
 (function (root) {
@@ -1007,6 +1053,352 @@ window.RIG_LOG_SINGLE = true;
     if (t === "pro") return "Phone Sync for 2 phones";
     return "No Phone Sync";
   };
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+
+/* Rig Log — stored-data migrations.
+   Saved data carries a `dataVersion`. On load (and on backup import) every migration whose `to` is
+   higher than the data's version runs, in order. To change how data is stored:
+     1. Add a new entry at the END of MIGRATIONS with `to` = previous `to` + 1.
+     2. Make run(state) change the data in place (it gets a copy; the original is kept if it throws).
+     3. Keep it safe to run on already-correct data.
+   Data with no dataVersion (saved by v1.2.18 or earlier) counts as version 0.
+   Works in the browser and in Node (tests). No dependencies. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.RigMigrate = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  const LISTS = ["equipment", "services", "reminders", "tasks", "fuel"];
+
+  const MIGRATIONS = [
+    {
+      to: 1,
+      name: "baseline: stamp existing data and make sure every list and settings block exists",
+      run(st) {
+        LISTS.forEach((k) => { if (!Array.isArray(st[k])) st[k] = []; });
+        if (!st.settings || typeof st.settings !== "object") st.settings = {};
+        if (!Array.isArray(st.settings.team)) st.settings.team = [];
+      },
+    },
+  ];
+
+  const latest = (list) => (list || MIGRATIONS).reduce((m, x) => Math.max(m, x.to), 0);
+
+  function versionOf(st) {
+    const v = Number(st && st.dataVersion);
+    return Number.isInteger(v) && v >= 0 ? v : 0;
+  }
+
+  /* Returns { data, from, to, ran: [names], newer, error }.
+     - data is a migrated copy (or the original object when nothing needed to run).
+     - If a migration throws, `data` is the untouched original, `error` says which one failed,
+       and nothing is stamped, so the next launch tries again.
+     - Data from a newer app version (dataVersion above ours) is left exactly as it is. */
+  function migrate(input, list) {
+    list = (list || MIGRATIONS).slice().sort((a, b) => a.to - b.to);
+    const target = latest(list);
+    const from = versionOf(input);
+    const out = { data: input, from, to: from, ran: [], newer: false, error: null };
+    if (!input || typeof input !== "object") return out;
+    if (from > target) { out.newer = true; return out; }
+    const todo = list.filter((m) => m.to > from);
+    if (!todo.length) return out;
+    let work;
+    try { work = JSON.parse(JSON.stringify(input)); } catch (e) { out.error = "could not copy data: " + (e && e.message); return out; }
+    for (const m of todo) {
+      try { m.run(work); } catch (e) {
+        out.error = "migration to v" + m.to + " failed: " + (e && e.message);
+        out.ran = [];
+        return out;
+      }
+      work.dataVersion = m.to;
+      out.ran.push(m.name || "v" + m.to);
+    }
+    out.data = work;
+    out.to = work.dataVersion;
+    return out;
+  }
+
+  return { MIGRATIONS, DATA_VERSION: latest(MIGRATIONS), migrate, versionOf };
+});
+
+
+/* Rig Log — update delivery.
+   - Registers the service worker and checks for a new version on launch, when the app comes back to
+     the foreground, when the phone comes back online, and about once an hour while it stays open.
+   - When a new version is downloaded and waiting, shows "A new version of Rig Log is ready." with an
+     Update button. The app never reloads by itself while a form has unsaved typing in it.
+   - After an update, shows a one-time "What's new" sheet from changelog.json.
+   Saved data lives in IndexedDB / localStorage, which an update never touches. */
+(function (root) {
+  "use strict";
+  const SEEN_KEY = "riglog-seen-version";
+  const RELOAD_KEY = "riglog-sw-reload-at";
+  const HOUR = 60 * 60 * 1000;
+  const MIN_GAP = 20 * 1000;       // never hit the network for an update check more often than this
+  const RELOAD_GUARD = 15 * 1000;  // never reload twice within this window (loop guard)
+
+  let opts = {};
+  let reg = null;
+  let supported = false;
+  let hadController = false;
+  let requested = false;
+  let reloading = false;
+  let pendingReload = false;
+  let dismissed = false;
+  let lastCheckAt = 0;
+  let checking = null;
+  let swCache = "";
+  const st = { state: "idle", lastChecked: 0, message: "" };
+  const listeners = [];
+
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+  const ssGet = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+  const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* ignore */ } };
+
+  function cmpVersion(a, b) {
+    const pa = String(a).split(".").map((n) => parseInt(n, 10) || 0), pb = String(b).split(".").map((n) => parseInt(n, 10) || 0);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      const d = (pa[i] || 0) - (pb[i] || 0);
+      if (d) return d < 0 ? -1 : 1;
+    }
+    return 0;
+  }
+
+  function setState(state, message) {
+    st.state = state;
+    st.message = message || "";
+    listeners.forEach((fn) => { try { fn(status()); } catch (e) { /* ignore */ } });
+  }
+  function status() { return { state: st.state, message: st.message, lastChecked: st.lastChecked, version: opts.version, cache: swCache, supported }; }
+  function onChange(fn) { listeners.push(fn); }
+
+  function formDirty() {
+    try { if (typeof opts.isFormDirty === "function") return !!opts.isFormDirty(); } catch (e) { /* fall through */ }
+    return false;
+  }
+
+  /* ---------- banner ---------- */
+  function bannerEl() { return document.getElementById("rl-update"); }
+  function hideBanner() { const el = bannerEl(); if (el) el.remove(); }
+  function showBanner(note) {
+    if (dismissed) return;
+    let el = bannerEl();
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "rl-update";
+      el.className = "update-banner";
+      el.setAttribute("role", "status");
+      el.innerHTML = '<div class="update-text"><strong>A new version of Rig Log is ready.</strong><span class="update-note" hidden></span></div>' +
+        '<button type="button" class="update-btn" data-rl="apply">Update</button>' +
+        '<button type="button" class="update-later" data-rl="later" aria-label="Remind me later">Later</button>';
+      el.addEventListener("click", (ev) => {
+        const b = ev.target.closest("[data-rl]");
+        if (!b) return;
+        if (b.getAttribute("data-rl") === "apply") applyUpdate();
+        else { dismissed = true; hideBanner(); }
+      });
+      document.body.appendChild(el);
+    }
+    const n = el.querySelector(".update-note");
+    n.hidden = !note;
+    n.textContent = note || "";
+  }
+
+  /* ---------- applying an update ---------- */
+  function applyUpdate() {
+    const w = reg && reg.waiting;
+    if (!w) { hideBanner(); return false; }
+    if (formDirty()) {
+      showBanner("You have unsaved typing. Save or leave this screen first, then tap Update.");
+      return false;
+    }
+    requested = true;
+    const btn = document.querySelector("#rl-update .update-btn");
+    if (btn) { btn.disabled = true; btn.textContent = "Updating\u2026"; }
+    w.postMessage({ type: "SKIP_WAITING" });
+    setTimeout(() => {
+      if (!reloading && btn && btn.isConnected) {
+        btn.disabled = false; btn.textContent = "Update";
+        showBanner("That did not finish. Close Rig Log completely and open it again.");
+      }
+    }, 6000);
+    return true;
+  }
+
+  function doReload() {
+    if (reloading) return;
+    const last = Number(ssGet(RELOAD_KEY)) || 0;
+    if (Date.now() - last < RELOAD_GUARD) { setState("ready", "Already reloaded a moment ago, so not reloading again."); return; }
+    reloading = true;
+    ssSet(RELOAD_KEY, String(Date.now()));
+    location.reload();
+  }
+  function maybeReloadNow() {
+    if (!pendingReload) return;
+    if (formDirty()) return;
+    pendingReload = false;
+    doReload();
+  }
+
+  function onControllerChange() {
+    if (!hadController) return;       // first install: the worker just took control, nothing to reload
+    if (reloading) return;
+    if (requested || !formDirty()) { doReload(); return; }
+    // Another window updated the app while this one has unsaved typing: wait until it is safe.
+    pendingReload = true;
+  }
+
+  /* ---------- checking ---------- */
+  function track(worker) {
+    if (!worker) return;
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "installed" && navigator.serviceWorker.controller) { setState("ready"); showBanner(); }
+    });
+  }
+  function checkWaiting() {
+    if (reg && reg.waiting && navigator.serviceWorker.controller) { setState("ready"); showBanner(); return true; }
+    return false;
+  }
+
+  function waitForInstall(worker) {
+    return new Promise((resolve) => {
+      if (!worker || worker.state === "installed" || worker.state === "redundant" || worker.state === "activated") return resolve();
+      const done = () => { if (["installed", "redundant", "activated"].includes(worker.state)) { worker.removeEventListener("statechange", done); resolve(); } };
+      worker.addEventListener("statechange", done);
+      setTimeout(resolve, 20000);
+    });
+  }
+
+  /* reason: "launch" | "foreground" | "online" | "timer" | "manual". Manual checks ignore the throttle. */
+  function check(reason) {
+    if (!supported || !reg) return Promise.resolve(status());
+    if (checking) return checking;
+    if (reason !== "manual" && Date.now() - lastCheckAt < MIN_GAP) return Promise.resolve(status());
+    lastCheckAt = Date.now();
+    if (reason === "manual") setState("checking");
+    checking = (async () => {
+      try {
+        if (navigator.onLine === false) { setState(checkWaiting() ? "ready" : "offline", "You're offline. Updates are checked when you're back online."); return status(); }
+        await reg.update();
+        if (reg.installing) await waitForInstall(reg.installing);
+        st.lastChecked = Date.now();
+        if (!checkWaiting()) setState("uptodate");
+      } catch (e) {
+        setState(checkWaiting() ? "ready" : (navigator.onLine === false ? "offline" : "error"), "Could not check just now. It will try again later.");
+      } finally { checking = null; }
+      return status();
+    })();
+    return checking;
+  }
+
+  function readSwCache() {
+    try {
+      const c = navigator.serviceWorker.controller;
+      if (!c) return;
+      const ch = new MessageChannel();
+      ch.port1.onmessage = (e) => { if (e.data && e.data.cache) { swCache = e.data.cache; listeners.forEach((fn) => { try { fn(status()); } catch (x) { /* ignore */ } }); } };
+      c.postMessage({ type: "GET_VERSION" }, [ch.port2]);
+    } catch (e) { /* diagnostics only */ }
+  }
+
+  /* ---------- What's new ---------- */
+  let changelogP = null;
+  function loadChangelog() {
+    if (root.RIG_CHANGELOG && Array.isArray(root.RIG_CHANGELOG.entries)) return Promise.resolve(root.RIG_CHANGELOG.entries);
+    if (!changelogP) {
+      changelogP = fetch(new URL("changelog.json", document.baseURI).href, { cache: "no-cache" })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error("changelog " + r.status))))
+        .then((j) => (j && Array.isArray(j.entries) ? j.entries : []))
+        .catch(() => { changelogP = null; return []; });
+    }
+    return changelogP;
+  }
+
+  function sheetEl() { return document.getElementById("rl-whatsnew"); }
+  function closeSheet() { const el = sheetEl(); if (el) el.remove(); }
+  function fmtDate(d) {
+    const t = Date.parse(d + "T12:00:00");
+    return isNaN(t) ? "" : new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  }
+  function showSheet(entries) {
+    if (!entries.length) return false;
+    closeSheet();
+    const cur = entries[0];
+    const body = entries.map((e, i) => `<section class="wn-entry">
+        <h3>v${esc(e.version)}${e.date ? ` <span class="wn-date">${esc(fmtDate(e.date))}</span>` : ""}</h3>
+        <ul>${(e.bullets || []).map((b) => `<li>${esc(b)}</li>`).join("")}</ul></section>`).join("");
+    const el = document.createElement("div");
+    el.id = "rl-whatsnew";
+    el.className = "wn-overlay";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-labelledby", "rl-wn-title");
+    el.innerHTML = `<div class="wn-sheet"><div class="wn-grip" aria-hidden="true"></div>
+      <h2 id="rl-wn-title">What\u2019s new in v${esc(cur.version)}</h2>
+      <div class="wn-body">${body}</div>
+      <button type="button" class="btn block" data-rl="close">Got it</button></div>`;
+    el.addEventListener("click", (ev) => { if (ev.target === el || ev.target.closest('[data-rl="close"]')) closeSheet(); });
+    el.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closeSheet(); });
+    document.body.appendChild(el);
+    const b = el.querySelector("button");
+    if (b) b.focus();
+    return true;
+  }
+
+  /* After an update: show every entry newer than the last version this phone saw (at most 3).
+     A phone that has never recorded a version (it was last updated before this system) gets just the current notes. */
+  async function maybeShowWhatsNew(info) {
+    const ver = opts.version;
+    const seen = lsGet(SEEN_KEY);
+    if (seen === ver) return false;
+    if (seen && cmpVersion(seen, ver) > 0) { lsSet(SEEN_KEY, ver); return false; } // went backwards
+    if (!seen && !(info && info.hasData)) { lsSet(SEEN_KEY, ver); return false; }     // brand-new install: nothing to explain
+    const all = await loadChangelog();
+    const fresh = all.filter((e) => cmpVersion(e.version, ver) <= 0 && (seen ? cmpVersion(e.version, seen) > 0 : e.version === ver))
+      .sort((a, b) => cmpVersion(b.version, a.version)).slice(0, 3);
+    if (!fresh.length) return false; // no notes (or notes unreachable): try again next launch
+    lsSet(SEEN_KEY, ver);
+    return showSheet(fresh);
+  }
+  async function showWhatsNew() {
+    const all = await loadChangelog();
+    const list = all.filter((e) => cmpVersion(e.version, opts.version) <= 0).sort((a, b) => cmpVersion(b.version, a.version)).slice(0, 3);
+    if (!list.length) return false;
+    return showSheet(list);
+  }
+
+  /* ---------- start up ---------- */
+  function init(o) {
+    opts = o || {};
+    supported = "serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !root.RIG_LOG_SINGLE;
+    if (!supported) { setState("unsupported"); return; }
+    hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+    const swUrl = new URL("sw.js", document.baseURI);
+    const scope = new URL("./", document.baseURI).href;
+    navigator.serviceWorker.register(swUrl.href, { scope, updateViaCache: "none" }).then((r) => {
+      reg = r;
+      r.addEventListener("updatefound", () => track(r.installing));
+      if (r.installing) track(r.installing);
+      checkWaiting();
+      readSwCache();
+      check("launch");
+    }).catch(() => setState("error", "Updates are unavailable on this device."));
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") { dismissed = false; checkWaiting(); check("foreground"); maybeReloadNow(); }
+      else maybeReloadNow();
+    });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) check("foreground"); });
+    window.addEventListener("online", () => check("online"));
+    window.addEventListener("hashchange", maybeReloadNow);
+    setInterval(() => check("timer"), HOUR);
+  }
+
+  root.RigUpdates = { init, check, applyUpdate, status, onChange, maybeShowWhatsNew, showWhatsNew, cmpVersion };
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 
@@ -2388,6 +2780,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const License = window.RigLicense;
   const Commerce = window.RigCommerce;
   const Export = window.RigExport;
+  const Migrate = window.RigMigrate;
+  const Updates = window.RigUpdates;
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
@@ -2803,6 +3197,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   function emptyState() {
     return {
       version: 1,
+      dataVersion: Migrate ? Migrate.DATA_VERSION : 0, // see js/migrate.js
       settings: {
         darkMode: false,
         notifyEnabled: false,
@@ -2936,8 +3331,23 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       showSaveError(null, "Your saved data could not be read on this device, so nothing was changed. Close and reopen Rig Log, or free up storage on your phone, before making changes.");
     }
     const base = emptyState();
+    let migrated = null;
+    if (data && typeof data === "object" && Migrate) {
+      // Bring older saved data up to the current layout (see js/migrate.js). If it fails the
+      // original data is used untouched and the next launch tries again.
+      migrated = Migrate.migrate(data);
+      if (migrated.error) console.error("Rig Log data migration:", migrated.error);
+      if (migrated.ran.length) {
+        try {
+          Object.keys(localStorage).filter((k) => k.indexOf("riglog-premigrate-") === 0).forEach((k) => localStorage.removeItem(k));
+          localStorage.setItem("riglog-premigrate-v" + migrated.from, JSON.stringify(data));
+        } catch (e) { /* the backup copy is best effort */ }
+        data = migrated.data;
+      }
+    }
     if (data && typeof data === "object") {
       state = Object.assign(base, data);
+      state.dataVersion = Migrate ? Migrate.versionOf(data) : 0;
       state.settings = Object.assign(base.settings, data.settings || {});
       state.settings.license = Object.assign(base.settings.license, (data.settings || {}).license || {});
       state.settings.team = Array.isArray(state.settings.team) ? state.settings.team.slice(0, 4) : [];
@@ -2947,6 +3357,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     } else state = base;
     cleanReminderDates(state);
     applyTheme();
+    if (migrated && migrated.ran.length && !loadFailed) { try { await save(); } catch (e) { console.error(e); } }
   }
 
   function applyTheme() {
@@ -4824,6 +5235,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         <button class="btn small danger secondary" data-action="clear-license">Clear license</button>
       </div>
     </div>
+    ${updatesCard()}
     <div class="card">
       <h2>Setup guide</h2>
       <p class="small muted">Walk through adding recent fill-ups, a first reminder, and a second asset again.</p>
@@ -4836,6 +5248,46 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       <div class="reset-row">
         <button class="btn danger secondary" data-action="reset-data">Delete all local data</button>
         <span class="app-version muted small" aria-label="Rig Log version ${esc(APP_VERSION)}">V ${esc(APP_VERSION)}</span>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- version and updates ---------------- */
+  // True when a form on screen has typing that is not saved yet. The updater never reloads over that.
+  function formIsDirty() {
+    const forms = document.querySelectorAll("#main form");
+    for (const f of forms) {
+      for (const el of f.elements) {
+        const t = (el.type || "").toLowerCase();
+        if (!el.name || t === "submit" || t === "button" || t === "hidden" || t === "reset") continue;
+        if (t === "checkbox" || t === "radio") { if (el.checked !== el.defaultChecked) return true; }
+        else if (t === "file") { if (el.files && el.files.length) return true; }
+        else if (el.tagName === "SELECT") { if (Array.prototype.some.call(el.options, (o) => o.selected !== o.defaultSelected)) return true; }
+        else if (el.value !== el.defaultValue) return true;
+      }
+    }
+    return false;
+  }
+  function updateStatusText(s) {
+    if (!s || !s.supported) return "Updates apply when you replace this file with the newest rig-log.html from GetRigLog.com.";
+    if (s.state === "ready") return "A new version is ready. Tap Update to switch to it.";
+    if (s.state === "checking") return "Checking\u2026";
+    if (s.state === "offline") return "You're offline. Rig Log checks again when you're back online.";
+    if (s.state === "error") return "Could not check just now. It tries again on its own.";
+    const t = s.lastChecked ? " Last checked " + new Date(s.lastChecked).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "." : "";
+    return s.state === "uptodate" ? "You have the latest version." + t : "Rig Log checks for updates when you open it and about once an hour.";
+  }
+  function updatesCard() {
+    const s = Updates ? Updates.status() : { supported: false };
+    const ready = s.state === "ready";
+    return `<div class="card" id="version-card">
+      <h2>Version and check for updates</h2>
+      <div class="row"><div><div class="strong">Rig Log v${esc(APP_VERSION)}</div>
+        <div class="muted small" id="update-status">${esc(updateStatusText(s))}</div></div></div>
+      <div class="btn-row">
+        ${ready ? `<button class="btn small" data-action="apply-update">Update now</button>` : ""}
+        <button class="btn small secondary" data-action="check-update">Check for updates</button>
+        <button class="btn small secondary" data-action="whats-new">What's new</button>
       </div>
     </div>`;
   }
@@ -5481,6 +5933,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     let data;
     try { data = JSON.parse(text); } catch (e) { return { error: "That file is not valid JSON." }; }
     if (!data || !Array.isArray(data.equipment)) return { error: "That backup is missing equipment data." };
+    if (Migrate) {
+      const m = Migrate.migrate(data); // backups made by older versions are brought up to date
+      if (m.ran.length) data = m.data;
+    }
     return { data };
   }
   // Write inlined photos/docs into the file store. In merge mode, never overwrite a
@@ -6032,6 +6488,19 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         go("#/equipment/" + e.id + "/edit");
         break;
       }
+      case "check-update": {
+        if (!Updates) break;
+        const s = await Updates.check("manual");
+        if (s.state === "uptodate") toast("You have the latest version (v" + APP_VERSION + ").");
+        else if (s.state === "ready") toast("A new version is ready. Tap Update.");
+        else toast(updateStatusText(s), 4000);
+        break;
+      }
+      case "apply-update": { if (Updates) Updates.applyUpdate(); break; }
+      case "whats-new": {
+        if (!Updates || !(await Updates.showWhatsNew())) toast("No release notes to show right now.");
+        break;
+      }
       case "ob-restart": {
         obReset();
         obSet({ restartedAt: Date.now() });
@@ -6314,6 +6783,21 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   };
 
   async function boot() {
+    if (Updates) {
+      // Start update checks first so a slow storage open can never keep the app from updating.
+      Updates.init({ version: APP_VERSION, isFormDirty: formIsDirty });
+      Updates.onChange((s) => {
+        const el = document.getElementById("update-status");
+        if (el) el.textContent = updateStatusText(s);
+        const row = document.querySelector("#version-card .btn-row");
+        if (row && s.state === "ready" && !row.querySelector('[data-action="apply-update"]')) {
+          // Add the button in place; re-drawing the page could wipe something typed on this screen.
+          const b = document.createElement("button");
+          b.className = "btn small"; b.setAttribute("data-action", "apply-update"); b.textContent = "Update now";
+          row.insertBefore(b, row.firstChild);
+        }
+      });
+    }
     idb = await openDB();
     await load();
     applyTheme();
@@ -6324,6 +6808,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     try { await migrateInlineFiles(); } catch (e) { console.error(e); }
     requestPersistentStorage();
     render();
+    if (Updates) {
+      const hasData = state.equipment.length + state.services.length + state.reminders.length + state.tasks.length + state.fuel.length > 0 || !!localStorage.getItem(OB_KEY);
+      Updates.maybeShowWhatsNew({ hasData }).catch(() => {});
+    }
     await maybeConsumePartnerShare();
     await maybeReverify();
     render();
@@ -6373,17 +6861,6 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   });
   window.addEventListener("appinstalled", () => { deferredInstall = null; if (document.getElementById("main")) render(); });
 
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !window.RIG_LOG_SINGLE) {
-    var swUrl = new URL("sw.js", document.baseURI);
-    var swScope = new URL("./", document.baseURI).href;
-    var hadController = !!navigator.serviceWorker.controller, reloaded = false;
-    navigator.serviceWorker.addEventListener("controllerchange", function () {
-      if (hadController && !reloaded) { reloaded = true; location.reload(); }
-    });
-    navigator.serviceWorker.register(swUrl.href, { scope: swScope, updateViaCache: "none" })
-      .then(function (reg) { reg.update().catch(function () {}); })
-      .catch(function () {});
-  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();

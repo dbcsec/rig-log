@@ -5,6 +5,9 @@ const ASSETS = [
   "./index.html",
   "./css/app.css",
   "./js/config.js",
+  "./js/migrate.js",
+  "./js/updates.js",
+  "./changelog.json",
   "./js/license.js",
   "./js/commerce.js",
   "./js/export.js",
@@ -22,8 +25,18 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())
+    // No skipWaiting() here on purpose. A new version downloads quietly and waits; the app shows
+    // "A new version of Rig Log is ready" and only switches over when the person taps Update (the
+    // page then sends SKIP_WAITING), so an update can never yank the app out from under someone
+    // who is typing. If they never tap, it takes over once every Rig Log window has been closed.
+    caches.open(CACHE).then((cache) => cache.addAll(ASSETS.map((u) => new Request(u, { cache: "reload" }))))
   );
+});
+
+self.addEventListener("message", (event) => {
+  const d = event.data || {};
+  if (d.type === "SKIP_WAITING") self.skipWaiting();
+  else if (d.type === "GET_VERSION" && event.ports && event.ports[0]) event.ports[0].postMessage({ cache: CACHE });
 });
 
 const SHARE_TARGET_CACHE = "rig-log-share-target";
@@ -68,7 +81,7 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE).then((cache) => cache.put(req, copy));
       }
       return res;
-    }).catch(() => caches.match(req).then((c) => c || caches.match("./index.html")))
+    }).catch(() => caches.open(CACHE).then((cache) => cache.match(req).then((c) => c || cache.match("./index.html"))))
   );
 });
 

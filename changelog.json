@@ -1,0 +1,27 @@
+{
+  "entries": [
+    {
+      "version": "1.2.18",
+      "date": "2026-12-04",
+      "bullets": [
+        "Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.",
+        "A reminder in the app before a Solo or Pro free trial ends.",
+        "You can restart the setup guide any time from Settings."
+      ]
+    },
+    {
+      "version": "1.2.17",
+      "date": "2026-12-03",
+      "bullets": [
+        "Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."
+      ]
+    },
+    {
+      "version": "1.2.16",
+      "date": "2026-12-03",
+      "bullets": [
+        "Share and QR links now point to GetRigLog.com."
+      ]
+    }
+  ]
+}
