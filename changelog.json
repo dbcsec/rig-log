@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "version": "1.2.20",
+      "date": "2026-12-05",
+      "bullets": [
+        "Cloud backup for Solo, Pro and Fleet: your log is encrypted on your phone and backed up automatically. The server only ever stores scrambled data.",
+        "Got a new phone? Open Rig Log, go to Settings, Cloud backup, and paste your recovery code (or scan its QR code) to get everything back, photos included.",
+        "Save your recovery code when Rig Log asks. It's the only key to your backup."
+      ]
+    },
+    {
       "version": "1.2.19",
       "date": "2026-12-05",
       "bullets": [
