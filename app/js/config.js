@@ -88,7 +88,7 @@
       graceDays: 14,
     },
     // Public address of the app. GitHub Pages serves the app at this custom domain (CNAME file).
-    publicUrl: "https://www.getriglog.com/",
+    publicUrl: "https://www.getriglog.com/app/",
     publicLabel: "GetRigLog.com",
   };
   root.RIG_CONFIG.publicAppUrl = function publicAppUrl() {

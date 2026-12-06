@@ -2,16 +2,18 @@
 /**
  * Bundle the app into one HTML file (all CSS/JS inline, icons as data URIs, no CDNs).
  * Usage: node tools/build-single.js
- * Writes ../rig-log.html
+ * Writes rig-log.html at the site root (next to app/)
  */
 "use strict";
 const fs = require("fs");
 const path = require("path");
 
 const root = path.join(__dirname, "..");
-const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+// The app's files live in app/ (served at /app/); the single file is written to the site root.
+const appDir = fs.existsSync(path.join(root, "app", "index.html")) ? path.join(root, "app") : root;
+const read = (p) => fs.readFileSync(path.join(appDir, p), "utf8");
 const b64 = (p, mime) => {
-  const buf = fs.readFileSync(path.join(root, p));
+  const buf = fs.readFileSync(path.join(appDir, p));
   return `data:${mime};base64,${buf.toString("base64")}`;
 };
 

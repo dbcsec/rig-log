@@ -24,6 +24,7 @@
   let lastCheckAt = 0;
   let checking = null;
   let swCache = "";
+  let ownSwUrl = "";
   const st = { state: "idle", lastChecked: 0, message: "" };
   const listeners = [];
 
@@ -106,7 +107,7 @@
   function doReload() {
     if (reloading) return;
     const last = Number(ssGet(RELOAD_KEY)) || 0;
-    if (Date.now() - last < RELOAD_GUARD) { setState("ready", "Already reloaded a moment ago, so not reloading again."); return; }
+    if (Date.now() - last < RELOAD_GUARD) return; // just reloaded: never reload twice in a row (loop guard)
     reloading = true;
     ssSet(RELOAD_KEY, String(Date.now()));
     location.reload();
@@ -120,6 +121,10 @@
 
   function onControllerChange() {
     if (!hadController) return;       // first install: the worker just took control, nothing to reload
+    // Only our own worker (/app/sw.js) means "a new version took over". The old root worker, or the root
+    // forwarder worker, changing hands is housekeeping from the move to /app/ and needs no reload.
+    const c = navigator.serviceWorker.controller;
+    if (!c || c.scriptURL !== ownSwUrl) return;
     if (reloading) return;
     if (requested || !formDirty()) { doReload(); return; }
     // Another window updated the app while this one has unsaved typing: wait until it is safe.
@@ -250,9 +255,12 @@
     opts = o || {};
     supported = "serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !root.RIG_LOG_SINGLE;
     if (!supported) { setState("unsupported"); return; }
-    hadController = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
     const swUrl = new URL("sw.js", document.baseURI);
+    ownSwUrl = swUrl.href;
+    // "Had a controller" means controlled by this app's own worker. A page still controlled by the old
+    // root-scope worker (from before the move to /app/) has nothing of ours to swap, so no reload.
+    hadController = !!(navigator.serviceWorker.controller && navigator.serviceWorker.controller.scriptURL === ownSwUrl);
+    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
     const scope = new URL("./", document.baseURI).href;
     navigator.serviceWorker.register(swUrl.href, { scope, updateViaCache: "none" }).then((r) => {
       reg = r;
