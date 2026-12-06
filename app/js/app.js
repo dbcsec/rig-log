@@ -2464,6 +2464,10 @@
       </div>
     </div>
     ${updatesCard()}
+    ${CONFIG && CONFIG.supportEmail ? `<div class="card">
+      <h2>Help</h2>
+      <p class="small muted">Questions or a problem? Email <a href="mailto:${esc(CONFIG.supportEmail)}">${esc(CONFIG.supportEmail)}</a>.</p>
+    </div>` : ""}
     <div class="card">
       <h2>Setup guide</h2>
       <p class="small muted">Walk through adding recent fill-ups, a first reminder, and a second asset again.</p>

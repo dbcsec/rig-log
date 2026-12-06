@@ -276,6 +276,34 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .feature-solo .feature-copy { max-width: 28em; margin: 0 auto; }
 .feature-solo p { margin-left: auto; margin-right: auto; }
 
+.feature.has-gallery {
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+.device-gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 12px;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  justify-items: center;
+}
+.device-gallery .shot {
+  width: 100%;
+  max-width: 280px;
+  margin: 0;
+}
+.device-gallery .shot .device { width: 100%; }
+.device-gallery figcaption {
+  margin-top: 8px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  padding: 0 2px;
+}
+
 /* ----- pricing ----- */
 
 .pricing {
@@ -440,6 +468,15 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   .feature.flip .feature-media { order: 1; }
   .feature-media { width: min(100%, 300px); }
   .feature-media.wide { max-width: none; }
+  .feature.has-gallery {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .device-gallery {
+    max-width: 920px;
+    gap: 28px 24px;
+  }
+  .device-gallery .shot { max-width: 280px; }
   .plan-grid { grid-template-columns: 1fr 1fr; }
   .steps { grid-template-columns: 1fr 1fr; }
   .site-footer .wrap {
