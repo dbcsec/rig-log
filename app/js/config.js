@@ -22,8 +22,8 @@
         assets: 4,
         features: [
           "Up to 4 equipment assets",
-          "Fuel and MPG logging, maintenance, reminders, and backup",
-          "Works offline, plus one-tap partner share",
+          "Cloud backup, encrypted on your phone",
+          "One-tap partner share",
           "No Phone Sync",
         ],
         price: { yearly: 34.95 },

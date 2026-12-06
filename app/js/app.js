@@ -459,6 +459,11 @@
     const cap = limits().assets;
     return n < cap;
   }
+  // Which plans lift the asset cap for the plan the person is on now (Free: Solo or Pro; Solo: Pro or Fleet; Pro: Fleet).
+  function morePlansLabel() {
+    const t = currentTier();
+    return t === "pro" ? "Fleet" : t === "solo" ? "Pro or Fleet" : "Solo or Pro";
+  }
   function fleetOn() { return !!limits().team; }
   function tierRank(t) {
     const x = String(t || "free").toLowerCase();
@@ -1280,7 +1285,7 @@
     const picks = NUDGE_PICKS.map((p) => `<button type="button" class="nudge-pick" data-action="ob-add-asset" data-category="${esc(p.category)}" data-name="${esc(p.name)}" aria-label="Add ${esc(p.name)}">
         <span class="nudge-name">${esc(p.name)}</span><span class="nudge-sub">${esc(p.sub)}</span></button>`).join("");
     const capNote = atCap
-      ? `<p class="help nudge-note">${esc(lim.label)} covers ${plural(lim.assets, "asset")}. Solo or Pro adds more${tw.trial ? ", with a " + esc(tw.trial) + " free trial" : ""}${tw.refund ? " and a " + esc(tw.refund) + " money-back guarantee" : ""}.</p>`
+      ? `<p class="help nudge-note">${esc(lim.label)} covers ${plural(lim.assets, "asset")}. ${esc(morePlansLabel())} adds more${tw.trial ? ", with a " + esc(tw.trial) + " free trial" : ""}${tw.refund ? " and a " + esc(tw.refund) + " money-back guarantee" : ""}.</p>`
       : "";
     return `<div class="card nudge-card" data-nudge="${esc(where)}">
       <div class="row"><h2 style="margin:0">Add a second asset</h2>${hide}</div>
@@ -2392,7 +2397,7 @@
         if (offered.some((plan) => !Commerce.checkoutConfigured(key, plan))) {
           buys += `<p class="help">Checkout links are placeholders until you add your Gumroad URLs in js/config.js. See GUMROAD.md.</p>`;
         }
-      } else if (key === "solo") {
+      } else if (key === "solo" && tierRank(current) < tierRank("pro")) {
         buys = soloNote;
       }
       const tag = budget && !isCur ? `<span class="badge budget">Budget</span>` : "";
@@ -3735,7 +3740,7 @@
         if (!canAddEquipment()) {
           // Existing upgrade path: the same Upgrade screen (plans show the trial and money-back guarantee).
           const lim = limits();
-          toast(lim.label + " covers " + plural(lim.assets, "asset") + ". Solo or Pro adds your " + name.toLowerCase() + ".", 5000);
+          toast(lim.label + " covers " + plural(lim.assets, "asset") + ". " + morePlansLabel() + " adds your " + name.toLowerCase() + ".", 5000);
           go("#/upgrade");
           break;
         }

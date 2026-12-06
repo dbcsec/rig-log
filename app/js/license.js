@@ -28,11 +28,5 @@
     return { tier: "free", assets: 1, team: false, qr: false, reports: false, label: "Free" };
   }
 
-  async function purchaseLicense(tier, ctx) {
-    void ctx;
-    void tier;
-    return { ok: false, status: "coming-soon" };
-  }
-
-  return { limits, normalize, looksLikeCode, purchaseLicense };
+  return { limits, normalize, looksLikeCode };
 });
