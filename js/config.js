@@ -72,6 +72,9 @@
     },
     // Phone Sync (Pro) / Global Sync (Fleet), end-to-end encrypted. The server only ever stores ciphertext. Set enabled:false to hide it.
     sync: { enabled: true, url: "https://rig-log-sync.dbcsec.workers.dev" },
+    // Cloud backup (encrypted on the phone, stored on the same server as ciphertext only). Paid plans only.
+    // autoOn: switch it on automatically for paid plans (the person is then asked to save their recovery code).
+    backup: { enabled: true, autoOn: true, tiers: ["solo", "pro", "fleet"] },
     // Unlock codes are verified by this server endpoint (signing secret lives only on the server).
     unlock: { url: "https://rig-log-unlock.dbcsec.workers.dev/verify" },
     gumroad: {

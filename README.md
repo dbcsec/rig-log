@@ -1,6 +1,6 @@
 # Rig Log
 
-A standalone, offline-friendly maintenance tracker for an RV and the vehicles around it. Your records stay on your device unless you turn on Phone Sync (Pro) or Global Sync (Fleet). There is no account to create.
+A standalone, offline-friendly maintenance tracker for an RV and the vehicles around it. Your records stay on your device unless you turn on Phone Sync (Pro) or Global Sync (Fleet), or use cloud backup (Solo, Pro and Fleet), which is encrypted on your phone so the server only stores scrambled data. There is no account to create: a recovery code restores your log on a new phone.
 
 **Open the app:** [GetRigLog.com](https://www.getriglog.com)
 

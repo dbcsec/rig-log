@@ -516,6 +516,7 @@
       if (!idb) { showSaveError(e); return false; }
     }
     try { if (window.RigSyncUI) window.RigSyncUI.changed(); } catch (e) { /* sync never blocks saving */ }
+    try { if (window.RigBackupUI) window.RigBackupUI.changed(); } catch (e) { /* backup never blocks saving */ }
     return true;
   }
   function snapshotState() { return JSON.stringify(state); }
@@ -1573,7 +1574,7 @@
       <a class="stat stat-link" href="#/tasks" aria-label="Open tasks: ${openTasks}. Open tasks"><div class="lbl">Open tasks</div><div class="val">${openTasks}</div><div class="sub">On the work queue</div></a>
       <a class="stat stat-link" href="#/equipment" aria-label="Equipment: ${state.equipment.length}. Open equipment"><div class="lbl">Equipment</div><div class="val">${state.equipment.length}</div><div class="sub">${lim.assets === Infinity ? "Unlimited plan" : `of ${lim.assets} on ${lim.label}`}</div></a>
     </div>`;
-    let body = licBanner + trialBanner() + installCard("banner");
+    let body = licBanner + trialBanner() + (window.RigBackupUI ? window.RigBackupUI.homeNotice() : "") + installCard("banner");
     if (!state.equipment.length) {
       // First visit: a clean welcome instead of empty charts and zeros.
       body += `<div class="card welcome">
@@ -2434,6 +2435,7 @@
         <button class="btn small secondary" data-action="toggle-notify">${state.settings.notifyEnabled ? "On" : "Off"}</button></div>
     </div>
     ${window.RigSyncUI ? window.RigSyncUI.card() : ""}
+    ${window.RigBackupUI ? window.RigBackupUI.card() : ""}
     <div class="card">
       <h2>Backup</h2>
       <p class="small muted">${n} records on this device.</p>
@@ -3208,6 +3210,35 @@
       added++;
     }
     return { list, added };
+  }
+
+  // Replace everything on this phone with a restored cloud backup. `files` (id -> Blob) are written first;
+  // file entries whose contents aren't available are dropped. Returns { ok, dropped }.
+  async function replaceAllData(data, files) {
+    if (!data || typeof data !== "object" || !Array.isArray(data.equipment)) return { ok: false };
+    if (Migrate) { const m = Migrate.migrate(data); if (m.ran.length) data = m.data; }
+    const snap = snapshotState();
+    const oldIds = new Set(allFileIds());
+    const written = [];
+    try {
+      for (const [id, blob] of (files || new Map())) { await filePut(id, blob); written.push(id); }
+    } catch (err) { await deleteFiles(written.filter((id) => !oldIds.has(id))); showSaveError(err); return { ok: false }; }
+    const base = emptyState();
+    const next = Object.assign(base, data);
+    next.settings = Object.assign(base.settings, data.settings || {});
+    next.settings.license = Object.assign(base.settings.license, (data.settings || {}).license || {});
+    next.settings.team = Array.isArray(next.settings.team) ? next.settings.team.slice(0, 4) : [];
+    ["equipment", "services", "reminders", "tasks", "fuel"].forEach((k) => { if (!Array.isArray(next[k])) next[k] = []; });
+    cleanReminderDates(next);
+    let dropped = 0;
+    try { dropped = await hydrateIncomingFiles(next.equipment.concat(next.services), [], { avoidIds: new Set() }); }
+    catch (err) { await deleteFiles(written.filter((id) => !oldIds.has(id))); showSaveError(err); return { ok: false }; }
+    state = next;
+    if (!(await commit(snap))) { await deleteFiles(written.filter((id) => !oldIds.has(id))); return { ok: false }; }
+    const keep = new Set(allFileIds());
+    await deleteFiles([...oldIds].filter((id) => !keep.has(id)));
+    applyTheme();
+    return { ok: true, dropped };
   }
 
   async function importJSONFile(file, opts) {
@@ -4028,6 +4059,12 @@
     try {
       if (window.RigSyncUI) await window.RigSyncUI.init({ getState: () => state, save, render, toast, tier: currentTier, QR, confirm: (m) => window.confirm(m),
         idbGet: (k) => idbGet(k), idbSet: (k, v) => idbSet(k, v), hasStorage: () => !!idb, baseUrl: document.baseURI });
+    } catch (e) { console.error(e); }
+    try {
+      if (window.RigBackupUI) await window.RigBackupUI.init({ getState: () => state, render, toast, tier: currentTier, QR, confirm: (m) => window.confirm(m),
+        idbGet: (k) => idbGet(k), idbSet: (k, v) => idbSet(k, v), hasStorage: () => !!idb, baseUrl: document.baseURI,
+        getFileBlob, applyRestore: replaceAllData, appVersion: APP_VERSION,
+        hasData: () => state.equipment.length + state.services.length + state.reminders.length + state.tasks.length + state.fuel.length > 0 });
     } catch (e) { console.error(e); }
     try { await migrateInlineFiles(); } catch (e) { console.error(e); }
     requestPersistentStorage();

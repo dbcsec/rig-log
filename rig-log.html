@@ -1016,6 +1016,9 @@ window.RIG_CHANGELOG = {"entries":[{"version":"1.2.19","date":"2026-12-05","bull
     },
     // Phone Sync (Pro) / Global Sync (Fleet), end-to-end encrypted. The server only ever stores ciphertext. Set enabled:false to hide it.
     sync: { enabled: true, url: "https://rig-log-sync.dbcsec.workers.dev" },
+    // Cloud backup (encrypted on the phone, stored on the same server as ciphertext only). Paid plans only.
+    // autoOn: switch it on automatically for paid plans (the person is then asked to save their recovery code).
+    backup: { enabled: true, autoOn: true, tiers: ["solo", "pro", "fleet"] },
     // Unlock codes are verified by this server endpoint (signing secret lives only on the server).
     unlock: { url: "https://rig-log-unlock.dbcsec.workers.dev/verify" },
     gumroad: {
@@ -2774,6 +2777,392 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 
+/* Rig Log cloud backup: an end-to-end encrypted copy of the whole log, kept up to date automatically.
+   - Encrypted on the phone with the same AES-GCM scheme as Phone Sync (js/sync.js). The server
+     (rig-log-sync Worker) only ever stores scrambled data; the key lives in the recovery code.
+   - The latest copy is written to one of two slots (A/B) and a small manifest is updated last, so an
+     interrupted upload never damages the previous good backup.
+   - Restore on a new phone with the recovery code (or by scanning its QR code).
+   Works in the browser and in Node (tests). No dependencies besides RigSync. */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.RigBackup = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function (root) {
+  const PREFIX = "RIGBAK1";
+  const MANIFEST = "backup-manifest-v1";
+  const CHUNK = 90000;          // ciphertext chars per server record (server max 96K)
+  const PER_PUSH = 24;          // records per request (stays under the 3 MB request cap)
+  const MAX_FILE = 1300000;     // photos/documents up to ~1.3 MB are backed up (server max 2 MB sealed)
+  const FILES_PER_RUN = 6;
+  const enc = new TextEncoder();
+  const S = () => root.RigSync;
+  const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const randHex = (n) => hex(globalThis.crypto.getRandomValues(new Uint8Array(n)));
+  const sha = async (s) => hex(await globalThis.crypto.subtle.digest("SHA-256", enc.encode(s)));
+  const pad = (n) => String(n).padStart(4, "0");
+
+  function parseCode(text) {
+    const m = String(text || "").trim().replace(/^.*#\/restore\//, "").replace(/\s+/g, "").split(".");
+    if (m.length !== 4 || m[0] !== PREFIX) return null;
+    if (!/^[0-9a-f]{32}$/.test(m[1]) || !/^[A-Za-z0-9_-]{20,24}$/.test(m[2]) || !/^[A-Za-z0-9_-]{43}$/.test(m[3])) return null;
+    return { syncId: m[1], token: m[2], key: m[3] };
+  }
+  const codeOf = (c) => [PREFIX, c.syncId, c.token, c.key].join(".");
+
+  async function blobToB64(blob) {
+    const u = new Uint8Array(await blob.arrayBuffer());
+    let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function b64ToBlob(b64, type) {
+    const bin = atob(b64); const u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type: type || "application/octet-stream" });
+  }
+  function fileMetas(state) {
+    const out = [];
+    (state.equipment || []).concat(state.services || []).forEach((o) => {
+      ((o && o.photos) || []).concat((o && o.documents) || []).forEach((m) => { if (m && m.id) out.push(m); });
+    });
+    return out;
+  }
+
+  /* opts: { base, store: {get,set,del}, fetch?, now? } */
+  function create(opts) {
+    const base = String(opts.base || "").replace(/\/+$/, "");
+    const fetchFn = opts.fetch || globalThis.fetch.bind(globalThis);
+    const store = opts.store;
+    const now = opts.now || (() => Date.now());
+    let cfg = null, k = null;
+
+    async function call(c, route, body) {
+      const r = await fetchFn(base + "/v1/" + route, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + c.token },
+        body: JSON.stringify(Object.assign({ syncId: c.syncId, deviceId: c.deviceId }, body || {})),
+      });
+      let j = null; try { j = await r.json(); } catch (e) { /* ignore */ }
+      if (!r.ok || !j || !j.ok) { const e = new Error((j && j.error) || ("HTTP " + r.status)); e.status = r.status; throw e; }
+      return j;
+    }
+    async function load() {
+      if (cfg) return cfg;
+      cfg = (await store.get("config")) || null;
+      if (cfg) k = await S()._keys(cfg.key);
+      return cfg;
+    }
+    async function persist() { await store.set("config", cfg); }
+
+    async function enable() {
+      await load();
+      if (cfg) return cfg;
+      const p = S().newPairing();
+      const c = { syncId: p.syncId, token: p.token, key: p.key, deviceId: randHex(8), slot: "B", lastHash: "", lastAt: 0, files: {}, codeSaved: false, createdAt: now() };
+      await call(c, "create", { authHash: await sha(p.token), maxDevices: 4, kind: "backup" });
+      cfg = c; k = await S()._keys(c.key);
+      await persist();
+      return cfg;
+    }
+    async function code() { await load(); return cfg ? codeOf(cfg) : null; }
+    async function markCodeSaved() { await load(); if (cfg) { cfg.codeSaved = true; await persist(); } }
+
+    /* Upload a fresh copy if the log changed since the last upload (or force). Returns {uploaded, files, skipped}. */
+    async function backup(state, o) {
+      o = o || {};
+      await load();
+      if (!cfg) throw new Error("backup is off");
+      const out = { uploaded: false, files: 0, skippedFiles: 0 };
+      const json = JSON.stringify(state);
+      const h = await sha(json);
+      if (o.force || h !== cfg.lastHash) {
+        const at = now();
+        const sid = randHex(8);
+        const sealed = await S()._seal(k, cfg.syncId, { v: 1, sid, at, app: o.appVersion || "", state });
+        const slot = cfg.slot === "A" ? "B" : "A";
+        const items = [];
+        for (let i = 0, n = 0; i < sealed.length; i += CHUNK, n++) items.push({ k: "backup-" + slot + "-chunk-" + pad(n), ct: sealed.slice(i, i + CHUNK) });
+        for (let i = 0; i < items.length; i += PER_PUSH) {
+          const j = await call(cfg, "push", { items: items.slice(i, i + PER_PUSH) });
+          if (j.rejected && j.rejected.length) { const e = new Error("The backup is too big for the cloud space."); e.code = "full"; throw e; }
+        }
+        const man = await S()._seal(k, cfg.syncId, { slot, n: items.length, sid, at, len: sealed.length, hash: await sha(sealed) });
+        const j = await call(cfg, "push", { items: [{ k: MANIFEST, ct: man }] });
+        if (j.rejected && j.rejected.length) throw new Error("Could not save the backup manifest.");
+        cfg.slot = slot; cfg.lastHash = h; cfg.lastAt = at;
+        await persist();
+        out.uploaded = true;
+      }
+      // Photos and documents: each one is uploaded once (they never change once added).
+      if (o.getFile) {
+        let done = 0;
+        for (const m of fileMetas(state)) {
+          if (cfg.files[m.id] || done >= FILES_PER_RUN) continue;
+          let blob = null; try { blob = await o.getFile(m.id); } catch (e) { blob = null; }
+          if (!blob) continue;
+          if (blob.size > MAX_FILE) { cfg.files[m.id] = "big"; out.skippedFiles++; continue; }
+          const ct = await S()._seal(k, cfg.syncId, { id: m.id, type: blob.type || m.type || "", data: await blobToB64(blob) });
+          try { await call(cfg, "putfile", { k: await S()._recordKey(k, "file", m.id), ct }); }
+          catch (e) { if (e.status === 413) { out.full = true; break; } throw e; }
+          cfg.files[m.id] = 1; done++; out.files++;
+        }
+        if (done || out.skippedFiles) await persist();
+      }
+      return out;
+    }
+
+    /* Restore: returns { state, at, app, files: Map(id -> Blob), missingFiles } and keeps backing up into the same backup. */
+    async function restore(text, o) {
+      o = o || {};
+      const p = parseCode(text);
+      if (!p) throw new Error("That recovery code isn't right. Check it and try again.");
+      const c = { syncId: p.syncId, token: p.token, key: p.key, deviceId: randHex(8), slot: "B", lastHash: "", lastAt: 0, files: {}, codeSaved: true, createdAt: now() };
+      const kk = await S()._keys(c.key);
+      try { await call(c, "join"); } catch (e) {
+        if (e.status === 401 || e.status === 404) throw new Error("No backup was found for that recovery code.");
+        throw new Error("Couldn't reach the backup server. Check your connection and try again.");
+      }
+      const recs = new Map();
+      let since = 0, more = true;
+      while (more) {
+        const j = await call(c, "pull", { since });
+        j.items.forEach((it) => recs.set(it.k, it.ct));
+        since = Math.max(since, ...j.items.map((i) => i.seq), 0);
+        more = !!j.more && j.items.length > 0;
+      }
+      if (!recs.has(MANIFEST)) throw new Error("That backup is empty. Nothing was changed on this phone.");
+      let man;
+      try { man = await S()._open(kk, c.syncId, recs.get(MANIFEST)); } catch (e) { throw new Error("That recovery code can't unlock this backup."); }
+      let sealed = "";
+      for (let i = 0; i < man.n; i++) {
+        const part = recs.get("backup-" + man.slot + "-chunk-" + pad(i));
+        if (typeof part !== "string") throw new Error("The backup is incomplete. Try again in a minute.");
+        sealed += part;
+      }
+      if (sealed.length !== man.len || (await sha(sealed)) !== man.hash) throw new Error("The backup is incomplete. Try again in a minute.");
+      const snap = await S()._open(kk, c.syncId, sealed);
+      if (!snap || snap.sid !== man.sid || !snap.state) throw new Error("That backup could not be read.");
+      const files = new Map(); let missing = 0;
+      for (const m of fileMetas(snap.state)) {
+        try {
+          const j = await call(c, "getfile", { k: await S()._recordKey(kk, "file", m.id) });
+          const f = await S()._open(kk, c.syncId, j.ct);
+          files.set(m.id, b64ToBlob(f.data, f.type || m.type));
+          c.files[m.id] = 1;
+        } catch (e) { missing++; }
+      }
+      c.slot = man.slot;
+      if (o.commit !== false) { cfg = c; k = kk; await persist(); }
+      return { state: snap.state, at: snap.at, app: snap.app, files, missingFiles: missing, adopt: async (restoredJson) => { cfg = c; k = kk; c.lastHash = restoredJson ? await sha(restoredJson) : ""; await persist(); } };
+    }
+
+    async function turnOff() {          // stop backing up on this phone; the cloud copy is kept
+      await load(); if (!cfg) return;
+      try { await call(cfg, "unpair"); } catch (e) { /* offline: forget locally anyway */ }
+      await store.del("config"); cfg = null; k = null;
+    }
+    async function deleteBackup() {     // permanently delete the cloud copy
+      await load(); if (!cfg) return;
+      await call(cfg, "wipe", { confirm: "delete-everything" });
+      await store.del("config"); cfg = null; k = null;
+    }
+    async function info() { await load(); return cfg ? { on: true, lastAt: cfg.lastAt, codeSaved: !!cfg.codeSaved } : { on: false }; }
+
+    return { enable, backup, restore, turnOff, deleteBackup, code, markCodeSaved, info, load, _cfg: () => cfg };
+  }
+
+  return { create, parseCode, PREFIX };
+});
+
+
+/* Rig Log cloud backup: settings card, recovery code (QR + copy), restore, and the automatic backup loop.
+   Local-first: the app works the same if the backup server is unreachable. */
+(function (root) {
+  const KEY = "riglog-backup";
+  const OFF_KEY = "riglog-backup-off";   // the person switched backup off on this phone: don't turn it back on
+  let ctx = null, engine = null, info = { on: false }, busy = false, lastErr = "", lastOk = 0, showCode = false, pendingRestore = "", message = "", note = "";
+  let debounce = null;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const cfg = () => {
+    const c = root.RIG_CONFIG || {};
+    const b = c.backup || {}, s = c.sync || {};
+    return { enabled: b.enabled !== false && !!(b.url || s.url), url: b.url || s.url, autoOn: b.autoOn !== false, tiers: b.tiers || ["solo", "pro", "fleet"] };
+  };
+  const webOk = () => /^https?:$/.test(location.protocol);
+  const tier = () => String(ctx.tier() || "free").toLowerCase();
+  const allowed = () => cfg().tiers.includes(tier());
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* ignore */ } };
+
+  function store() {
+    return {
+      get: async (k) => (await ctx.idbGet(KEY + ":" + k)) || null,
+      set: async (k, v) => { await ctx.idbSet(KEY + ":" + k, v); },
+      del: async (k) => { await ctx.idbSet(KEY + ":" + k, null); },
+    };
+  }
+  function restoreLink(code) {
+    const base = (root.RIG_CONFIG && typeof root.RIG_CONFIG.publicAppUrl === "function") ? root.RIG_CONFIG.publicAppUrl() : (ctx.baseUrl || location.href);
+    return new URL("#/restore/" + code, base).href;
+  }
+  function ago(ts) {
+    if (!ts) return "not yet";
+    const s = Math.round((Date.now() - ts) / 1000);
+    return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 172800 ? Math.round(s / 3600) + " h ago" : new Date(ts).toLocaleDateString();
+  }
+
+  async function init(c) {
+    ctx = c;
+    const m = /^#\/restore\/(.+)$/.exec(location.hash || "");
+    if (m) {
+      pendingRestore = decodeURIComponent(m[1]);
+      history.replaceState(null, "", location.pathname + location.search + "#/settings");
+      setTimeout(() => { const el = document.getElementById("backup-card"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" }); }, 900);
+    }
+    if (!cfg().enabled || !root.RigBackup || !root.RigSync || !webOk() || !ctx.hasStorage()) return;
+    engine = root.RigBackup.create({ base: cfg().url, store: store() });
+    try { info = await engine.info(); lastOk = info.lastAt || 0; } catch (e) { info = { on: false }; }
+    const mo = new MutationObserver(drawQr);
+    mo.observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+    root.addEventListener("online", () => run());
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) run(); });
+    document.addEventListener("click", onClick);
+    setInterval(() => { if (!document.hidden) run(); }, 60000);
+    setTimeout(run, 2500);
+  }
+  function changed() { if (!engine) return; clearTimeout(debounce); debounce = setTimeout(run, 8000); }
+
+  async function run(o) {
+    if (!engine || busy) return;
+    if (!info.on) {
+      // Paid plans get backup switched on automatically (once), unless it was turned off on this phone.
+      if (!(o && o.enable) && !(allowed() && cfg().autoOn && !lsGet(OFF_KEY))) return;
+      if (!allowed()) return;
+    } else if (!allowed()) return;          // plan ended: keep the cloud copy, stop uploading
+    if (navigator.onLine === false) return;
+    busy = true;
+    const wasOn = info.on;
+    try {
+      if (!info.on) { await engine.enable(); info = await engine.info(); }
+      const r = await engine.backup(ctx.getState(), { getFile: ctx.getFileBlob, appVersion: ctx.appVersion, force: o && o.force });
+      lastErr = ""; lastOk = Date.now();
+      note = r.full ? "The cloud space is full, so some photos aren't backed up." : "";
+      info = await engine.info();
+      if (!wasOn) softRender();
+    } catch (e) {
+      lastErr = e && e.code === "full" ? "Your log is too big for the cloud backup space. Your log is safe on this phone."
+        : "Can't reach the backup server right now. Your log is safe on this phone and will back up when it's back.";
+    } finally { busy = false; softRender(); }
+  }
+  function softRender() {
+    const a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    if (/^#\/(settings)?$/.test(location.hash || "#/")) ctx.render();
+  }
+
+  function homeNotice() {
+    if (!engine || !info.on || info.codeSaved || !allowed()) return "";
+    return `<div class="banner info" role="status" data-backup-notice="1"><span class="grow"><strong>Cloud backup is on.</strong> Save your recovery code so you can get your log back on a new phone.</span>
+      <button class="btn small ghost" data-backup="goto-code">Save code</button></div>`;
+  }
+
+  function restoreBlock() {
+    return `<label class="field" style="margin-top:12px">Restoring on a new phone? Paste your recovery code
+        <textarea id="backup-restore-text" rows="2" placeholder="RIGBAK1...">${esc(pendingRestore)}</textarea></label>
+      <div class="btn-row"><button class="btn small secondary" data-backup="restore">Restore from backup</button></div>`;
+  }
+  function card() {
+    if (!ctx) return "";
+    const head = `<div class="card" id="backup-card"><h2>Cloud backup</h2>`;
+    if (!cfg().enabled) return "";
+    if (!engine) return head + `<p class="small muted">${webOk() ? "This browser isn't letting Rig Log keep data on this phone, so cloud backup is unavailable here." : "Cloud backup works in the installed app at GetRigLog.com, not in a saved copy of the file."}</p></div>`;
+    let h = head;
+    if (message) h += `<p class="small" role="status">${esc(message)}</p>`;
+    if (!info.on) {
+      if (!allowed()) {
+        h += `<p class="small muted">Solo, Pro and Fleet keep an encrypted copy of your log in the cloud, updated automatically, so a lost or broken phone doesn't cost you your records.</p>
+          <div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div>`;
+      } else {
+        h += `<p class="small muted">Keep an encrypted copy of your log in the cloud, updated automatically. Only you can unlock it, with your recovery code.</p>
+          <div class="btn-row"><button class="btn small" data-backup="on">Turn on backup</button></div>`;
+      }
+      return h + restoreBlock() + `</div>`;
+    }
+    h += `<p class="small"><strong>${allowed() ? "On." : "Paused."}</strong> ${allowed() ? "Last backed up " + esc(ago(lastOk || info.lastAt)) + (busy ? " · backing up\u2026" : "") + "." : "Your plan no longer includes cloud backup. Your last backup is kept, and you can still restore it."}</p>`;
+    h += `<p class="help">Encrypted on this phone before it's sent. The server only stores scrambled data.</p>`;
+    if (lastErr) h += `<p class="small" role="alert" style="color:var(--danger,#b91c1c)">${esc(lastErr)}</p>`;
+    if (note) h += `<p class="small muted">${esc(note)}</p>`;
+    if (!info.codeSaved) h += `<p class="small" style="color:var(--warn)"><strong>Save your recovery code.</strong> It's the only way to restore your log on a new phone. We can't recover it for you.</p>`;
+    h += `<div class="btn-row">${allowed() ? `<button class="btn small" data-backup="now">Back up now</button>` : ""}
+      <button class="btn small secondary" data-backup="code">${showCode ? "Hide" : "Show"} recovery code</button></div>`;
+    if (showCode) h += `<div id="backup-code-box" style="margin-top:12px"><p class="small muted">Save this somewhere safe that isn't this phone (a password manager, an email to yourself, or a photo of the QR code on another device). On a new phone: add Rig Log to the home screen from GetRigLog.com, open it, then paste this code under Settings \u2192 Cloud backup. Anyone with this code can read your log.</p>
+        <canvas data-backup-qr style="max-width:100%;background:#fff;border-radius:8px"></canvas>
+        <textarea id="backup-code-text" rows="3" readonly style="width:100%;margin-top:8px"></textarea>
+        <div class="btn-row"><button class="btn small secondary" data-backup="copy">Copy code</button>
+        ${info.codeSaved ? "" : `<button class="btn small" data-backup="saved">I saved it</button>`}</div></div>`;
+    h += `<div class="btn-row"><button class="btn small secondary" data-backup="off">Turn off on this phone</button>
+      <button class="btn small danger secondary" data-backup="delete">Delete cloud backup</button></div>`;
+    return h + restoreBlock() + `</div>`;
+  }
+
+  async function drawQr() {
+    const cv = document.querySelector("canvas[data-backup-qr]");
+    if (!cv || cv.dataset.done || !engine) return;
+    cv.dataset.done = "1";
+    const code = await engine.code(); if (!code) return;
+    try { ctx.QR.drawCanvas(restoreLink(code), { canvas: cv, scale: 3, margin: 3 }); } catch (e) { console.warn(e); }
+    const t = document.getElementById("backup-code-text"); if (t) t.value = code;
+  }
+
+  async function doRestore(text) {
+    const r = await engine.restore(text, { commit: false });
+    const when = r.at ? new Date(r.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "";
+    if (ctx.hasData() && !ctx.confirm("Replace everything on this phone with your backup" + (when ? " from " + when : "") + "?")) return false;
+    if (info.on) { try { await engine.turnOff(); } catch (e) { /* ignore */ } }
+    const applied = await ctx.applyRestore(r.state, r.files);
+    if (!applied || !applied.ok) throw new Error("Couldn't save the restored log on this phone. Free up some storage and try again.");
+    await r.adopt(JSON.stringify(ctx.getState()));
+    lsSet(OFF_KEY, null);
+    info = await engine.info(); lastOk = r.at || Date.now(); pendingRestore = ""; message = "";
+    const miss = r.missingFiles + (applied.dropped || 0);
+    ctx.toast("Your log is restored." + (miss ? " " + miss + " large photo(s) or file(s) weren't in the backup." : ""), miss ? 6000 : 3500);
+    ctx.render();
+    return true;
+  }
+
+  async function onClick(ev) {
+    const b = ev.target.closest && ev.target.closest("[data-backup]");
+    if (!b || !engine) return;
+    ev.preventDefault();
+    const act = b.dataset.backup;
+    b.disabled = true;
+    try {
+      if (act === "on") { lsSet(OFF_KEY, null); await run({ enable: true }); showCode = true; ctx.toast(lastErr ? "Couldn't turn on backup right now." : "Backup is on. Save your recovery code.", 4000); ctx.render(); }
+      else if (act === "now") { await run({ force: true }); ctx.toast(lastErr ? "Couldn't back up right now." : "Backed up.", 2200); }
+      else if (act === "code") { showCode = !showCode; ctx.render(); }
+      else if (act === "goto-code") { showCode = true; location.hash = "#/settings"; setTimeout(() => { const el = document.getElementById("backup-card"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" }); }, 300); }
+      else if (act === "copy") {
+        const t = document.getElementById("backup-code-text");
+        try { await navigator.clipboard.writeText(t.value); ctx.toast("Recovery code copied. Paste it somewhere safe."); } catch (e) { t.select(); ctx.toast("Select and copy the code."); }
+      } else if (act === "saved") { await engine.markCodeSaved(); info = await engine.info(); ctx.render(); }
+      else if (act === "off") {
+        if (!ctx.confirm("Turn off cloud backup on this phone? Your last backup stays in the cloud and can still be restored with your recovery code.")) return;
+        await engine.turnOff(); lsSet(OFF_KEY, "1"); info = { on: false }; showCode = false; lastErr = ""; ctx.toast("Backup is off on this phone."); ctx.render();
+      } else if (act === "delete") {
+        if (!ctx.confirm("Permanently delete your cloud backup? Your log stays on this phone, but the cloud copy can't be restored after this.")) return;
+        try { await engine.deleteBackup(); } catch (e) { ctx.toast("Couldn't reach the backup server, so nothing was deleted.", 4000); return; }
+        lsSet(OFF_KEY, "1"); info = { on: false }; showCode = false; ctx.toast("Cloud backup deleted."); ctx.render();
+      } else if (act === "restore") {
+        const text = (document.getElementById("backup-restore-text") || {}).value || "";
+        try { await doRestore(text); } catch (e) { message = e.message || "Couldn't restore."; ctx.render(); }
+      }
+    } finally { if (b.isConnected) b.disabled = false; }
+  }
+
+  root.RigBackupUI = { init, card, changed, run, homeNotice, _dbg: () => ({ busy, lastErr, lastOk, info, tier: ctx && tier() }) };
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+
 /* Rig Log — local-first RV-friendly maintenance tracker */
 (function () {
   const CONFIG = window.RIG_CONFIG;
@@ -3292,6 +3681,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       if (!idb) { showSaveError(e); return false; }
     }
     try { if (window.RigSyncUI) window.RigSyncUI.changed(); } catch (e) { /* sync never blocks saving */ }
+    try { if (window.RigBackupUI) window.RigBackupUI.changed(); } catch (e) { /* backup never blocks saving */ }
     return true;
   }
   function snapshotState() { return JSON.stringify(state); }
@@ -4349,7 +4739,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       <a class="stat stat-link" href="#/tasks" aria-label="Open tasks: ${openTasks}. Open tasks"><div class="lbl">Open tasks</div><div class="val">${openTasks}</div><div class="sub">On the work queue</div></a>
       <a class="stat stat-link" href="#/equipment" aria-label="Equipment: ${state.equipment.length}. Open equipment"><div class="lbl">Equipment</div><div class="val">${state.equipment.length}</div><div class="sub">${lim.assets === Infinity ? "Unlimited plan" : `of ${lim.assets} on ${lim.label}`}</div></a>
     </div>`;
-    let body = licBanner + trialBanner() + installCard("banner");
+    let body = licBanner + trialBanner() + (window.RigBackupUI ? window.RigBackupUI.homeNotice() : "") + installCard("banner");
     if (!state.equipment.length) {
       // First visit: a clean welcome instead of empty charts and zeros.
       body += `<div class="card welcome">
@@ -5210,6 +5600,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         <button class="btn small secondary" data-action="toggle-notify">${state.settings.notifyEnabled ? "On" : "Off"}</button></div>
     </div>
     ${window.RigSyncUI ? window.RigSyncUI.card() : ""}
+    ${window.RigBackupUI ? window.RigBackupUI.card() : ""}
     <div class="card">
       <h2>Backup</h2>
       <p class="small muted">${n} records on this device.</p>
@@ -5984,6 +6375,35 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       added++;
     }
     return { list, added };
+  }
+
+  // Replace everything on this phone with a restored cloud backup. `files` (id -> Blob) are written first;
+  // file entries whose contents aren't available are dropped. Returns { ok, dropped }.
+  async function replaceAllData(data, files) {
+    if (!data || typeof data !== "object" || !Array.isArray(data.equipment)) return { ok: false };
+    if (Migrate) { const m = Migrate.migrate(data); if (m.ran.length) data = m.data; }
+    const snap = snapshotState();
+    const oldIds = new Set(allFileIds());
+    const written = [];
+    try {
+      for (const [id, blob] of (files || new Map())) { await filePut(id, blob); written.push(id); }
+    } catch (err) { await deleteFiles(written.filter((id) => !oldIds.has(id))); showSaveError(err); return { ok: false }; }
+    const base = emptyState();
+    const next = Object.assign(base, data);
+    next.settings = Object.assign(base.settings, data.settings || {});
+    next.settings.license = Object.assign(base.settings.license, (data.settings || {}).license || {});
+    next.settings.team = Array.isArray(next.settings.team) ? next.settings.team.slice(0, 4) : [];
+    ["equipment", "services", "reminders", "tasks", "fuel"].forEach((k) => { if (!Array.isArray(next[k])) next[k] = []; });
+    cleanReminderDates(next);
+    let dropped = 0;
+    try { dropped = await hydrateIncomingFiles(next.equipment.concat(next.services), [], { avoidIds: new Set() }); }
+    catch (err) { await deleteFiles(written.filter((id) => !oldIds.has(id))); showSaveError(err); return { ok: false }; }
+    state = next;
+    if (!(await commit(snap))) { await deleteFiles(written.filter((id) => !oldIds.has(id))); return { ok: false }; }
+    const keep = new Set(allFileIds());
+    await deleteFiles([...oldIds].filter((id) => !keep.has(id)));
+    applyTheme();
+    return { ok: true, dropped };
   }
 
   async function importJSONFile(file, opts) {
@@ -6804,6 +7224,12 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     try {
       if (window.RigSyncUI) await window.RigSyncUI.init({ getState: () => state, save, render, toast, tier: currentTier, QR, confirm: (m) => window.confirm(m),
         idbGet: (k) => idbGet(k), idbSet: (k, v) => idbSet(k, v), hasStorage: () => !!idb, baseUrl: document.baseURI });
+    } catch (e) { console.error(e); }
+    try {
+      if (window.RigBackupUI) await window.RigBackupUI.init({ getState: () => state, render, toast, tier: currentTier, QR, confirm: (m) => window.confirm(m),
+        idbGet: (k) => idbGet(k), idbSet: (k, v) => idbSet(k, v), hasStorage: () => !!idb, baseUrl: document.baseURI,
+        getFileBlob, applyRestore: replaceAllData, appVersion: APP_VERSION,
+        hasData: () => state.equipment.length + state.services.length + state.reminders.length + state.tasks.length + state.fuel.length > 0 });
     } catch (e) { console.error(e); }
     try { await migrateInlineFiles(); } catch (e) { console.error(e); }
     requestPersistentStorage();
