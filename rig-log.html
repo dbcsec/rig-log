@@ -4663,7 +4663,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const lic = state.settings.license || {};
     const info = licenseInfo();
     const tier = String(info.tier || "free").toLowerCase();
-    if (tier !== "solo" && tier !== "pro") return null;
+    if (tier !== "solo" && tier !== "pro" && tier !== "fleet") return null; // every plan with a free trial gets the reminder
     if (lic.source !== "gumroad" || lic.revoked || lic.trialNoticeDismissed) return null;
     if (info.status !== "active" && info.status !== "grace") return null;
     const days = Number(((CONFIG.tiers || {})[tier] || {}).trialDays) || 0;
@@ -4677,13 +4677,15 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     }
     const showFrom = end - Math.min(2, days) * DAY_MS; // days 5 and 6 of a 7-day trial
     if (now < showFrom || now >= end) return null;
-    return { daysLeft: Math.max(1, Math.ceil((end - now) / DAY_MS)), endsAt: end };
+    return { daysLeft: Math.max(1, Math.ceil((end - now) / DAY_MS)), endsAt: end, tier };
   }
   function trialBanner() {
     const t = trialNotice();
     if (!t) return "";
     const refund = refundPhrase(CONFIG.refundDays);
-    const msg = "Your Rig Log trial renews in " + plural(t.daysLeft, "day") + ". Keep it, or cancel in Gumroad before then \u2014 and you're still covered by our " + (refund || "30-day") + " money-back guarantee.";
+    const plan = License.limits(t.tier).label;
+    // Cancelling a Gumroad membership ends the plan in Rig Log right away (the next license check sees the cancellation).
+    const msg = "Your Rig Log " + plan + " trial renews in " + plural(t.daysLeft, "day") + ". Keep it, or cancel in Gumroad before then. Cancelling ends " + plan + " access right away. You're still covered by our " + (refund || "30-day") + " money-back guarantee.";
     return `<div class="banner info trial-banner" role="status" data-trial-banner="1"><span class="grow">${esc(msg)}</span>
       <button class="btn small ghost" data-action="dismiss-trial" aria-label="Dismiss the trial reminder">Got it</button></div>`;
   }
