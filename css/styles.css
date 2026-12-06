@@ -229,7 +229,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 }
 
 /* ----- features ----- */
-.features { padding: 16px 0 8px; }
+.features { padding-top: 16px; padding-bottom: 8px; }
 .feature {
   display: grid;
   gap: 20px;
@@ -279,7 +279,8 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 /* ----- pricing ----- */
 
 .pricing {
-  padding: 48px 0 16px;
+  padding-top: 48px;
+  padding-bottom: 16px;
 }
 .pricing h2 {
   font-size: clamp(1.45rem, 3.5vw, 2rem);
@@ -328,7 +329,8 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 
 /* ----- install ----- */
 .install {
-  padding: 36px 0 16px;
+  padding-top: 36px;
+  padding-bottom: 16px;
 }
 .install h2 {
   font-size: clamp(1.45rem, 3.5vw, 2rem);
