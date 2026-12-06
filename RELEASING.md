@@ -47,15 +47,16 @@ retries next launch. A copy of the pre-migration data is kept in localStorage
 
 - The app is in `app/` and is served at `https://www.getriglog.com/app/`. Everything above (`app/js`, `app/sw.js`,
   `app/changelog.json`, ...) is relative to that folder. `rig-log.html` (the single-file download) stays at the site root.
-- The site root only holds the redirect page (`index.html`, sends `/` to `/app/` and keeps `?query` and `#route`),
-  `sw.js` (the **forwarder**, see below), and a copy of `manifest.json` (identical to `app/manifest.json`; the release check enforces it).
+- The site root holds the marketing landing page (`index.html`, plus `css/` and `assets/`), `sw.js` (the **forwarder**, see below),
+  a copy of `manifest.json` (identical to `app/manifest.json`; the release check enforces it), and `rig-log.html`.
 - The manifest `id` is `https://www.getriglog.com/` and must never change: it is what keeps the installed icon the same install.
   `start_url` and `scope` are `/app/`.
 - **Root `sw.js` is a forwarder, not the app worker.** Phones installed before v1.2.22 have a worker registered at `/sw.js`
   and their Home Screen icon opens `/index.html` (iOS never refreshes that). The forwarder takes over from the old worker,
   caches nothing, and sends those launches (also offline, and the old Share POST) to `/app/`. Do not delete or retire it
   until the roll-out has passed (see the plan below).
-- The root `index.html` is the redirect page until the landing page goes live (Phase 2).
+- The root `index.html` is the marketing landing page. Its “Open Rig Log” buttons and `var APP` point at `/app/`.
+  Ordinary visits stay on the landing page. Standalone Home Screen launches and `#/...` deep links are sent to `/app/`.
 
 ## Phase 2: putting the landing page at `/`
 

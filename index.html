@@ -2,17 +2,201 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rig Log — the offline maintenance tracker for RVers</title>
+  <meta name="description" content="Living on the road? Keep up with the rig. The offline maintenance tracker for RVers — free to start. Every log your rig needs. Works anywhere you park.">
   <meta name="theme-color" content="#14532d">
-  <meta name="robots" content="noindex">
-  <title>Rig Log</title>
-  <!-- Root trampoline. Home-screen icons installed before the app moved to /app/ still open "/index.html".
-       Send them (and old links) into the app, keeping any ?query and #/route. -->
-  <script>location.replace("/app/" + location.search + location.hash);</script>
-  <noscript><meta http-equiv="refresh" content="0; url=/app/"></noscript>
-  <style>body{font-family:system-ui,sans-serif;background:#f4f2eb;color:#1a1f1c;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#14532d;font-weight:700}</style>
+  <link rel="canonical" href="https://www.getriglog.com/">
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Rig Log">
+  <meta property="og:title" content="Living on the road? Keep up with the rig.">
+  <meta property="og:description" content="The offline maintenance tracker for RVers — free to start.">
+  <meta property="og:url" content="https://www.getriglog.com/">
+  <meta property="og:image" content="https://www.getriglog.com/assets/images/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Living on the road? Keep up with the rig.">
+  <meta name="twitter:description" content="The offline maintenance tracker for RVers — free to start.">
+  <meta name="twitter:image" content="https://www.getriglog.com/assets/images/og.jpg">
+  <link rel="preload" as="font" type="font/woff" href="assets/fonts/source-sans-3.woff" crossorigin>
+  <link rel="preload" as="image" href="assets/images/hero-road.webp" type="image/webp">
+  <link rel="stylesheet" href="css/styles.css">
+  <!--
+    APP_URL: Open Rig Log and the deep-link script both go to /app/.
+  -->
 </head>
 <body>
-  <p><a href="/app/">Open Rig Log</a></p>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="#main">
+        <img src="assets/icons/icon-192.png" width="36" height="36" alt="">
+        Rig Log
+      </a>
+      <a class="btn header-cta" href="/app/">Open Rig Log</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1>Living on the road? Keep up with the rig.</h1>
+          <p class="subhead">The offline maintenance tracker for RVers — free to start.</p>
+          <div class="hero-actions">
+            <a class="btn btn-lg" href="/app/">Open Rig Log</a>
+            <p class="hero-note">Works on your phone, even without a signal.</p>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <picture>
+            <source type="image/webp" srcset="assets/images/hero-road.webp">
+            <img class="scene" src="assets/images/hero-road.jpg" width="1280" height="704" alt="A motorhome heading down a desert highway at sunset.">
+          </picture>
+          <div class="device" aria-hidden="true">
+            <picture>
+              <source type="image/webp" srcset="assets/images/screen-fuel-sm.webp 390w, assets/images/screen-fuel.webp 780w" sizes="240px">
+              <img src="assets/images/screen-fuel-sm.jpg" width="390" height="844" alt="">
+            </picture>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="tagline">
+      <p>Every log your rig needs. Works anywhere you park.</p>
+    </div>
+
+    <section class="features wrap">
+      <article class="feature">
+        <div class="feature-copy">
+          <h2>Your rig, your fill-ups, your service history.</h2>
+          <p>Add an RV, a toad, a generator — or whatever you take down the road. Log a service or a fill-up, and see spend and MPG in one place.</p>
+        </div>
+        <div class="feature-media">
+          <div class="device">
+            <picture>
+              <source type="image/webp" srcset="assets/images/screen-rig-sm.webp 390w, assets/images/screen-rig.webp 780w" sizes="(max-width: 799px) 260px, 300px">
+              <img src="assets/images/screen-rig-sm.jpg" width="390" height="702" alt="Rig Log equipment screen for a motorhome named The Wanderer, with buttons to log service or edit the rig.">
+            </picture>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature flip">
+        <div class="feature-copy">
+          <h2>Log it once, never miss it.</h2>
+          <p>Set a reminder by date, mileage, or hours. The next oil change, roof seal, or filter doesn’t have to live in your head — or on a sticky note that blew away.</p>
+        </div>
+        <div class="feature-media">
+          <div class="device">
+            <picture>
+              <source type="image/webp" srcset="assets/images/screen-remind-sm.webp 390w, assets/images/screen-remind.webp 780w" sizes="(max-width: 799px) 260px, 300px">
+              <img src="assets/images/screen-remind-sm.jpg" width="390" height="844" alt="Rig Log calendar showing upcoming reminders, including a roof inspection and an oil change.">
+            </picture>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h2>Works anywhere you park.</h2>
+          <p>No signal at the site? That’s fine. Rig Log keeps working, and your records stay on your phone unless you choose to share them.</p>
+        </div>
+        <div class="feature-media wide">
+          <picture>
+            <source type="image/webp" srcset="assets/images/park-dusk.webp">
+            <img class="scene-frame" src="assets/images/park-dusk.jpg" width="1280" height="704" alt="A motorhome parked among pines at dusk, with a campfire out front and the lights on inside.">
+          </picture>
+        </div>
+      </article>
+
+      <article class="feature feature-solo">
+        <div class="feature-copy">
+          <h2>Shared across your whole crew.</h2>
+          <p>Paid plans can keep one log on the phones you already use. Records are encrypted on the device, so the server only ever sees scrambled data.</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="pricing wrap" id="pricing" aria-labelledby="pricing-title">
+      <h2 id="pricing-title">Free forever for one rig.</h2>
+      <p class="lead">Paid plans from $34.95 a year — more rigs, and a log shared across your whole crew.</p>
+      <div class="plan-grid">
+        <article class="plan featured">
+          <p class="label">Free</p>
+          <p class="price">$0, forever</p>
+          <p>One rig, with service, fuel, reminders, and the rest of the log. Yours to keep. Works offline.</p>
+        </article>
+        <article class="plan">
+          <p class="label">Paid plans</p>
+          <p class="price">From $34.95 a year</p>
+          <p>More rigs, and sharing across your whole crew. Start in the app when you need it. Paid plans include a 1-week free trial and a 30-day money-back guarantee.</p>
+        </article>
+      </div>
+      <p class="fineprint">Upgrade anytime from inside Rig Log. No account to create to get started.</p>
+    </section>
+
+    <section class="install wrap" id="install" aria-labelledby="install-title">
+      <h2 id="install-title">Keep it on your Home Screen.</h2>
+      <p class="lead">After the first visit, it works offline. Nothing to download from an app store.</p>
+      <ol class="steps">
+        <li>
+          <strong>On iPhone</strong>
+          Open Rig Log in Safari, tap the Share button, then Add to Home Screen.
+        </li>
+        <li>
+          <strong>On Android</strong>
+          Open Rig Log in Chrome and tap Install app, or use the menu and Add to Home Screen.
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <section class="bottom-cta" aria-labelledby="bottom-cta-title">
+    <div class="wrap">
+      <h2 id="bottom-cta-title">Living on the road? Keep up with the rig.</h2>
+      <p class="sub">The offline maintenance tracker for RVers — free to start.</p>
+      <div class="hero-actions">
+        <a class="btn btn-lg btn-on-dark" href="/app/">Open Rig Log</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="byline">Built by Rian Smith, who lives full time in a 1986 Coachman.</p>
+      <p>© 2026 Rig Log · GetRigLog.com</p>
+    </div>
+  </footer>
+
+  <script>
+    /* Send installed-app (standalone) launches and app deep links to /app/.
+       Ordinary browser visits stay on this landing page. */
+    (function () {
+      var APP = "/app/";
+      function appIsThisPage(app) {
+        try {
+          var u = new URL(app, location.href);
+          var path = u.pathname || "/";
+          if (u.origin !== location.origin) return false;
+          return path === "/" || path === "/index.html" || path === location.pathname;
+        } catch (e) {
+          return app === "/" || app === "/index.html";
+        }
+      }
+      if (appIsThisPage(APP)) return;
+      var hash = location.hash || "";
+      var search = location.search || "";
+      var deep = hash.indexOf("#/") === 0 || /(?:^|[?&])(share-target|partner-import)=/.test(search);
+      var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+      if (!deep && !standalone) return;
+      var dest = APP;
+      if (!/\/$/.test(dest) && dest.indexOf("?") < 0 && dest.indexOf("#") < 0) dest += "/";
+      location.replace(dest + search + hash);
+    })();
+  </script>
 </body>
 </html>
