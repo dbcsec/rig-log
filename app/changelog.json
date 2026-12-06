@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "version": "1.2.25",
+      "date": "2026-12-06",
+      "bullets": [
+        "The Solo plan card now lists exactly what Solo includes: up to 4 rigs, encrypted cloud backup, one-tap partner share, and no Phone Sync.",
+        "When you reach your plan's rig limit, the message now points to the plans that actually raise it."
+      ]
+    },
+    {
       "version": "1.2.24",
       "date": "2026-12-06",
       "bullets": [

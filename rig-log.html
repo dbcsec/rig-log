@@ -942,7 +942,7 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
   <div id="app"></div>
   <script>
 window.RIG_LOG_SINGLE = true;
-window.RIG_CHANGELOG = {"entries":[{"version":"1.2.24","date":"2026-12-06","bullets":["Questions or a problem? Email support@getriglog.com. You'll find the address in Settings and on the website."]},{"version":"1.2.23","date":"2026-12-06","bullets":["Link previews of Rig Log now show a proper title, description and picture when someone shares it."]},{"version":"1.2.22","date":"2026-12-06","bullets":["Rig Log now opens at getriglog.com/app. Your Home Screen icon, data and offline use carry over as before.","Old links, QR codes and shared files still find their way into the app."]},{"version":"1.2.21","date":"2026-12-05","bullets":["Fleet trials now get the same reminder two days before the trial renews.","The trial reminder now says plainly that cancelling in Gumroad ends your plan's access right away."]},{"version":"1.2.20","date":"2026-12-05","bullets":["Cloud backup for Solo, Pro and Fleet: your log is encrypted on your phone and backed up automatically. The server only ever stores scrambled data.","Got a new phone? Open Rig Log, go to Settings, Cloud backup, and paste your recovery code (or scan its QR code) to get everything back, photos included.","Save your recovery code when Rig Log asks. It's the only key to your backup."]},{"version":"1.2.19","date":"2026-12-05","bullets":["When a new version of Rig Log is ready, you'll see a banner with an Update button. Nothing reloads while you're typing.","After an update, a short What's new note tells you what changed.","Settings has a new Version and check for updates row.","Behind the scenes: your saved data now carries a version number so future updates can change it safely."]},{"version":"1.2.18","date":"2026-12-04","bullets":["Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.","A reminder in the app before a Solo or Pro free trial ends.","You can restart the setup guide any time from Settings."]},{"version":"1.2.17","date":"2026-12-03","bullets":["Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."]},{"version":"1.2.16","date":"2026-12-03","bullets":["Share and QR links now point to GetRigLog.com."]}]};
+window.RIG_CHANGELOG = {"entries":[{"version":"1.2.25","date":"2026-12-06","bullets":["The Solo plan card now lists exactly what Solo includes: up to 4 rigs, encrypted cloud backup, one-tap partner share, and no Phone Sync.","When you reach your plan's rig limit, the message now points to the plans that actually raise it."]},{"version":"1.2.24","date":"2026-12-06","bullets":["Questions or a problem? Email support@getriglog.com. You'll find the address in Settings and on the website."]},{"version":"1.2.23","date":"2026-12-06","bullets":["Link previews of Rig Log now show a proper title, description and picture when someone shares it."]},{"version":"1.2.22","date":"2026-12-06","bullets":["Rig Log now opens at getriglog.com/app. Your Home Screen icon, data and offline use carry over as before.","Old links, QR codes and shared files still find their way into the app."]},{"version":"1.2.21","date":"2026-12-05","bullets":["Fleet trials now get the same reminder two days before the trial renews.","The trial reminder now says plainly that cancelling in Gumroad ends your plan's access right away."]},{"version":"1.2.20","date":"2026-12-05","bullets":["Cloud backup for Solo, Pro and Fleet: your log is encrypted on your phone and backed up automatically. The server only ever stores scrambled data.","Got a new phone? Open Rig Log, go to Settings, Cloud backup, and paste your recovery code (or scan its QR code) to get everything back, photos included.","Save your recovery code when Rig Log asks. It's the only key to your backup."]},{"version":"1.2.19","date":"2026-12-05","bullets":["When a new version of Rig Log is ready, you'll see a banner with an Update button. Nothing reloads while you're typing.","After an update, a short What's new note tells you what changed.","Settings has a new Version and check for updates row.","Behind the scenes: your saved data now carries a version number so future updates can change it safely."]},{"version":"1.2.18","date":"2026-12-04","bullets":["Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.","A reminder in the app before a Solo or Pro free trial ends.","You can restart the setup guide any time from Settings."]},{"version":"1.2.17","date":"2026-12-03","bullets":["Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."]},{"version":"1.2.16","date":"2026-12-03","bullets":["Share and QR links now point to GetRigLog.com."]}]};
 /* All sellable pricing, Gumroad IDs, and checkout URLs live here.
    Replace placeholder product IDs and URLs before listing on Gumroad. */
 (function (root) {
@@ -967,8 +967,8 @@ window.RIG_CHANGELOG = {"entries":[{"version":"1.2.24","date":"2026-12-06","bull
         assets: 4,
         features: [
           "Up to 4 equipment assets",
-          "Fuel and MPG logging, maintenance, reminders, and backup",
-          "Works offline, plus one-tap partner share",
+          "Cloud backup, encrypted on your phone",
+          "One-tap partner share",
           "No Phone Sync",
         ],
         price: { yearly: 34.95 },
@@ -1444,13 +1444,7 @@ window.RIG_CHANGELOG = {"entries":[{"version":"1.2.24","date":"2026-12-06","bull
     return { tier: "free", assets: 1, team: false, qr: false, reports: false, label: "Free" };
   }
 
-  async function purchaseLicense(tier, ctx) {
-    void ctx;
-    void tier;
-    return { ok: false, status: "coming-soon" };
-  }
-
-  return { limits, normalize, looksLikeCode, purchaseLicense };
+  return { limits, normalize, looksLikeCode };
 });
 
 
@@ -3183,7 +3177,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.24"; // keep in step with CACHE in sw.js (rig-log-v32)
+  const APP_VERSION = "1.2.25"; // keep in step with CACHE in sw.js (rig-log-v33)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -3632,6 +3626,11 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const n = state.equipment.length;
     const cap = limits().assets;
     return n < cap;
+  }
+  // Which plans lift the asset cap for the plan the person is on now (Free: Solo or Pro; Solo: Pro or Fleet; Pro: Fleet).
+  function morePlansLabel() {
+    const t = currentTier();
+    return t === "pro" ? "Fleet" : t === "solo" ? "Pro or Fleet" : "Solo or Pro";
   }
   function fleetOn() { return !!limits().team; }
   function tierRank(t) {
@@ -4454,7 +4453,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const picks = NUDGE_PICKS.map((p) => `<button type="button" class="nudge-pick" data-action="ob-add-asset" data-category="${esc(p.category)}" data-name="${esc(p.name)}" aria-label="Add ${esc(p.name)}">
         <span class="nudge-name">${esc(p.name)}</span><span class="nudge-sub">${esc(p.sub)}</span></button>`).join("");
     const capNote = atCap
-      ? `<p class="help nudge-note">${esc(lim.label)} covers ${plural(lim.assets, "asset")}. Solo or Pro adds more${tw.trial ? ", with a " + esc(tw.trial) + " free trial" : ""}${tw.refund ? " and a " + esc(tw.refund) + " money-back guarantee" : ""}.</p>`
+      ? `<p class="help nudge-note">${esc(lim.label)} covers ${plural(lim.assets, "asset")}. ${esc(morePlansLabel())} adds more${tw.trial ? ", with a " + esc(tw.trial) + " free trial" : ""}${tw.refund ? " and a " + esc(tw.refund) + " money-back guarantee" : ""}.</p>`
       : "";
     return `<div class="card nudge-card" data-nudge="${esc(where)}">
       <div class="row"><h2 style="margin:0">Add a second asset</h2>${hide}</div>
@@ -5566,7 +5565,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         if (offered.some((plan) => !Commerce.checkoutConfigured(key, plan))) {
           buys += `<p class="help">Checkout links are placeholders until you add your Gumroad URLs in js/config.js. See GUMROAD.md.</p>`;
         }
-      } else if (key === "solo") {
+      } else if (key === "solo" && tierRank(current) < tierRank("pro")) {
         buys = soloNote;
       }
       const tag = budget && !isCur ? `<span class="badge budget">Budget</span>` : "";
@@ -6909,7 +6908,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         if (!canAddEquipment()) {
           // Existing upgrade path: the same Upgrade screen (plans show the trial and money-back guarantee).
           const lim = limits();
-          toast(lim.label + " covers " + plural(lim.assets, "asset") + ". Solo or Pro adds your " + name.toLowerCase() + ".", 5000);
+          toast(lim.label + " covers " + plural(lim.assets, "asset") + ". " + morePlansLabel() + " adds your " + name.toLowerCase() + ".", 5000);
           go("#/upgrade");
           break;
         }
