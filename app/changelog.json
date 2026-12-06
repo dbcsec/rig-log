@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "version": "1.2.23",
+      "date": "2026-12-06",
+      "bullets": [
+        "Link previews of Rig Log now show a proper title, description and picture when someone shares it."
+      ]
+    },
+    {
       "version": "1.2.22",
       "date": "2026-12-06",
       "bullets": [

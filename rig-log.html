@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#14532d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -941,7 +942,7 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
   <div id="app"></div>
   <script>
 window.RIG_LOG_SINGLE = true;
-window.RIG_CHANGELOG = {"entries":[{"version":"1.2.22","date":"2026-12-06","bullets":["Rig Log now opens at getriglog.com/app. Your Home Screen icon, data and offline use carry over as before.","Old links, QR codes and shared files still find their way into the app."]},{"version":"1.2.21","date":"2026-12-05","bullets":["Fleet trials now get the same reminder two days before the trial renews.","The trial reminder now says plainly that cancelling in Gumroad ends your plan's access right away."]},{"version":"1.2.20","date":"2026-12-05","bullets":["Cloud backup for Solo, Pro and Fleet: your log is encrypted on your phone and backed up automatically. The server only ever stores scrambled data.","Got a new phone? Open Rig Log, go to Settings, Cloud backup, and paste your recovery code (or scan its QR code) to get everything back, photos included.","Save your recovery code when Rig Log asks. It's the only key to your backup."]},{"version":"1.2.19","date":"2026-12-05","bullets":["When a new version of Rig Log is ready, you'll see a banner with an Update button. Nothing reloads while you're typing.","After an update, a short What's new note tells you what changed.","Settings has a new Version and check for updates row.","Behind the scenes: your saved data now carries a version number so future updates can change it safely."]},{"version":"1.2.18","date":"2026-12-04","bullets":["Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.","A reminder in the app before a Solo or Pro free trial ends.","You can restart the setup guide any time from Settings."]},{"version":"1.2.17","date":"2026-12-03","bullets":["Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."]},{"version":"1.2.16","date":"2026-12-03","bullets":["Share and QR links now point to GetRigLog.com."]}]};
+window.RIG_CHANGELOG = {"entries":[{"version":"1.2.23","date":"2026-12-06","bullets":["Link previews of Rig Log now show a proper title, description and picture when someone shares it."]},{"version":"1.2.22","date":"2026-12-06","bullets":["Rig Log now opens at getriglog.com/app. Your Home Screen icon, data and offline use carry over as before.","Old links, QR codes and shared files still find their way into the app."]},{"version":"1.2.21","date":"2026-12-05","bullets":["Fleet trials now get the same reminder two days before the trial renews.","The trial reminder now says plainly that cancelling in Gumroad ends your plan's access right away."]},{"version":"1.2.20","date":"2026-12-05","bullets":["Cloud backup for Solo, Pro and Fleet: your log is encrypted on your phone and backed up automatically. The server only ever stores scrambled data.","Got a new phone? Open Rig Log, go to Settings, Cloud backup, and paste your recovery code (or scan its QR code) to get everything back, photos included.","Save your recovery code when Rig Log asks. It's the only key to your backup."]},{"version":"1.2.19","date":"2026-12-05","bullets":["When a new version of Rig Log is ready, you'll see a banner with an Update button. Nothing reloads while you're typing.","After an update, a short What's new note tells you what changed.","Settings has a new Version and check for updates row.","Behind the scenes: your saved data now carries a version number so future updates can change it safely."]},{"version":"1.2.18","date":"2026-12-04","bullets":["Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.","A reminder in the app before a Solo or Pro free trial ends.","You can restart the setup guide any time from Settings."]},{"version":"1.2.17","date":"2026-12-03","bullets":["Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."]},{"version":"1.2.16","date":"2026-12-03","bullets":["Share and QR links now point to GetRigLog.com."]}]};
 /* All sellable pricing, Gumroad IDs, and checkout URLs live here.
    Replace placeholder product IDs and URLs before listing on Gumroad. */
 (function (root) {
@@ -3182,7 +3183,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.22"; // keep in step with CACHE in sw.js (rig-log-v30)
+  const APP_VERSION = "1.2.23"; // keep in step with CACHE in sw.js (rig-log-v31)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
