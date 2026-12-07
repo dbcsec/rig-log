@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "version": "1.2.26",
+      "date": "2026-12-06",
+      "bullets": [
+        "Fleet's sync feature is now called Team sync, the same wording as on the website."
+      ]
+    },
+    {
       "version": "1.2.25",
       "date": "2026-12-06",
       "bullets": [
