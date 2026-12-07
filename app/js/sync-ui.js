@@ -1,4 +1,4 @@
-/* Rig Log Phone Sync / Global Sync: settings card, pairing (QR + copy phrase), and the background sync loop.
+/* Rig Log Phone Sync / Team sync: settings card, pairing (QR + copy phrase), and the background sync loop.
    Everything is local-first: the app works exactly the same if the sync server is down or switched off. */
 (function (root) {
   const KEY = "riglog-sync";

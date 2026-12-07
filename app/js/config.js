@@ -55,7 +55,7 @@
         assets: Infinity,
         features: [
           "Unlimited equipment assets",
-          "Global Sync for up to 4 phones",
+          "Team sync across 4 phones",
           "Team members (up to 4) and assignments",
           "Per-equipment QR codes",
           "Printable PDF and Excel reports",
@@ -70,7 +70,7 @@
         },
       },
     },
-    // Phone Sync (Pro) / Global Sync (Fleet), end-to-end encrypted. The server only ever stores ciphertext. Set enabled:false to hide it.
+    // Phone Sync (Pro) / Team sync (Fleet), end-to-end encrypted. The server only ever stores ciphertext. Set enabled:false to hide it.
     sync: { enabled: true, url: "https://rig-log-sync.dbcsec.workers.dev" },
     // Cloud backup (encrypted on the phone, stored on the same server as ciphertext only). Paid plans only.
     // autoOn: switch it on automatically for paid plans (the person is then asked to save their recovery code).
@@ -101,14 +101,14 @@
     } catch (e) { /* ignore */ }
     return "rig-log.html";
   };
-  // Single helper for user-facing sync names. Fleet = Global Sync; everyone else sees Phone Sync
+  // Single helper for user-facing sync names. Fleet = Team sync; everyone else sees Phone Sync
   // (Pro's name, and the upsell name on Free/Solo). Plan cards use syncFeature(planKey).
   root.RIG_CONFIG.syncName = function syncName(tier) {
-    return String(tier || "free").toLowerCase() === "fleet" ? "Global Sync" : "Phone Sync";
+    return String(tier || "free").toLowerCase() === "fleet" ? "Team sync" : "Phone Sync";
   };
   root.RIG_CONFIG.syncFeature = function syncFeature(tier) {
     const t = String(tier || "free").toLowerCase();
-    if (t === "fleet") return "Global Sync for up to 4 phones";
+    if (t === "fleet") return "Team sync across 4 phones";
     if (t === "pro") return "Phone Sync for 2 phones";
     return "No Phone Sync";
   };

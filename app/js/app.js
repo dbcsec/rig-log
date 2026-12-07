@@ -1586,7 +1586,7 @@
       // First visit: a clean welcome instead of empty charts and zeros.
       body += `<div class="card welcome">
         <h2>Welcome to Rig Log</h2>
-        <p class="muted">Keep service, fuel, reminders and tasks for your RV, toad, generator or anything else in one place. Everything stays on this phone unless you turn on Phone Sync or Global Sync.</p>
+        <p class="muted">Keep service, fuel, reminders and tasks for your RV, toad, generator or anything else in one place. Everything stays on this phone unless you turn on Phone Sync or Team sync.</p>
         <div class="btn-row">
           <button class="btn" data-nav="#/equipment/new">Add equipment</button>
           <button class="btn secondary" data-action="load-sample">Load sample data</button>
