@@ -36,7 +36,7 @@
         <img src="assets/icons/icon-192.png" width="36" height="36" alt="">
         Rig Log
       </a>
-      <a class="btn header-cta" href="/app/">Start free</a>
+      <a class="btn header-cta" href="/app/" data-cta="cta_header">Start free</a>
     </div>
   </header>
 
@@ -47,7 +47,7 @@
           <h1>Living on the road? Keep up with the rig.</h1>
           <p class="subhead">The offline maintenance tracker for RVers — free to start.</p>
           <div class="hero-actions">
-            <a class="btn btn-lg" href="/app/">Start for free</a>
+            <a class="btn btn-lg" href="/app/" data-cta="cta_hero">Start for free</a>
             <p class="hero-note">Works on your phone, even without a signal.</p>
           </div>
         </div>
@@ -232,7 +232,7 @@
       <h2 id="bottom-cta-title">Living on the road? Keep up with the rig.</h2>
       <p class="sub">The offline maintenance tracker for RVers — free to start.</p>
       <div class="hero-actions">
-        <a class="btn btn-lg btn-on-dark" href="/app/">Start for free</a>
+        <a class="btn btn-lg btn-on-dark" href="/app/" data-cta="cta_bottom">Start for free</a>
       </div>
     </div>
   </section>
@@ -270,5 +270,17 @@
       location.replace(dest + search + hash);
     })();
   </script>
+  <script>
+    /* Anonymous count of "Start free" clicks: sends only the button name to our own counter (no IDs, no cookies). */
+    document.addEventListener("click", function (e) {
+      try {
+        var a = e.target.closest && e.target.closest("a[data-cta]");
+        if (!a || (location.hostname !== "www.getriglog.com" && location.hostname !== "getriglog.com")) return;
+        fetch("https://rig-log-stats.dbcsec.workers.dev/e", { method: "POST", body: JSON.stringify({ e: a.getAttribute("data-cta") }), keepalive: true, mode: "cors", credentials: "omit" }).catch(function () {});
+      } catch (err) { /* never block navigation */ }
+    });
+  </script>
+  <!-- Cloudflare Web Analytics: cookieless page-view counts -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2b258cea17c840bd852370a62fc8f656"}'></script>
 </body>
 </html>

@@ -3865,6 +3865,7 @@
       case "buy": {
         const tier = btn.getAttribute("data-tier");
         const plan = btn.getAttribute("data-plan");
+        if (window.RigStats) window.RigStats.track("buy_" + tier);
         const res = await Commerce.purchaseLicense(tier, plan);
         if (!res.ok) toast("Checkout is not configured yet.");
         else toast("Opened the checkout page.");
@@ -4067,6 +4068,7 @@
     idb = await openDB();
     await load();
     applyTheme();
+    if (window.RigStats) window.RigStats.countLaunch(isStandalone());
     try {
       if (window.RigSyncUI) await window.RigSyncUI.init({ getState: () => state, save, render, toast, tier: currentTier, QR, confirm: (m) => window.confirm(m),
         idbGet: (k) => idbGet(k), idbSet: (k, v) => idbSet(k, v), hasStorage: () => !!idb, baseUrl: document.baseURI });
@@ -4131,7 +4133,7 @@
     deferredInstall = e;
     if (document.getElementById("main")) render();
   });
-  window.addEventListener("appinstalled", () => { deferredInstall = null; if (document.getElementById("main")) render(); });
+  window.addEventListener("appinstalled", () => { deferredInstall = null; if (window.RigStats) window.RigStats.track("install"); if (document.getElementById("main")) render(); });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

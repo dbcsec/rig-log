@@ -20,6 +20,7 @@ const b64 = (p, mime) => {
 const css = read("css/app.css");
 const scripts = [
   "js/config.js",
+  "js/stats.js",
   "js/migrate.js",
   "js/updates.js",
   "js/license.js",
