@@ -436,6 +436,8 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 }
 .site-footer a { color: #f4f2eb; }
 .site-footer .byline { color: #dcefe3; }
+.site-footer .fazier-badge { margin: 4px 0 0; }
+.site-footer .fazier-badge img { display: block; width: 120px; height: auto; }
 
 /* ----- desktop ----- */
 @media (min-width: 800px) {
@@ -481,9 +483,11 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   .steps { grid-template-columns: 1fr 1fr; }
   .site-footer .wrap {
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: baseline;
   }
+  .site-footer .fazier-badge { flex-basis: 100%; margin-top: 14px; }
 }
 
 @media (min-width: 1100px) {
