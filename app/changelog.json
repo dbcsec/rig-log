@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "version": "1.2.27",
+      "date": "2026-12-07",
+      "bullets": [
+        "Added anonymous visit and install counts (Cloudflare Web Analytics, no cookies), and updated the privacy page"
+      ]
+    },
+    {
       "version": "1.2.26",
       "date": "2026-12-06",
       "bullets": [
