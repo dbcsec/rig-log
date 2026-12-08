@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "version": "1.2.29",
+      "date": "2026-12-07",
+      "bullets": [
+        "Updated the plan checkout links to the new Gumroad address, getriglog.gumroad.com."
+      ]
+    },
+    {
       "version": "1.2.28",
       "date": "2026-12-07",
       "bullets": [
