@@ -30,7 +30,7 @@
         trialDays: 7,
         productIds: ["iqmFItU6K5i6Mhu7SrUyGA=="],
         checkout: {
-          yearly: "https://rsventures.gumroad.com/l/yluamj",
+          yearly: "https://getriglog.gumroad.com/l/yluamj",
         },
       },
       pro: {
@@ -46,8 +46,8 @@
         trialDays: 7,
         productIds: ["HGuPKSpqy9rVvdKQjWrLHg=="],
         checkout: {
-          monthly: "https://rsventures.gumroad.com/l/jlbbsw?recurrence=monthly",
-          yearly: "https://rsventures.gumroad.com/l/jlbbsw?recurrence=yearly",
+          monthly: "https://getriglog.gumroad.com/l/jlbbsw?recurrence=monthly",
+          yearly: "https://getriglog.gumroad.com/l/jlbbsw?recurrence=yearly",
         },
       },
       fleet: {
@@ -65,8 +65,8 @@
         trialDays: 7,
         productIds: ["uDi-2JVS8JTZm5h7FLqYIw=="],
         checkout: {
-          monthly: "https://rsventures.gumroad.com/l/upfqsv?recurrence=monthly",
-          yearly: "https://rsventures.gumroad.com/l/upfqsv?recurrence=yearly",
+          monthly: "https://getriglog.gumroad.com/l/upfqsv?recurrence=monthly",
+          yearly: "https://getriglog.gumroad.com/l/upfqsv?recurrence=yearly",
         },
       },
     },
