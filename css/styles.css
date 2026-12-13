@@ -436,8 +436,19 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 }
 .site-footer a { color: #f4f2eb; }
 .site-footer .byline { color: #dcefe3; }
-.site-footer .fazier-badge { margin: 4px 0 0; }
+.site-footer .footer-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin: 4px 0 0;
+}
+.site-footer .fazier-badge,
+.site-footer .saashub-badge { margin: 0; }
+.site-footer .fazier-badge a,
+.site-footer .saashub-badge a { display: inline-block; line-height: 0; }
 .site-footer .fazier-badge img { display: block; width: 120px; height: auto; }
+.site-footer .saashub-badge img { display: block; width: 150px; height: auto; }
 
 /* ----- desktop ----- */
 @media (min-width: 800px) {
@@ -487,7 +498,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
     justify-content: space-between;
     align-items: baseline;
   }
-  .site-footer .fazier-badge { flex-basis: 100%; margin-top: 14px; }
+  .site-footer .footer-badges { flex-basis: 100%; margin-top: 14px; }
 }
 
 @media (min-width: 1100px) {
