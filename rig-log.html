@@ -825,8 +825,11 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
 .cal-panel { margin-top: 12px; }
 .cal-event .chip { text-transform: capitalize; }
 
-/* App version */
+/* App version and listing badge (Settings footer) */
 .reset-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+.saashub-card { padding: 12px 14px; }
+.saashub-card a { display: inline-block; line-height: 0; }
+.saashub-card img { width: 150px; height: auto; }
 .app-version { white-space: nowrap; }
 .more-version { text-align: center; margin: 14px 0 0; }
 
@@ -5687,7 +5690,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         <button class="btn danger secondary" data-action="reset-data">Delete all local data</button>
         <span class="app-version muted small" aria-label="Rig Log version ${esc(APP_VERSION)}">V ${esc(APP_VERSION)}</span>
       </div>
-    </div>`;
+    </div>
+    <div class="card saashub-card"><a href='https://www.saashub.com/rig-log?utm_source=badge&utm_campaign=badge&utm_content=rig-log&badge_variant=color&badge_kind=approved' target='_blank' rel='noopener noreferrer'><img src="https://cdn-b.saashub.com/img/badges/approved-color.png?v=1" alt="Rig Log badge" style="max-width: 150px;"/></a></div>`;
   }
 
   /* ---------------- version and updates ---------------- */
