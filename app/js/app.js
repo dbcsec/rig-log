@@ -2486,7 +2486,8 @@
         <button class="btn danger secondary" data-action="reset-data">Delete all local data</button>
         <span class="app-version muted small" aria-label="Rig Log version ${esc(APP_VERSION)}">V ${esc(APP_VERSION)}</span>
       </div>
-    </div>`;
+    </div>
+    <div class="card saashub-card"><a href='https://www.saashub.com/rig-log?utm_source=badge&utm_campaign=badge&utm_content=rig-log&badge_variant=color&badge_kind=approved' target='_blank' rel='noopener noreferrer'><img src="https://cdn-b.saashub.com/img/badges/approved-color.png?v=1" alt="Rig Log badge" style="max-width: 150px;"/></a></div>`;
   }
 
   /* ---------------- version and updates ---------------- */
