@@ -1,6 +1,13 @@
 {
   "entries": [
     {
+      "version": "1.2.30",
+      "date": "2026-12-14",
+      "bullets": [
+        "The app now anonymously counts HTML downloads, iPhone vs Android installs, and Android install offers."
+      ]
+    },
+    {
       "version": "1.2.29",
       "date": "2026-12-07",
       "bullets": [
