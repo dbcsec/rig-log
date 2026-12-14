@@ -274,8 +274,10 @@
       location.replace(dest + search + hash);
     })();
   </script>
+  <script src="app/js/stats.js"></script>
   <script>
-    /* Anonymous count of "Start free" clicks: sends only the button name to our own counter (no IDs, no cookies). */
+    /* Anonymous count of "Start free" clicks: sends only the button name to our own counter (no IDs, no cookies).
+       stats.js (above) counts clicks on any rig-log.html download link the same way. */
     document.addEventListener("click", function (e) {
       try {
         var a = e.target.closest && e.target.closest("a[data-cta]");

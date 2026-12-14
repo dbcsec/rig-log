@@ -9,7 +9,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.29"; // keep in step with CACHE in sw.js (rig-log-v37)
+  const APP_VERSION = "1.2.29"; // keep in step with CACHE in sw.js (rig-log-v38)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -4132,9 +4132,17 @@
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredInstall = e;
+    if (window.RigStats && typeof window.RigStats.countInstallOffered === "function") window.RigStats.countInstallOffered();
     if (document.getElementById("main")) render();
   });
-  window.addEventListener("appinstalled", () => { deferredInstall = null; if (window.RigStats) window.RigStats.track("install"); if (document.getElementById("main")) render(); });
+  window.addEventListener("appinstalled", () => {
+    deferredInstall = null;
+    if (window.RigStats) {
+      if (typeof window.RigStats.trackInstall === "function") window.RigStats.trackInstall();
+      else window.RigStats.track("install");
+    }
+    if (document.getElementById("main")) render();
+  });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
