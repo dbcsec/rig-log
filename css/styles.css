@@ -548,3 +548,6 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   max-width: 100%;
   overflow: hidden;
 }
+
+.site-footer .footer-notice { font-size: 0.88rem; margin-top: 6px; }
+#advertising { scroll-margin-top: calc(var(--header-h) + 16px); }
