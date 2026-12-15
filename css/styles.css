@@ -536,3 +536,15 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 .legal p, .legal li { color: var(--ink-soft); }
 .legal p { margin-bottom: 12px; }
 .legal ul { margin: 0 0 12px 22px; display: grid; gap: 6px; }
+
+/* ----- bottom ad area (Google AdSense) ----- */
+.ad-bottom {
+  background: var(--cream);
+  padding: 20px 0;
+}
+.ad-bottom .adsbygoogle {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
