@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "version": "1.2.31",
+      "date": "2026-12-20",
+      "bullets": [
+        "Added a free offline 162-point RV inspection checklist with tap-to-check progress saved on your phone.",
+        "Turn any checklist item into a Reminder with one tap, or load curated Reminder Packs on Solo and Pro."
+      ]
+    },
+    {
       "version": "1.2.30",
       "date": "2026-12-14",
       "bullets": [

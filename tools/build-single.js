@@ -31,6 +31,7 @@ const scripts = [
   "js/sync-ui.js",
   "js/backup.js",
   "js/backup-ui.js",
+  "js/checklist-data.js",
   "js/app.js",
 ].map(read).join("\n\n");
 

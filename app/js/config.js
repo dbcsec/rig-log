@@ -24,6 +24,7 @@
           "Up to 4 equipment assets",
           "Cloud backup, encrypted on your phone",
           "One-tap partner share",
+          "1-tap checklist reminder packs",
           "No Phone Sync",
         ],
         price: { yearly: 34.95 },
@@ -39,6 +40,7 @@
         features: [
           "Up to 10 equipment assets",
           "Phone Sync for 2 phones",
+          "1-tap checklist reminder packs",
           "Everything in Free",
           "Best for a personal rig and a toad or generator",
         ],

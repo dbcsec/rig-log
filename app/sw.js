@@ -1,5 +1,5 @@
 /* Rig Log service worker — offline cache, no network required after first visit. */
-const CACHE = "rig-log-v39";
+const CACHE = "rig-log-v40";
 const ASSETS = [
   "./",
   "./index.html",
@@ -17,6 +17,7 @@ const ASSETS = [
   "./js/sync-ui.js",
   "./js/backup.js",
   "./js/backup-ui.js",
+  "./js/checklist-data.js",
   "./js/app.js",
   "./manifest.json",
   "./icons/favicon.png",

@@ -9,7 +9,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.30"; // keep in step with CACHE in sw.js (rig-log-v39)
+  const APP_VERSION = "1.2.31"; // keep in step with CACHE in sw.js (rig-log-v40)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -19,6 +19,7 @@
   const TABS = [
     { id: "home", href: "#/", label: "Home", icon: "home" },
     { id: "equipment", href: "#/equipment", label: "Rigs", icon: "rigs" },
+    { id: "checklist", href: "#/checklist", label: "Checklist", icon: "check" },
     { id: "queue", href: "#/queue", label: "Queue", icon: "queue" },
     { id: "calendar", href: "#/calendar", label: "Calendar", icon: "cal" },
     { id: "more", href: "#/more", label: "More", icon: "more" },
@@ -34,6 +35,10 @@
     back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6 9 12l6 6"/></svg>',
     sun: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>',
     moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+    tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>',
   };
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
@@ -1066,7 +1071,7 @@
     tasks: "Tasks", "task-new": "Add task", "task-edit": "Task",
     fuel: "Fuel", "fuel-new": "Log fill-up", "fuel-edit": "Fill-up",
     queue: "Work queue", calendar: "Calendar", predictions: "Predictions", analytics: "Analytics",
-    reports: "Reports", team: "Team", upgrade: "Upgrade", settings: "Settings", more: "More",
+    checklist: "Checklist", reports: "Reports", team: "Team", upgrade: "Upgrade", settings: "Settings", more: "More",
     "start-fuel": "Add fill-ups", "start-reminder": "First reminder", "start-next": "You're set up",
   };
 
@@ -1088,7 +1093,7 @@
     return n;
   }
 
-  function isTab(kind) { return ["home", "equipment", "queue", "calendar", "more"].includes(kind); }
+  function isTab(kind) { return ["home", "equipment", "checklist", "queue", "calendar", "more"].includes(kind); }
 
   function headerTitle(kind, rt) {
     if (kind === "equipment-detail") return eqName(rt.param) || "Equipment";
@@ -2556,10 +2561,386 @@
     return `<div class="card install-card" data-install="${where}">${inner}${dismiss}</div>`;
   }
 
+
+  /* ---------------- Offline 162-Point RV Inspection Checklist ---------------- */
+  const CHECKLIST_KEY = "riglog-checklist-v1";
+  let checklistStore = { byRig: {}, selectedRigId: "" };
+  let chkFilter = "all";
+  let chkQuery = "";
+  const chkCollapsed = new Set();
+
+  function checklistData() {
+    return window.RIG_CHECKLIST || { sections: [], filters: [], packs: [], items: [] };
+  }
+
+  function hasPaidPlan() {
+    const t = currentTier();
+    return t === "solo" || t === "pro" || t === "fleet";
+  }
+
+  function loadChecklistSync() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        checklistStore = {
+          byRig: (raw.byRig && typeof raw.byRig === "object") ? raw.byRig : {},
+          selectedRigId: typeof raw.selectedRigId === "string" ? raw.selectedRigId : "",
+        };
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  async function loadChecklistAsync() {
+    loadChecklistSync();
+    try {
+      const fromIdb = await idbGet(CHECKLIST_KEY);
+      if (fromIdb && typeof fromIdb === "object" && fromIdb.byRig) {
+        const merged = Object.assign({}, checklistStore.byRig);
+        Object.keys(fromIdb.byRig).forEach((rigKey) => {
+          const idbMap = fromIdb.byRig[rigKey] || {};
+          const lsMap = merged[rigKey] || {};
+          merged[rigKey] = Object.assign({}, idbMap, lsMap);
+        });
+        checklistStore.byRig = merged;
+        if (!checklistStore.selectedRigId && fromIdb.selectedRigId) {
+          checklistStore.selectedRigId = fromIdb.selectedRigId;
+        }
+        try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistStore)); } catch (e) { /* ignore */ }
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function saveChecklist() {
+    try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistStore)); } catch (e) { /* ignore */ }
+    if (idb) {
+      idbSet(CHECKLIST_KEY, checklistStore).catch(() => {});
+    }
+  }
+
+  function activeChecklistRigId() {
+    if (checklistStore.selectedRigId && findEq(checklistStore.selectedRigId)) {
+      return checklistStore.selectedRigId;
+    }
+    return state.equipment.length ? state.equipment[0].id : "general";
+  }
+
+  function checklistCheckedMap(rigKey) {
+    if (!checklistStore.byRig) checklistStore.byRig = {};
+    if (!checklistStore.byRig[rigKey] || typeof checklistStore.byRig[rigKey] !== "object") {
+      checklistStore.byRig[rigKey] = {};
+    }
+    return checklistStore.byRig[rigKey];
+  }
+
+  function checklistItemById(id) {
+    return checklistData().items.find((it) => it.id === id) || null;
+  }
+
+  function findChecklistReminder(item, rigId) {
+    if (!rigId || rigId === "general") return null;
+    const normTitle = String(item.title || "").trim().toLowerCase();
+    return activeReminders().find((r) =>
+      r.equipmentId === rigId && (
+        r.checklistId === item.id ||
+        String(r.title || "").trim().toLowerCase() === normTitle
+      )
+    ) || null;
+  }
+
+  function buildReminderFromChecklistItem(item, rigId) {
+    const days = Number(item.initialDays) || Number(item.intervalDays) || 30;
+    return {
+      id: uid(),
+      createdAt: Date.now(),
+      completed: false,
+      history: [],
+      title: item.title,
+      equipmentId: rigId,
+      type: "date",
+      dueDate: addDays(todayStr(), days),
+      dueMileage: null,
+      dueHours: null,
+      intervalDays: Number(item.intervalDays) || null,
+      intervalMiles: null,
+      intervalHours: null,
+      notes: (item.note ? item.note + " · " : "") + "Check every: " + item.checkEvery,
+      checklistId: item.id,
+    };
+  }
+
+  function matchesChecklistFilters(item) {
+    if (chkFilter !== "all" && !(item.tags || []).includes(chkFilter)) return false;
+    const q = chkQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      item.title.toLowerCase().includes(q) ||
+      item.note.toLowerCase().includes(q) ||
+      item.section.toLowerCase().includes(q) ||
+      item.checkEvery.toLowerCase().includes(q)
+    );
+  }
+
+  function formatCheckedStamp(entry) {
+    if (!entry) return "";
+    if (entry.date) return "Checked " + prettyDate(entry.date);
+    if (entry.at) return "Checked " + prettyDate(todayStr(new Date(entry.at)));
+    return "Checked";
+  }
+
+  function renderChecklistSectionsHtml(rigKey) {
+    const data = checklistData();
+    const checkedMap = checklistCheckedMap(rigKey);
+    const matching = data.items.filter(matchesChecklistFilters);
+    if (!matching.length) {
+      return `<div class="card empty"><h3>No matching checks</h3><p class="small">Try clearing your search or switching to All intervals.</p></div>`;
+    }
+    const bySec = new Map();
+    data.sections.forEach((sec) => bySec.set(sec, []));
+    matching.forEach((it) => {
+      if (!bySec.has(it.section)) bySec.set(it.section, []);
+      bySec.get(it.section).push(it);
+    });
+    const forceOpen = chkQuery.trim().length > 0;
+    let html = "";
+    bySec.forEach((list, sec) => {
+      if (!list.length) return;
+      const doneInSec = list.filter((it) => !!checkedMap[it.id]).length;
+      const isCollapsed = !forceOpen && chkCollapsed.has(sec);
+      const allDone = doneInSec === list.length;
+      html += `<section class="card chk-section ${isCollapsed ? "collapsed" : ""}" data-sec="${esc(sec)}">
+        <button type="button" class="chk-sec-head" data-action="chk-toggle-sec" data-sec="${esc(sec)}" aria-expanded="${isCollapsed ? "false" : "true"}">
+          <span class="chk-sec-title">${esc(sec)}</span>
+          <span class="chk-sec-right">
+            <span class="chk-sec-count ${allDone ? "all-done" : ""}" data-sec-count>${doneInSec}/${list.length}</span>
+            <span class="chk-chevron" aria-hidden="true">${ICON.chev}</span>
+          </span>
+        </button>
+        <div class="chk-sec-body">`;
+      list.forEach((it) => {
+        const entry = checkedMap[it.id];
+        const isDone = !!entry;
+        const existingRem = findChecklistReminder(it, rigKey);
+        const remLabel = existingRem ? "In Reminders ✓" : "+ Reminder";
+        html += `<div class="chk-item ${isDone ? "done" : ""}" data-chk-row="${esc(it.id)}">
+          <button type="button" class="chk-check-btn" role="checkbox" aria-checked="${isDone ? "true" : "false"}" aria-label="${esc((isDone ? "Uncheck " : "Check ") + it.title)}" data-action="chk-toggle" data-id="${esc(it.id)}">
+            <span class="chk-box" aria-hidden="true">${ICON.tick}</span>
+          </button>
+          <div class="chk-body">
+            <div class="chk-title-row">
+              <span class="chk-title">${esc(it.title)}</span>
+              <span class="chk-done-stamp" data-chk-stamp>${isDone ? esc(formatCheckedStamp(entry)) : ""}</span>
+            </div>
+            ${it.note ? `<div class="chk-note">${esc(it.note)}</div>` : ""}
+            <div class="chk-meta-row">
+              <span class="chk-every">Check every: ${esc(it.checkEvery)}</span>
+              <button type="button" class="chk-rem-btn ${existingRem ? "in-rem" : ""}" data-action="chk-add-reminder" data-id="${esc(it.id)}">${remLabel}</button>
+            </div>
+          </div>
+        </div>`;
+      });
+      html += `</div></section>`;
+    });
+    return html;
+  }
+
+  function viewChecklist() {
+    const data = checklistData();
+    const total = data.items.length;
+    const rigKey = activeChecklistRigId();
+    const checkedMap = checklistCheckedMap(rigKey);
+    const totalChecked = data.items.filter((it) => !!checkedMap[it.id]).length;
+    const pct = total ? Math.round((totalChecked / total) * 100) : 0;
+    const paid = hasPaidPlan();
+    const allCollapsed = data.sections.length > 0 && data.sections.every((s) => chkCollapsed.has(s));
+
+    // Rig selector or friendly note if no rigs yet
+    let rigBar = "";
+    if (state.equipment.length) {
+      rigBar = `<div class="chk-rig-row">
+        <label class="small muted" for="chk-rig-select">Inspecting:</label>
+        <select id="chk-rig-select" class="chk-rig-select" aria-label="Select rig for inspection checklist">
+          ${state.equipment.map((e) => `<option value="${esc(e.id)}" ${e.id === rigKey ? "selected" : ""}>${esc(e.name)}</option>`).join("")}
+        </select>
+      </div>`;
+    } else {
+      rigBar = `<div class="chk-rig-row">
+        <span class="small muted" style="flex:1">Saved offline on this device. Add a rig anytime to link reminders.</span>
+        <button type="button" class="chk-mini-btn" data-nav="#/equipment/new">+ Add rig</button>
+      </div>`;
+    }
+
+    // Curated Solo/Pro Reminder Packs
+    const packsHtml = data.packs.map((p) => {
+      const addedCount = p.items.filter((itemId) => {
+        const it = checklistItemById(itemId);
+        return it && !!findChecklistReminder(it, rigKey);
+      }).length;
+      const allLoaded = addedCount === p.items.length && p.items.length > 0;
+      let footHtml = "";
+      if (!paid) {
+        footHtml = `<span class="chk-pack-foot locked">${ICON.lock} Solo / Pro · ${p.items.length} checks</span>`;
+      } else if (allLoaded) {
+        footHtml = `<span class="chk-pack-foot">✓ All ${p.items.length} in Reminders</span>`;
+      } else if (addedCount > 0) {
+        footHtml = `<span class="chk-pack-foot">Add remaining ${p.items.length - addedCount} of ${p.items.length}</span>`;
+      } else {
+        footHtml = `<span class="chk-pack-foot">+ Load ${p.items.length} reminders</span>`;
+      }
+      return `<button type="button" class="chk-pack-btn ${paid && allLoaded ? "loaded" : ""}" data-action="chk-load-pack" data-id="${esc(p.id)}">
+        <div class="chk-pack-top"><span class="chk-pack-name">${esc(p.name)}</span></div>
+        <div class="chk-pack-desc">${esc(p.desc)}</div>
+        ${footHtml}
+      </button>`;
+    }).join("");
+
+    // Cadence filter pills with live counts
+    const pillsHtml = data.filters.map((f) => {
+      const cnt = f.id === "all" ? total : data.items.filter((it) => (it.tags || []).includes(f.id)).length;
+      return `<button type="button" class="chk-pill ${chkFilter === f.id ? "active" : ""}" data-action="chk-filter" data-filter="${esc(f.id)}">${esc(f.label)} <span class="cnt">${cnt}</span></button>`;
+    }).join("");
+
+    const matchingCount = data.items.filter(matchesChecklistFilters).length;
+    const filterStatus = (chkFilter !== "all" || chkQuery.trim())
+      ? `Showing ${matchingCount} of ${total} checks`
+      : `All ${total} checks across ${data.sections.length} sections · saved offline`;
+
+    return `
+      <div class="card chk-summary">
+        <div class="chk-summary-top">
+          <div>
+            <div class="chk-count" id="chk-count-label">${totalChecked} / ${total} <span>checked (${pct}%)</span></div>
+            <div class="small muted">Tap any box as you walk around your rig.</div>
+          </div>
+          <button type="button" class="chk-mini-btn danger-ghost" id="chk-reset-btn" data-action="chk-reset" ${totalChecked ? "" : "disabled"}>Reset checked</button>
+        </div>
+        <div class="chk-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Checklist progress">
+          <div class="chk-progress-fill" id="chk-progress-fill" style="width:${pct}%"></div>
+        </div>
+        ${rigBar}
+        <div class="chk-summary-actions">
+          <span class="small muted" id="chk-filter-status">${esc(filterStatus)}</span>
+          <button type="button" class="chk-mini-btn" data-action="chk-toggle-all">${allCollapsed ? "Expand all" : "Collapse all"}</button>
+        </div>
+      </div>
+
+      <div class="card chk-packs-card">
+        <div class="chk-packs-head">
+          <h2>1-Tap Reminder Packs</h2>
+          <span class="chk-plan-pill ${paid ? "unlocked" : ""}">${paid ? "Included" : ICON.lock + " Solo / Pro"}</span>
+        </div>
+        <p class="small muted" style="margin:0">Load a curated schedule into Reminders without flooding your phone with 162 alerts.</p>
+        <div class="chk-pack-grid">${packsHtml}</div>
+      </div>
+
+      <div class="chk-controls">
+        <div class="chk-search-wrap">
+          <input type="search" id="chk-search" class="chk-search" value="${esc(chkQuery)}" placeholder="Search 162 checks (tires, roof, propane, battery...)" aria-label="Search inspection checklist">
+          ${chkQuery ? '<button type="button" class="chk-search-clear" data-action="chk-clear-search" aria-label="Clear search">&times;</button>' : ""}
+        </div>
+        <div class="chk-filters" role="group" aria-label="Filter by check interval">${pillsHtml}</div>
+      </div>
+
+      <div id="chk-list-wrap">${renderChecklistSectionsHtml(rigKey)}</div>
+    `;
+  }
+
+  function updateChecklistSummaryDom(rigKey) {
+    const data = checklistData();
+    const checkedMap = checklistCheckedMap(rigKey);
+    const total = data.items.length;
+    const totalChecked = data.items.filter((it) => !!checkedMap[it.id]).length;
+    const pct = total ? Math.round((totalChecked / total) * 100) : 0;
+    const countEl = document.getElementById("chk-count-label");
+    if (countEl) countEl.innerHTML = `${totalChecked} / ${total} <span>checked (${pct}%)</span>`;
+    const fillEl = document.getElementById("chk-progress-fill");
+    if (fillEl) fillEl.style.width = pct + "%";
+    const barEl = fillEl && fillEl.parentElement;
+    if (barEl) barEl.setAttribute("aria-valuenow", String(pct));
+    const resetBtn = document.getElementById("chk-reset-btn");
+    if (resetBtn) resetBtn.disabled = totalChecked === 0;
+  }
+
+  function toggleChecklistItem(itemId) {
+    const rigKey = activeChecklistRigId();
+    const checkedMap = checklistCheckedMap(rigKey);
+    const wasDone = !!checkedMap[itemId];
+    if (wasDone) {
+      delete checkedMap[itemId];
+    } else {
+      checkedMap[itemId] = { at: Date.now(), date: todayStr() };
+    }
+    saveChecklist();
+
+    // Update row and section counter in-place for zero scroll jump
+    const row = document.querySelector(`[data-chk-row="${CSS.escape(itemId)}"]`);
+    if (row) {
+      const isDone = !wasDone;
+      row.classList.toggle("done", isDone);
+      const btn = row.querySelector('[data-action="chk-toggle"]');
+      const it = checklistItemById(itemId);
+      if (btn) {
+        btn.setAttribute("aria-checked", isDone ? "true" : "false");
+        if (it) btn.setAttribute("aria-label", (isDone ? "Uncheck " : "Check ") + it.title);
+      }
+      const stamp = row.querySelector("[data-chk-stamp]");
+      if (stamp) stamp.textContent = isDone ? formatCheckedStamp(checkedMap[itemId]) : "";
+
+      const secEl = row.closest(".chk-section");
+      if (secEl) {
+        const rows = [...secEl.querySelectorAll(".chk-item")];
+        const doneInSec = rows.filter((r) => r.classList.contains("done")).length;
+        const badge = secEl.querySelector("[data-sec-count]");
+        if (badge) {
+          badge.textContent = doneInSec + "/" + rows.length;
+          badge.classList.toggle("all-done", doneInSec === rows.length);
+        }
+      }
+    }
+    updateChecklistSummaryDom(rigKey);
+  }
+
+  function closePackUpgradeModal() {
+    const ov = document.getElementById("chk-upgrade-overlay");
+    if (ov) ov.remove();
+  }
+
+  function openPackUpgradeModal(pack) {
+    closePackUpgradeModal();
+    const ov = document.createElement("div");
+    ov.id = "chk-upgrade-overlay";
+    ov.className = "wn-overlay";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-labelledby", "chk-upg-title");
+    const sampleTitles = pack.items.slice(0, 5).map((id) => {
+      const it = checklistItemById(id);
+      return it ? `<li>${esc(it.title)} <span class="muted small">(${esc(it.checkEvery)})</span></li>` : "";
+    }).join("");
+    const more = pack.items.length > 5 ? `<li>…plus ${pack.items.length - 5} more curated checks</li>` : "";
+    ov.innerHTML = `<div class="wn-sheet">
+      <div class="wn-grip"></div>
+      <h2 id="chk-upg-title">1-Tap Reminder Packs are included with Solo &amp; Pro</h2>
+      <div class="wn-body">
+        <p class="small muted">Load the <strong>${esc(pack.name)}</strong> (${pack.items.length} reminders) into your rig's maintenance schedule in one tap — with repeat intervals already set.</p>
+        <ul class="chk-upgrade-list">${sampleTitles}${more}</ul>
+        <p class="small muted">Your 162-point offline checklist and individual <strong>+ Reminder</strong> buttons are always free.</p>
+      </div>
+      <div class="btn-row" style="margin-top:0">
+        <button type="button" class="btn secondary" data-action="chk-close-upgrade">Not now</button>
+        <button type="button" class="btn" data-action="chk-go-upgrade">See Solo &amp; Pro</button>
+      </div>
+    </div>`;
+    ov.addEventListener("click", (e) => {
+      if (e.target === ov) closePackUpgradeModal();
+    });
+    document.body.appendChild(ov);
+  }
+
   function viewMore() {
     const items = [
       ["#/services", "Services", "Log and browse work"],
       ["#/reminders", "Reminders", "Date, mileage, or hours"],
+      ["#/checklist", "Inspection checklist", "162-point offline RV checklist"],
       ["#/tasks", "Tasks", "To do, in progress, done"],
       ["#/fuel", "Fuel", "Fill-ups and MPG"],
       ["#/predictions", "Predictions", "Usage rate and upcoming costs"],
@@ -2605,7 +2986,7 @@
       console.error(err);
       body = `<div class="banner danger">Something went wrong drawing this screen.</div>`;
     }
-    const activeTab = ["home", "equipment", "queue", "calendar", "more"].includes(rt.name) ? (rt.name || "home") : "more";
+    const activeTab = ["home", "equipment", "checklist", "queue", "calendar", "more"].includes(rt.name) ? (rt.name || "home") : "more";
     const tabHtml = TABS.map((t) => {
       const on = (t.id === "home" && (kind === "home")) || (t.id !== "home" && activeTab === t.id);
       return `<button class="${on ? "active" : ""}" data-nav="${t.href}">${ICON[t.icon]}<span>${t.label}</span></button>`;
@@ -2656,6 +3037,7 @@
       case "fuel": return viewFuel(rt);
       case "fuel-new": return viewFuelForm();
       case "fuel-edit": return findFuel(rt.param) ? viewFuelForm(findFuel(rt.param)) : emptyBlock("Not found", "That fill-up is not in this log.", "#/fuel", "Back to fuel");
+      case "checklist": return viewChecklist();
       case "queue": return viewQueue();
       case "calendar": return viewCalendar();
       case "predictions": return viewPredictions();
@@ -3918,6 +4300,113 @@
         canvas.toBlob((blob) => Export.download((e.name || "equipment") + "-qr.png", blob));
         break;
       }
+      case "chk-toggle": {
+        if (id) toggleChecklistItem(id);
+        break;
+      }
+      case "chk-filter": {
+        chkFilter = btn.getAttribute("data-filter") || "all";
+        renderKeepScroll();
+        break;
+      }
+      case "chk-clear-search": {
+        chkQuery = "";
+        renderKeepScroll();
+        const inp = document.getElementById("chk-search");
+        if (inp) inp.focus();
+        break;
+      }
+      case "chk-toggle-sec": {
+        const sec = btn.getAttribute("data-sec");
+        if (!sec) break;
+        if (chkCollapsed.has(sec)) chkCollapsed.delete(sec);
+        else chkCollapsed.add(sec);
+        const card = btn.closest(".chk-section");
+        if (card) {
+          const col = chkCollapsed.has(sec);
+          card.classList.toggle("collapsed", col);
+          btn.setAttribute("aria-expanded", col ? "false" : "true");
+        }
+        break;
+      }
+      case "chk-toggle-all": {
+        const secs = checklistData().sections;
+        const allCol = secs.length > 0 && secs.every((s) => chkCollapsed.has(s));
+        chkCollapsed.clear();
+        if (!allCol) secs.forEach((s) => chkCollapsed.add(s));
+        renderKeepScroll();
+        break;
+      }
+      case "chk-reset": {
+        const rigKey = activeChecklistRigId();
+        const checkedMap = checklistCheckedMap(rigKey);
+        const count = Object.keys(checkedMap).length;
+        if (!count) break;
+        const label = rigKey === "general" ? "this checklist" : (eqName(rigKey) || "this rig");
+        if (!confirm(`Reset ${count} checked ${count === 1 ? "item" : "items"} for ${label}? Your Reminders and Service logs will not be affected.`)) break;
+        checklistStore.byRig[rigKey] = {};
+        saveChecklist();
+        renderKeepScroll();
+        toast("Checklist reset.");
+        break;
+      }
+      case "chk-add-reminder": {
+        const item = checklistItemById(id);
+        if (!item) break;
+        if (!state.equipment.length) {
+          toast("Add your rig first to save reminders.", 5000, { label: "Add rig", run: () => go("#/equipment/new") });
+          break;
+        }
+        const rigId = activeChecklistRigId();
+        const existing = findChecklistReminder(item, rigId);
+        if (existing) {
+          go("#/reminders/" + existing.id);
+          break;
+        }
+        const snap = snapshotState();
+        state.reminders.push(buildReminderFromChecklistItem(item, rigId));
+        if (!(await commit(snap))) break;
+        renderKeepScroll();
+        toast(`Added "${item.title}" to Reminders.`, 4500, { label: "View", run: () => go("#/reminders") });
+        break;
+      }
+      case "chk-load-pack": {
+        const pack = checklistData().packs.find((p) => p.id === id);
+        if (!pack) break;
+        if (!hasPaidPlan()) {
+          openPackUpgradeModal(pack);
+          break;
+        }
+        if (!state.equipment.length) {
+          toast("Add your rig first to load a reminder pack.", 5000, { label: "Add rig", run: () => go("#/equipment/new") });
+          break;
+        }
+        const rigId = activeChecklistRigId();
+        const toAdd = [];
+        pack.items.forEach((itemId) => {
+          const item = checklistItemById(itemId);
+          if (item && !findChecklistReminder(item, rigId)) {
+            toAdd.push(buildReminderFromChecklistItem(item, rigId));
+          }
+        });
+        if (!toAdd.length) {
+          toast(`All ${pack.items.length} checks from ${pack.name} are already in Reminders.`, 3500, { label: "View", run: () => go("#/reminders") });
+          break;
+        }
+        const snap = snapshotState();
+        toAdd.forEach((r) => state.reminders.push(r));
+        if (!(await commit(snap))) break;
+        renderKeepScroll();
+        toast(`Added ${toAdd.length} ${toAdd.length === 1 ? "reminder" : "reminders"} from ${pack.name}.`, 5000, { label: "View", run: () => go("#/reminders") });
+        break;
+      }
+      case "chk-close-upgrade":
+        closePackUpgradeModal();
+        break;
+      case "chk-go-upgrade":
+        closePackUpgradeModal();
+        go("#/upgrade");
+        break;
       default:
         break;
     }
@@ -4005,6 +4494,12 @@
       ev.target.value = "";
       importJSONFile(picked, { mode: "merge" });
     }
+    if (ev.target && ev.target.id === "chk-rig-select") {
+      checklistStore.selectedRigId = ev.target.value;
+      saveChecklist();
+      renderKeepScroll();
+      return;
+    }
     if (ev.target && ev.target.id === "report-eq") {
       const main = document.getElementById("main");
       const body = viewReports();
@@ -4068,6 +4563,7 @@
     }
     idb = await openDB();
     await load();
+    await loadChecklistAsync();
     applyTheme();
     if (window.RigStats) window.RigStats.countLaunch(isStandalone());
     try {
@@ -4099,6 +4595,22 @@
   window.addEventListener("pageshow", () => { maybeConsumePartnerShare(); });
   function onInput(ev) {
     const t = ev.target;
+    if (t && t.id === "chk-search") {
+      chkQuery = t.value || "";
+      const rigKey = activeChecklistRigId();
+      const wrap = document.getElementById("chk-list-wrap");
+      if (wrap) wrap.innerHTML = renderChecklistSectionsHtml(rigKey);
+      const data = checklistData();
+      const total = data.items.length;
+      const matchingCount = data.items.filter(matchesChecklistFilters).length;
+      const statusEl = document.getElementById("chk-filter-status");
+      if (statusEl) {
+        statusEl.textContent = (chkFilter !== "all" || chkQuery.trim())
+          ? `Showing ${matchingCount} of ${total} checks`
+          : `All ${total} checks across ${data.sections.length} sections · saved offline`;
+      }
+      return;
+    }
     if (t && t.closest && t.closest('form[data-form="redeem"]')) {
       const el = document.getElementById("redeem-error");
       if (el) el.hidden = true;

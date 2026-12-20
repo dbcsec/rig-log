@@ -161,15 +161,18 @@ button { cursor: pointer; background: none; border: none; }
 }
 .tabbar button {
   flex: 1;
+  min-width: 0;
+  padding: 0 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 600;
   min-height: 48px;
+  white-space: nowrap;
 }
 .tabbar button svg { width: 22px; height: 22px; }
 .tabbar button.active { color: var(--green-700); }
@@ -939,13 +942,458 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
 .wn-date { font-weight: 500; color: var(--muted); font-size: 0.8rem; margin-left: 6px; }
 .wn-entry ul { padding-left: 20px; display: grid; gap: 6px; font-size: 0.93rem; line-height: 1.4; }
 
+
+/* ---------------- Offline 162-Point RV Inspection Checklist ---------------- */
+.chk-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chk-summary-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.chk-summary-top > div { min-width: 0; flex: 1; }
+.chk-summary-top .chk-mini-btn { flex-shrink: 0; }
+.chk-count {
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.chk-count span {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.chk-rig-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chk-rig-select {
+  flex: 1;
+  min-width: 150px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.chk-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--cream-2);
+  overflow: hidden;
+}
+.chk-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--green-700);
+  transition: width 0.2s ease;
+}
+.chk-summary-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chk-summary-actions > span { min-width: 0; flex: 1; }
+.chk-summary-actions .chk-mini-btn { flex-shrink: 0; }
+.chk-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+.chk-mini-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.chk-mini-btn.danger-ghost {
+  color: var(--danger);
+  border-color: rgba(180, 35, 24, 0.28);
+}
+
+/* Curated Solo/Pro Reminder Packs */
+.chk-packs-card {
+  border-color: var(--green-200);
+  background: linear-gradient(180deg, var(--green-50) 0%, var(--card) 58%);
+}
+.chk-packs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.chk-packs-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.chk-plan-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid rgba(181, 71, 8, 0.22);
+  white-space: nowrap;
+}
+.chk-plan-pill.unlocked {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--green-200);
+}
+.chk-plan-pill svg { width: 12px; height: 12px; }
+.chk-pack-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+@media (min-width: 600px) {
+  .chk-pack-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.chk-pack-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 4px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  transition: border-color 0.15s ease, background 0.15s ease;
+  width: 100%;
+}
+.chk-pack-btn:hover,
+.chk-pack-btn:focus-visible {
+  border-color: var(--green-600);
+}
+.chk-pack-btn.loaded {
+  border-color: var(--green-200);
+  background: var(--green-50);
+}
+.chk-pack-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.chk-pack-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.chk-pack-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.chk-pack-foot {
+  margin-top: 2px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--green-700);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+[data-theme="dark"] .chk-pack-foot { color: var(--green-500); }
+.chk-pack-foot.locked { color: var(--warn); }
+.chk-pack-foot svg { width: 13px; height: 13px; }
+
+/* Search & cadence filters */
+.chk-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.chk-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.chk-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 38px 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 0.93rem;
+}
+.chk-search:focus {
+  outline: 2px solid var(--green-600);
+  outline-offset: -1px;
+}
+.chk-search-clear {
+  position: absolute;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.chk-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.chk-pill.active {
+  background: var(--green-700);
+  border-color: var(--green-700);
+  color: #fff;
+}
+.chk-pill .cnt {
+  font-size: 0.72rem;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Collapsible sections */
+.chk-section {
+  padding: 0;
+  overflow: hidden;
+}
+.chk-sec-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+  min-height: 50px;
+}
+.chk-sec-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  line-height: 1.25;
+  flex: 1;
+  min-width: 0;
+}
+.chk-sec-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.chk-sec-count {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cream-2);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chk-sec-count.all-done {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.chk-chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  transition: transform 0.16s ease;
+}
+.chk-section.collapsed .chk-chevron {
+  transform: rotate(-90deg);
+}
+.chk-sec-body {
+  border-top: 1px solid var(--line);
+}
+.chk-section.collapsed .chk-sec-body {
+  display: none;
+}
+
+/* Individual checklist item with easy-to-tap 44x44 checkbox */
+.chk-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 12px 10px 6px;
+  border-top: 1px solid var(--line);
+  transition: background 0.15s ease;
+}
+.chk-item:first-child { border-top: 0; }
+.chk-item.done {
+  background: var(--green-50);
+}
+.chk-check-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  margin-top: -4px;
+}
+.chk-check-btn:active { background: var(--cream-2); }
+.chk-box {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 2px solid var(--muted);
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.chk-item.done .chk-box {
+  background: var(--green-700);
+  border-color: var(--green-700);
+}
+.chk-box svg {
+  width: 15px;
+  height: 15px;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+.chk-item.done .chk-box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+.chk-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.chk-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chk-title {
+  font-weight: 650;
+  font-size: 0.94rem;
+  color: var(--ink);
+  line-height: 1.3;
+  word-break: break-word;
+}
+.chk-item.done .chk-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.chk-done-stamp {
+  font-size: 0.74rem;
+  font-weight: 650;
+  color: var(--ok);
+  white-space: nowrap;
+}
+.chk-note {
+  font-size: 0.83rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+.chk-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 3px;
+}
+.chk-every {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 650;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cream-2);
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.chk-rem-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  border: 1px solid var(--green-200);
+  background: var(--card);
+  color: var(--green-700);
+  white-space: nowrap;
+}
+[data-theme="dark"] .chk-rem-btn { color: var(--green-500); }
+.chk-rem-btn.in-rem {
+  background: var(--ok-bg);
+  border-color: var(--green-200);
+  color: var(--ok);
+}
+.chk-upgrade-list {
+  padding-left: 18px;
+  margin: 10px 0 14px;
+  display: grid;
+  gap: 5px;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
   </style>
 </head>
 <body>
   <div id="app"></div>
   <script>
 window.RIG_LOG_SINGLE = true;
-window.RIG_CHANGELOG = {"entries":[{"version":"1.2.30","date":"2026-12-14","bullets":["The app now anonymously counts HTML downloads, iPhone vs Android installs, and Android install offers."]},{"version":"1.2.29","date":"2026-12-07","bullets":["Updated the plan checkout links to the new Gumroad address, getriglog.gumroad.com."]},{"version":"1.2.28","date":"2026-12-07","bullets":["Added a Launched on Fazier badge to the website footer."]},{"version":"1.2.27","date":"2026-12-07","bullets":["Added anonymous visit and install counts (Cloudflare Web Analytics, no cookies), and updated the privacy page"]},{"version":"1.2.26","date":"2026-12-06","bullets":["Fleet's sync feature is now called Team sync, the same wording as on the website."]},{"version":"1.2.25","date":"2026-12-06","bullets":["The Solo plan card now lists exactly what Solo includes: up to 4 rigs, encrypted cloud backup, one-tap partner share, and no Phone Sync.","When you reach your plan's rig limit, the message now points to the plans that actually raise it."]},{"version":"1.2.24","date":"2026-12-06","bullets":["Questions or a problem? Email support@getriglog.com. You'll find the address in Settings and on the website."]},{"version":"1.2.23","date":"2026-12-06","bullets":["Link previews of Rig Log now show a proper title, description and picture when someone shares it."]},{"version":"1.2.22","date":"2026-12-06","bullets":["Rig Log now opens at getriglog.com/app. Your Home Screen icon, data and offline use carry over as before.","Old links, QR codes and shared files still find their way into the app."]},{"version":"1.2.21","date":"2026-12-05","bullets":["Fleet trials now get the same reminder two days before the trial renews.","The trial reminder now says plainly that cancelling in Gumroad ends your plan's access right away."]},{"version":"1.2.20","date":"2026-12-05","bullets":["Cloud backup for Solo, Pro and Fleet: your log is encrypted on your phone and backed up automatically. The server only ever stores scrambled data.","Got a new phone? Open Rig Log, go to Settings, Cloud backup, and paste your recovery code (or scan its QR code) to get everything back, photos included.","Save your recovery code when Rig Log asks. It's the only key to your backup."]},{"version":"1.2.19","date":"2026-12-05","bullets":["When a new version of Rig Log is ready, you'll see a banner with an Update button. Nothing reloads while you're typing.","After an update, a short What's new note tells you what changed.","Settings has a new Version and check for updates row.","Behind the scenes: your saved data now carries a version number so future updates can change it safely."]},{"version":"1.2.18","date":"2026-12-04","bullets":["Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.","A reminder in the app before a Solo or Pro free trial ends.","You can restart the setup guide any time from Settings."]},{"version":"1.2.17","date":"2026-12-03","bullets":["Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."]},{"version":"1.2.16","date":"2026-12-03","bullets":["Share and QR links now point to GetRigLog.com."]}]};
+window.RIG_CHANGELOG = {"entries":[{"version":"1.2.31","date":"2026-12-20","bullets":["Added a free offline 162-point RV inspection checklist with tap-to-check progress saved on your phone.","Turn any checklist item into a Reminder with one tap, or load curated Reminder Packs on Solo and Pro."]},{"version":"1.2.30","date":"2026-12-14","bullets":["The app now anonymously counts HTML downloads, iPhone vs Android installs, and Android install offers."]},{"version":"1.2.29","date":"2026-12-07","bullets":["Updated the plan checkout links to the new Gumroad address, getriglog.gumroad.com."]},{"version":"1.2.28","date":"2026-12-07","bullets":["Added a Launched on Fazier badge to the website footer."]},{"version":"1.2.27","date":"2026-12-07","bullets":["Added anonymous visit and install counts (Cloudflare Web Analytics, no cookies), and updated the privacy page"]},{"version":"1.2.26","date":"2026-12-06","bullets":["Fleet's sync feature is now called Team sync, the same wording as on the website."]},{"version":"1.2.25","date":"2026-12-06","bullets":["The Solo plan card now lists exactly what Solo includes: up to 4 rigs, encrypted cloud backup, one-tap partner share, and no Phone Sync.","When you reach your plan's rig limit, the message now points to the plans that actually raise it."]},{"version":"1.2.24","date":"2026-12-06","bullets":["Questions or a problem? Email support@getriglog.com. You'll find the address in Settings and on the website."]},{"version":"1.2.23","date":"2026-12-06","bullets":["Link previews of Rig Log now show a proper title, description and picture when someone shares it."]},{"version":"1.2.22","date":"2026-12-06","bullets":["Rig Log now opens at getriglog.com/app. Your Home Screen icon, data and offline use carry over as before.","Old links, QR codes and shared files still find their way into the app."]},{"version":"1.2.21","date":"2026-12-05","bullets":["Fleet trials now get the same reminder two days before the trial renews.","The trial reminder now says plainly that cancelling in Gumroad ends your plan's access right away."]},{"version":"1.2.20","date":"2026-12-05","bullets":["Cloud backup for Solo, Pro and Fleet: your log is encrypted on your phone and backed up automatically. The server only ever stores scrambled data.","Got a new phone? Open Rig Log, go to Settings, Cloud backup, and paste your recovery code (or scan its QR code) to get everything back, photos included.","Save your recovery code when Rig Log asks. It's the only key to your backup."]},{"version":"1.2.19","date":"2026-12-05","bullets":["When a new version of Rig Log is ready, you'll see a banner with an Update button. Nothing reloads while you're typing.","After an update, a short What's new note tells you what changed.","Settings has a new Version and check for updates row.","Behind the scenes: your saved data now carries a version number so future updates can change it safely."]},{"version":"1.2.18","date":"2026-12-04","bullets":["Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.","A reminder in the app before a Solo or Pro free trial ends.","You can restart the setup guide any time from Settings."]},{"version":"1.2.17","date":"2026-12-03","bullets":["Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."]},{"version":"1.2.16","date":"2026-12-03","bullets":["Share and QR links now point to GetRigLog.com."]}]};
 /* All sellable pricing, Gumroad IDs, and checkout URLs live here.
    Replace placeholder product IDs and URLs before listing on Gumroad. */
 (function (root) {
@@ -972,6 +1420,7 @@ window.RIG_CHANGELOG = {"entries":[{"version":"1.2.30","date":"2026-12-14","bull
           "Up to 4 equipment assets",
           "Cloud backup, encrypted on your phone",
           "One-tap partner share",
+          "1-tap checklist reminder packs",
           "No Phone Sync",
         ],
         price: { yearly: 34.95 },
@@ -987,6 +1436,7 @@ window.RIG_CHANGELOG = {"entries":[{"version":"1.2.30","date":"2026-12-14","bull
         features: [
           "Up to 10 equipment assets",
           "Phone Sync for 2 phones",
+          "1-tap checklist reminder packs",
           "Everything in Free",
           "Best for a personal rig and a toad or generator",
         ],
@@ -3342,6 +3792,2081 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 
+/* Rig Log — 162-point offline RV Inspection Checklist data (16 sections) & curated Reminder Packs.
+   Source: rig-log-rv-inspection-checklist.csv. Cached offline by sw.js. */
+(function (root) {
+  root.RIG_CHECKLIST = {
+  "version": 1,
+  "sections": [
+    "Engine and fluids (motorhomes and tow vehicles)",
+    "Tires and wheels",
+    "Brakes, steering and chassis",
+    "Lights and visibility",
+    "Roof and exterior",
+    "Windows, doors and steps",
+    "Slide-outs and awnings",
+    "Leveling, hitch and towing",
+    "Propane",
+    "Water and waste",
+    "House power and solar",
+    "Appliances and HVAC",
+    "Generator (if equipped)",
+    "Safety",
+    "Interior and leak signs",
+    "Seasonal and storage"
+  ],
+  "filters": [
+    {
+      "id": "all",
+      "label": "All"
+    },
+    {
+      "id": "trip",
+      "label": "Before every trip"
+    },
+    {
+      "id": "monthly",
+      "label": "Monthly"
+    },
+    {
+      "id": "quarter",
+      "label": "3–6 Months"
+    },
+    {
+      "id": "yearly",
+      "label": "Yearly / Seasonal"
+    },
+    {
+      "id": "manual",
+      "label": "Per manual"
+    }
+  ],
+  "packs": [
+    {
+      "id": "pre-trip",
+      "name": "Essential Pre-Trip",
+      "desc": "Tires, lugs, oil, leaks, lights, hitch, breakaway & propane",
+      "badge": "9 reminders",
+      "items": [
+        "chk-002",
+        "chk-012",
+        "chk-020",
+        "chk-026",
+        "chk-043",
+        "chk-076",
+        "chk-080",
+        "chk-086",
+        "chk-091"
+      ]
+    },
+    {
+      "id": "monthly",
+      "name": "Monthly Walk-Around",
+      "desc": "Fluids, slide seals, house batteries, GFCI, generator & safety",
+      "badge": "9 reminders",
+      "items": [
+        "chk-003",
+        "chk-005",
+        "chk-007",
+        "chk-067",
+        "chk-112",
+        "chk-124",
+        "chk-149",
+        "chk-150",
+        "chk-153"
+      ]
+    },
+    {
+      "id": "seasonal",
+      "name": "Seasonal & Yearly",
+      "desc": "Roof sealant, bearings, brakes, water heater, HVAC & winterize",
+      "badge": "10 reminders",
+      "items": [
+        "chk-027",
+        "chk-030",
+        "chk-048",
+        "chk-087",
+        "chk-094",
+        "chk-099",
+        "chk-101",
+        "chk-127",
+        "chk-130",
+        "chk-161"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "chk-001",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Engine oil and filter",
+      "note": "Change on schedule; check the dipstick between changes",
+      "checkEvery": "Every 5,000-10,000 miles or yearly, or per manual",
+      "tags": [
+        "yearly",
+        "manual"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-002",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Engine oil level",
+      "note": "Check the dipstick with the rig parked level",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-003",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Coolant level and condition",
+      "note": "Check level and condition with the engine cold",
+      "checkEvery": "Monthly and before every trip",
+      "tags": [
+        "trip",
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-004",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Coolant replacement",
+      "note": "Flush and replace with the coolant the maker specifies",
+      "checkEvery": "Per manual",
+      "tags": [
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-005",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Transmission fluid",
+      "note": "Check level, color and smell",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-006",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Transmission fluid and filter",
+      "note": "Change fluid and filter on schedule",
+      "checkEvery": "Per manual",
+      "tags": [
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-007",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Brake fluid",
+      "note": "Check the level; replace as the maker recommends",
+      "checkEvery": "Check monthly; replace per manual",
+      "tags": [
+        "monthly",
+        "manual"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-008",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Power steering fluid",
+      "note": "Check the level, if your rig has hydraulic steering",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-009",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Washer fluid",
+      "note": "Top it off",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-010",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Fuel filter",
+      "note": "Replace on schedule (some chassis makers call it lifetime)",
+      "checkEvery": "Per manual",
+      "tags": [
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-011",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Spark plugs",
+      "note": "Replace on schedule (gas engines)",
+      "checkEvery": "Per manual",
+      "tags": [
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-012",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Leak check",
+      "note": "Look under the rig for drips or spots",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-013",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Engine air filter",
+      "note": "Inspect; replace when dirty",
+      "checkEvery": "Yearly or per manual (sooner if dusty)",
+      "tags": [
+        "yearly",
+        "manual"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-014",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Cabin air filter",
+      "note": "Replace, if your rig has one",
+      "checkEvery": "Per manual",
+      "tags": [
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-015",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Belts",
+      "note": "Look for cracks, glazing and fraying",
+      "checkEvery": "Every 6 months or per manual",
+      "tags": [
+        "quarter",
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-016",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Radiator and coolant hoses",
+      "note": "Look for swelling, cracks, seepage and loose clamps",
+      "checkEvery": "Every 6 months or per manual",
+      "tags": [
+        "quarter",
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-017",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Radiator",
+      "note": "Check for debris, leaks and bent fins",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-018",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Engine mounts",
+      "note": "Look for cracking and movement",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-019",
+      "section": "Engine and fluids (motorhomes and tow vehicles)",
+      "title": "Alternator and charging",
+      "note": "Confirm the charging voltage is in range",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-020",
+      "section": "Tires and wheels",
+      "title": "Tire pressure",
+      "note": "Check cold, including the spare; set to the placard for your load",
+      "checkEvery": "Before every trip (daily while traveling)",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-021",
+      "section": "Tires and wheels",
+      "title": "Tread and sidewalls",
+      "note": "Look for wear, cracks, bulges and dry rot; watch for cupping or one-edge wear",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-022",
+      "section": "Tires and wheels",
+      "title": "Tire age (DOT date code)",
+      "note": "Read the 4-digit date code on every tire, spare included; most RV tire makers say replace at 5-7 years whatever the tread",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-023",
+      "section": "Tires and wheels",
+      "title": "Valve stems",
+      "note": "Look for cracks and leaks; make sure the stem type suits the pressure",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-024",
+      "section": "Tires and wheels",
+      "title": "Wheel rims",
+      "note": "Look for cracks, bends, corrosion and bead-seat damage",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-025",
+      "section": "Tires and wheels",
+      "title": "Tire rotation",
+      "note": "Rotate as the tire maker recommends",
+      "checkEvery": "Per tire maker or manual",
+      "tags": [
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-026",
+      "section": "Tires and wheels",
+      "title": "Lug nut torque",
+      "note": "Check with a torque wrench; re-torque after any tire service",
+      "checkEvery": "Before every trip and after wheel service",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-027",
+      "section": "Tires and wheels",
+      "title": "Wheel bearings",
+      "note": "Inspect and repack or replace (towable axles; motorhome hubs per chassis manual)",
+      "checkEvery": "Every 12 months or 10,000-12,000 miles",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-028",
+      "section": "Tires and wheels",
+      "title": "Wheel alignment",
+      "note": "Check if the rig pulls or the tires wear unevenly",
+      "checkEvery": "When symptoms appear, or yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-029",
+      "section": "Tires and wheels",
+      "title": "Spare tire and mount",
+      "note": "Keep the spare inflated; check the carrier, mount and access",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-030",
+      "section": "Brakes, steering and chassis",
+      "title": "Brake inspection",
+      "note": "Check pads or shoes, rotors or drums, and lines",
+      "checkEvery": "Yearly or every 10,000-12,000 miles",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-031",
+      "section": "Brakes, steering and chassis",
+      "title": "Brake adjustment",
+      "note": "Adjust standard electric trailer brakes as the shoes wear; self-adjusting brakes don't need it",
+      "checkEvery": "About every 3,000 miles, or per manual",
+      "tags": [
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-032",
+      "section": "Brakes, steering and chassis",
+      "title": "Brake magnets",
+      "note": "Check magnet wear, shoes, drums and wiring on electric trailer brakes (towables)",
+      "checkEvery": "Every 6 months to yearly",
+      "tags": [
+        "quarter",
+        "yearly"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-033",
+      "section": "Brakes, steering and chassis",
+      "title": "Brake controller",
+      "note": "Set the gain and test the trailer brakes in the driveway (towables)",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-034",
+      "section": "Brakes, steering and chassis",
+      "title": "Brake lines and hoses",
+      "note": "Look for leaks, cracking and chafing",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-035",
+      "section": "Brakes, steering and chassis",
+      "title": "Parking brake",
+      "note": "Check that it holds the rig (motorhomes)",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-036",
+      "section": "Brakes, steering and chassis",
+      "title": "Suspension and steering",
+      "note": "Check shocks, joints, bushings and steering play",
+      "checkEvery": "Every 6 months, or yearly or per manual",
+      "tags": [
+        "quarter",
+        "yearly",
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-037",
+      "section": "Brakes, steering and chassis",
+      "title": "Springs, shackles and equalizers",
+      "note": "Look for cracked or broken leaves, worn bushings and loose U-bolts",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-038",
+      "section": "Brakes, steering and chassis",
+      "title": "Chassis lubrication",
+      "note": "Grease the fittings, if your rig has them",
+      "checkEvery": "Per manual (often every 10,000 miles or yearly)",
+      "tags": [
+        "yearly",
+        "manual"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-039",
+      "section": "Brakes, steering and chassis",
+      "title": "Frame rust and damage",
+      "note": "Look under the rig for rust, cracks and bent members",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-040",
+      "section": "Brakes, steering and chassis",
+      "title": "Underbelly",
+      "note": "Look for damage, loose coroplast or water stains",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-041",
+      "section": "Brakes, steering and chassis",
+      "title": "Mud flaps",
+      "note": "Check they are attached and not torn or dragging",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-042",
+      "section": "Brakes, steering and chassis",
+      "title": "Exhaust system",
+      "note": "Look for leaks, rust and loose hangers",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-043",
+      "section": "Lights and visibility",
+      "title": "Lights and signals",
+      "note": "Check headlights, brake lights, turn signals, hazards and marker lights",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-044",
+      "section": "Lights and visibility",
+      "title": "Exterior and porch lights",
+      "note": "Check clearance, reverse and porch lights and look for cracked lenses",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-045",
+      "section": "Lights and visibility",
+      "title": "Horn",
+      "note": "Test it",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-046",
+      "section": "Lights and visibility",
+      "title": "Wiper blades",
+      "note": "Test wipers and washers; replace blades when they streak or chatter",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-047",
+      "section": "Lights and visibility",
+      "title": "Mirrors and cameras",
+      "note": "Check mirror adjustment and mounts; test backup and side cameras, if equipped",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-048",
+      "section": "Roof and exterior",
+      "title": "Roof sealant",
+      "note": "Check around vents, skylights, the AC, antennas, ladder mounts and edges for cracks, gaps and peeling",
+      "checkEvery": "Every 3 months (at least every 6 per some makers)",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-049",
+      "section": "Roof and exterior",
+      "title": "Roof membrane",
+      "note": "Look for cuts, soft spots and bubbles; feel for soft spots if the roof is walkable",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-050",
+      "section": "Roof and exterior",
+      "title": "Roof cleaning",
+      "note": "Wash the roof with a cleaner made for your roof type",
+      "checkEvery": "3-4 times a year, or per manual",
+      "tags": [
+        "quarter",
+        "manual"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-051",
+      "section": "Roof and exterior",
+      "title": "Roof edges and seams",
+      "note": "Check termination bars, edges and corner seams for gaps and loose fasteners",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-052",
+      "section": "Roof and exterior",
+      "title": "Vent covers and skylights",
+      "note": "Look for cracks, yellowing and UV damage",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-053",
+      "section": "Roof and exterior",
+      "title": "AC mounting gasket",
+      "note": "Look for a flattened gasket and signs of leaks around the AC",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-054",
+      "section": "Roof and exterior",
+      "title": "Roof accessory mounts",
+      "note": "Check solar, satellite, Wi-Fi and rack mounts for movement and sealed fasteners",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-055",
+      "section": "Roof and exterior",
+      "title": "TV antenna and mounts",
+      "note": "Make sure it is lowered for travel; check the mount and its sealant, if equipped",
+      "checkEvery": "Before every trip; seals every 3 months",
+      "tags": [
+        "trip",
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-056",
+      "section": "Roof and exterior",
+      "title": "Ladder",
+      "note": "Check mounting points and fasteners, if equipped",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-057",
+      "section": "Roof and exterior",
+      "title": "Exterior seams and caps",
+      "note": "Check sealant at corners, front and rear caps, trim rails and windows",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-058",
+      "section": "Roof and exterior",
+      "title": "Sidewall delamination",
+      "note": "Look for bubbles or waves in the sidewalls",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-059",
+      "section": "Roof and exterior",
+      "title": "Wash and wax",
+      "note": "Wash the exterior; wax or protect the sidewalls and caps",
+      "checkEvery": "Wax yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-060",
+      "section": "Windows, doors and steps",
+      "title": "Window and door seals",
+      "note": "Look for cracked or shrinking seals, gaps, and stains inside the frames",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-061",
+      "section": "Windows, doors and steps",
+      "title": "Window weep holes",
+      "note": "Keep the drain holes in window frames clear",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-062",
+      "section": "Windows, doors and steps",
+      "title": "Entry door and latches",
+      "note": "Check the seal, hinge screws, latch and strike plate alignment",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-063",
+      "section": "Windows, doors and steps",
+      "title": "Baggage and compartment doors",
+      "note": "Check seals, hinges, latches and alignment; look for water tracks",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-064",
+      "section": "Windows, doors and steps",
+      "title": "Door hinges, latches and locks",
+      "note": "Lubricate with a dry or silicone lubricant",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-065",
+      "section": "Windows, doors and steps",
+      "title": "Emergency exit window",
+      "note": "Confirm the latches work and the exit path is clear of stored gear",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-066",
+      "section": "Windows, doors and steps",
+      "title": "Steps",
+      "note": "Lubricate and test them; check the mounts",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-067",
+      "section": "Slide-outs and awnings",
+      "title": "Slide seals and wipers",
+      "note": "Check for tears, gaps and debris, and clean them (if equipped)",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-068",
+      "section": "Slide-outs and awnings",
+      "title": "Slide mechanism",
+      "note": "Clean tracks and gears, lube only as the maker says, and run fully out and in",
+      "checkEvery": "Every 6 months, or start and end of season",
+      "tags": [
+        "quarter",
+        "yearly"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-069",
+      "section": "Slide-outs and awnings",
+      "title": "Slide hydraulic fluid",
+      "note": "Check the level, if your slides are hydraulic",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-070",
+      "section": "Slide-outs and awnings",
+      "title": "Slide alignment and noises",
+      "note": "Listen for binding or popping; confirm the room seals fully at top and bottom",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-071",
+      "section": "Slide-outs and awnings",
+      "title": "Slide manual override",
+      "note": "Know where the override is and keep its tool in the rig",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-072",
+      "section": "Slide-outs and awnings",
+      "title": "Slide toppers",
+      "note": "Check the fabric and spring tension; clean and dry them (if equipped)",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-073",
+      "section": "Slide-outs and awnings",
+      "title": "Awning",
+      "note": "Check the fabric, arms and hardware; let it dry before storing; run it fully out and in",
+      "checkEvery": "Monthly, and before travel",
+      "tags": [
+        "trip",
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-074",
+      "section": "Leveling, hitch and towing",
+      "title": "Leveling jacks and stabilizers",
+      "note": "Check for leaks, lubricate and test them (if equipped)",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-075",
+      "section": "Leveling, hitch and towing",
+      "title": "Leveling hydraulic fluid",
+      "note": "Check the level and look for leaks, if your leveling system is hydraulic",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-076",
+      "section": "Leveling, hitch and towing",
+      "title": "Hitch, coupler and safety chains",
+      "note": "Look for wear and cracks; confirm the coupler is latched and pinned and the chains are crossed (towables)",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-077",
+      "section": "Leveling, hitch and towing",
+      "title": "Tongue jack and A-frame",
+      "note": "Test the jack; check mounting bolts and the A-frame for rust or cracks (towables)",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-078",
+      "section": "Leveling, hitch and towing",
+      "title": "Weight distribution hitch",
+      "note": "Check for wear and missing hardware (if equipped)",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-079",
+      "section": "Leveling, hitch and towing",
+      "title": "Pin box and kingpin",
+      "note": "Check pin box bolts, kingpin wear and cracks (fifth wheels)",
+      "checkEvery": "Before every trip and every 3 months",
+      "tags": [
+        "trip",
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-080",
+      "section": "Leveling, hitch and towing",
+      "title": "Breakaway switch",
+      "note": "Test it and check the breakaway battery charge (towables)",
+      "checkEvery": "Before every trip; battery monthly",
+      "tags": [
+        "trip",
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-081",
+      "section": "Leveling, hitch and towing",
+      "title": "Breakaway cable",
+      "note": "Route it so it pulls straight and is separate from the chains (towables)",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-082",
+      "section": "Leveling, hitch and towing",
+      "title": "Trailer wiring plug",
+      "note": "Look for corrosion, loose pins and strain relief (towables)",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-083",
+      "section": "Leveling, hitch and towing",
+      "title": "Tow bar and baseplate",
+      "note": "Check mounting bolts and joints; lubricate joints as the maker says (motorhome towing a car)",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-084",
+      "section": "Leveling, hitch and towing",
+      "title": "Towed car setup",
+      "note": "Confirm the towed car's transmission and steering settings, supplemental brake and safety cables (if towing a car)",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-085",
+      "section": "Propane",
+      "title": "Propane level and tanks secured",
+      "note": "Check the level and that tanks or cylinders are secured",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-086",
+      "section": "Propane",
+      "title": "Propane leak test",
+      "note": "Use soapy water or leak solution on fittings, never a flame",
+      "checkEvery": "Before every trip, and whenever you smell gas",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-087",
+      "section": "Propane",
+      "title": "Propane regulator",
+      "note": "Check for corrosion and that the vent faces the right way",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-088",
+      "section": "Propane",
+      "title": "Propane hoses and pigtails",
+      "note": "Look for cracks, stiffness and rubbing",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-089",
+      "section": "Propane",
+      "title": "Propane lines",
+      "note": "Check the hard lines for corrosion and road damage",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-090",
+      "section": "Propane",
+      "title": "Tanks and certification date",
+      "note": "Look for corrosion and damage; check the certification date on cylinders",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-091",
+      "section": "Propane",
+      "title": "LP detector",
+      "note": "Test it and check its expiration or replacement date",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-092",
+      "section": "Propane",
+      "title": "Propane appliance flames",
+      "note": "Each burner should light and burn blue, not yellow or sooty",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-093",
+      "section": "Propane",
+      "title": "Propane compartment vents",
+      "note": "Keep tank compartment vents clear of dirt, nests and stored gear",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-094",
+      "section": "Water and waste",
+      "title": "Fresh tank and lines",
+      "note": "Flush and sanitize the fresh water system",
+      "checkEvery": "Yearly, and when de-winterizing",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-095",
+      "section": "Water and waste",
+      "title": "Fresh water fill hose",
+      "note": "Sanitize it with the fresh water system",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-096",
+      "section": "Water and waste",
+      "title": "Water pump",
+      "note": "Listen for cycling and check for leaks; with all faucets closed the pump should not cycle",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-097",
+      "section": "Water and waste",
+      "title": "Water pump strainer",
+      "note": "Clean the inlet strainer (if accessible)",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-098",
+      "section": "Water and waste",
+      "title": "Water filter",
+      "note": "Replace the inline or canister drinking water filter",
+      "checkEvery": "Every 3-6 months or per filter maker",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-099",
+      "section": "Water and waste",
+      "title": "Water heater flush",
+      "note": "Flush out sediment; test the heater on gas and electric",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-100",
+      "section": "Water and waste",
+      "title": "Water heater vent",
+      "note": "Inspect and clean the outside vent",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-101",
+      "section": "Water and waste",
+      "title": "Anode rod",
+      "note": "Check on steel tanks such as Suburban (aluminum tanks don't use one); replace when more than about 75% is gone",
+      "checkEvery": "Each season; replace yearly or sooner",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-102",
+      "section": "Water and waste",
+      "title": "Gray and black tanks",
+      "note": "Dump, rinse and check the tank sensors; don't store with full tanks",
+      "checkEvery": "After each trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-103",
+      "section": "Water and waste",
+      "title": "Black tank flush",
+      "note": "Run the built-in tank flush, if equipped",
+      "checkEvery": "After dumping",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-104",
+      "section": "Water and waste",
+      "title": "Dump valves and sewer hose",
+      "note": "Check valve operation, seals and hose fittings",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-105",
+      "section": "Water and waste",
+      "title": "Sewer outlet and cap",
+      "note": "Check the cap seal and bayonet lugs",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-106",
+      "section": "Water and waste",
+      "title": "Toilet seal and operation",
+      "note": "Check the toilet seal and valve for leaks; lubricate the seal as the maker says",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-107",
+      "section": "Water and waste",
+      "title": "Under-sink plumbing",
+      "note": "Look under sinks and behind the toilet for drips, stains or odor",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-108",
+      "section": "Water and waste",
+      "title": "Shower and bath seals",
+      "note": "Check for leaks and reseal the shower area as needed",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-109",
+      "section": "Water and waste",
+      "title": "City water inlet",
+      "note": "Check the inlet and check valve for seepage when connected",
+      "checkEvery": "Each hookup",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-110",
+      "section": "Water and waste",
+      "title": "Water pressure regulator",
+      "note": "Use a regulator on city water and confirm it holds pressure",
+      "checkEvery": "Each hookup",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-111",
+      "section": "House power and solar",
+      "title": "Starting battery",
+      "note": "Check charge, terminals and hold-down",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-112",
+      "section": "House power and solar",
+      "title": "House batteries",
+      "note": "Check charge and terminals; avoid deep discharges",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-113",
+      "section": "House power and solar",
+      "title": "Flooded battery water level",
+      "note": "Check electrolyte and top off with distilled water (flooded batteries only)",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-114",
+      "section": "House power and solar",
+      "title": "Battery cables",
+      "note": "Look for chafe, loose lugs and heat marks; clean and tighten",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-115",
+      "section": "House power and solar",
+      "title": "Battery disconnects",
+      "note": "Confirm the engine and house battery disconnects work (if equipped)",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-116",
+      "section": "House power and solar",
+      "title": "Battery compartment",
+      "note": "Keep batteries secured and compartment vents clear",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-117",
+      "section": "House power and solar",
+      "title": "Battery capacity",
+      "note": "Test battery capacity with a monitor or a controlled load test",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-118",
+      "section": "House power and solar",
+      "title": "Solar panels",
+      "note": "Clean the panels; check frames, mounts and roof penetrations (if equipped)",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-119",
+      "section": "House power and solar",
+      "title": "Solar wiring and charge controller",
+      "note": "Check wiring for UV damage; confirm controller readings match the battery type (if equipped)",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-120",
+      "section": "House power and solar",
+      "title": "Converter and inverter",
+      "note": "Confirm the converter charges the house batteries; test the inverter (if equipped)",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-121",
+      "section": "House power and solar",
+      "title": "Transfer switch",
+      "note": "Look for heat damage and loose terminals (if equipped)",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-122",
+      "section": "House power and solar",
+      "title": "Shore power cord and plug",
+      "note": "Look for heat discoloration, loose or melted plug blades and corrosion",
+      "checkEvery": "Before each hookup",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-123",
+      "section": "House power and solar",
+      "title": "Surge protector",
+      "note": "Confirm the surge protector or EMS powers up with no fault (if equipped)",
+      "checkEvery": "Before each hookup",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-124",
+      "section": "House power and solar",
+      "title": "GFCI outlets",
+      "note": "Press test, then reset",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-125",
+      "section": "House power and solar",
+      "title": "Breaker panel",
+      "note": "Look for heat discoloration, loose wires and corrosion",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-126",
+      "section": "House power and solar",
+      "title": "12V fuses",
+      "note": "Check fuses and keep a supply of spares",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-127",
+      "section": "Appliances and HVAC",
+      "title": "Furnace",
+      "note": "Test ignition and heat; have it inspected and cleaned before winter",
+      "checkEvery": "Fall, before heating season",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-128",
+      "section": "Appliances and HVAC",
+      "title": "Furnace vent",
+      "note": "Check the outside intake and exhaust for nests, rust and soot",
+      "checkEvery": "Fall and spring",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-129",
+      "section": "Appliances and HVAC",
+      "title": "Roof AC filters",
+      "note": "Clean or replace the return air filters",
+      "checkEvery": "Every 3 months (every couple of weeks of summer use)",
+      "tags": [
+        "quarter",
+        "yearly"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-130",
+      "section": "Appliances and HVAC",
+      "title": "Roof AC",
+      "note": "Clean coils, check the shroud and look for nests; test cooling before summer",
+      "checkEvery": "Before summer, yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-131",
+      "section": "Appliances and HVAC",
+      "title": "AC condensate drain",
+      "note": "Confirm condensate drains and is not wetting the ceiling",
+      "checkEvery": "During cooling season",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-132",
+      "section": "Appliances and HVAC",
+      "title": "Refrigerator",
+      "note": "Test cooling on each power source the fridge uses",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-133",
+      "section": "Appliances and HVAC",
+      "title": "Refrigerator burner, flue and coils",
+      "note": "Clean the burner, flue and coils; check the flame (absorption fridges)",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-134",
+      "section": "Appliances and HVAC",
+      "title": "Refrigerator exterior vents",
+      "note": "Clean the vents and look for nests or debris",
+      "checkEvery": "Every 3-6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 120,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-135",
+      "section": "Appliances and HVAC",
+      "title": "Refrigerator door seals",
+      "note": "Check for gaps and cracked gaskets",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-136",
+      "section": "Appliances and HVAC",
+      "title": "Vent fans",
+      "note": "Test roof vent fans; clean the exhaust fan filter and blades",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-137",
+      "section": "Appliances and HVAC",
+      "title": "Range hood",
+      "note": "Test the fan and clean the grease filter",
+      "checkEvery": "Every 3 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 90,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-138",
+      "section": "Appliances and HVAC",
+      "title": "Stove burners",
+      "note": "Check ignition and a steady flame",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-139",
+      "section": "Appliances and HVAC",
+      "title": "Oven",
+      "note": "Test it (if equipped)",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-140",
+      "section": "Appliances and HVAC",
+      "title": "Microwave",
+      "note": "Test it (if equipped)",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-141",
+      "section": "Generator (if equipped)",
+      "title": "Generator oil level",
+      "note": "Check the oil before running",
+      "checkEvery": "Before each use",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-142",
+      "section": "Generator (if equipped)",
+      "title": "Generator oil and filter",
+      "note": "Change the oil and the filter if the model has one",
+      "checkEvery": "Every 50-150 hours or yearly, or per manual",
+      "tags": [
+        "yearly",
+        "manual"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-143",
+      "section": "Generator (if equipped)",
+      "title": "Generator air filter",
+      "note": "Inspect and replace when dirty",
+      "checkEvery": "Every 500 hours or yearly, or per manual",
+      "tags": [
+        "yearly",
+        "manual"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-144",
+      "section": "Generator (if equipped)",
+      "title": "Generator spark plug",
+      "note": "Replace on the hour schedule",
+      "checkEvery": "About every 450 hours, or per manual",
+      "tags": [
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-145",
+      "section": "Generator (if equipped)",
+      "title": "Generator spark arrestor",
+      "note": "Clean the screen; replace it if torn or holed",
+      "checkEvery": "Yearly or each season",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-146",
+      "section": "Generator (if equipped)",
+      "title": "Generator exhaust",
+      "note": "Look for leaks, soot trails and loose clamps; keep exhaust away from windows and vents",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-147",
+      "section": "Generator (if equipped)",
+      "title": "Generator fuel lines",
+      "note": "Look for cracks, wetness and chafing",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-148",
+      "section": "Generator (if equipped)",
+      "title": "Generator mounts",
+      "note": "Check mounting bolts and vibration isolators",
+      "checkEvery": "Yearly",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    },
+    {
+      "id": "chk-149",
+      "section": "Generator (if equipped)",
+      "title": "Generator exercise",
+      "note": "Run it under load, such as the fridge or AC",
+      "checkEvery": "Monthly, about 30 minutes to 1-2 hours, or per manual",
+      "tags": [
+        "monthly",
+        "manual"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-150",
+      "section": "Safety",
+      "title": "Smoke detector",
+      "note": "Test it; replace the battery on schedule",
+      "checkEvery": "Before every trip and monthly",
+      "tags": [
+        "trip",
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-151",
+      "section": "Safety",
+      "title": "Carbon monoxide detector",
+      "note": "Test it; keep generator exhaust away from open windows and vents",
+      "checkEvery": "Before every trip and monthly",
+      "tags": [
+        "trip",
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-152",
+      "section": "Safety",
+      "title": "Detector replacement",
+      "note": "Replace smoke, CO and LP detectors by the date printed on the unit",
+      "checkEvery": "Per the date on the detector",
+      "tags": [
+        "manual"
+      ],
+      "intervalDays": 180,
+      "initialDays": 90
+    },
+    {
+      "id": "chk-153",
+      "section": "Safety",
+      "title": "Fire extinguisher",
+      "note": "Check the gauge and mounting; shake dry-chemical units",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-154",
+      "section": "Interior and leak signs",
+      "title": "Interior water leak signs",
+      "note": "Look for stains on ceilings, walls, upper cabinets and around windows",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-155",
+      "section": "Interior and leak signs",
+      "title": "Soft floor spots",
+      "note": "Check the floor near the bath, kitchen, entry door and slide edges",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-156",
+      "section": "Interior and leak signs",
+      "title": "Cabinet latches",
+      "note": "Latch cabinets, the fridge and interior doors before travel",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-157",
+      "section": "Interior and leak signs",
+      "title": "Cabinet hinges and drawers",
+      "note": "Tighten loose hinges, drawer slides and latches",
+      "checkEvery": "Every 6 months",
+      "tags": [
+        "quarter"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-158",
+      "section": "Interior and leak signs",
+      "title": "Pests and rodents",
+      "note": "Look for droppings, chewed items or wiring, and nests in vents",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-159",
+      "section": "Interior and leak signs",
+      "title": "Condensation and moisture",
+      "note": "Watch for damp spots and condensation inside, especially in storage",
+      "checkEvery": "Monthly",
+      "tags": [
+        "monthly"
+      ],
+      "intervalDays": 30,
+      "initialDays": 30
+    },
+    {
+      "id": "chk-160",
+      "section": "Interior and leak signs",
+      "title": "Pre-trip walk-around",
+      "note": "Slides in, jacks up, steps up, antenna down, awning secured, roof vents closed; look for anything loose",
+      "checkEvery": "Before every trip",
+      "tags": [
+        "trip"
+      ],
+      "intervalDays": 14,
+      "initialDays": 7
+    },
+    {
+      "id": "chk-161",
+      "section": "Seasonal and storage",
+      "title": "Winterize and de-winterize",
+      "note": "Drain and blow out the lines, bypass the water heater, use RV antifreeze",
+      "checkEvery": "Fall and spring",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 180,
+      "initialDays": 180
+    },
+    {
+      "id": "chk-162",
+      "section": "Seasonal and storage",
+      "title": "Storage prep",
+      "note": "Add fuel stabilizer, charge or disconnect batteries, and rodent-proof the rig",
+      "checkEvery": "Before storage",
+      "tags": [
+        "yearly"
+      ],
+      "intervalDays": 365,
+      "initialDays": 365
+    }
+  ]
+};
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+
 /* Rig Log — local-first RV-friendly maintenance tracker */
 (function () {
   const CONFIG = window.RIG_CONFIG;
@@ -3353,7 +5878,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.30"; // keep in step with CACHE in sw.js (rig-log-v39)
+  const APP_VERSION = "1.2.31"; // keep in step with CACHE in sw.js (rig-log-v40)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -3363,6 +5888,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const TABS = [
     { id: "home", href: "#/", label: "Home", icon: "home" },
     { id: "equipment", href: "#/equipment", label: "Rigs", icon: "rigs" },
+    { id: "checklist", href: "#/checklist", label: "Checklist", icon: "check" },
     { id: "queue", href: "#/queue", label: "Queue", icon: "queue" },
     { id: "calendar", href: "#/calendar", label: "Calendar", icon: "cal" },
     { id: "more", href: "#/more", label: "More", icon: "more" },
@@ -3378,6 +5904,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     back: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6 9 12l6 6"/></svg>',
     sun: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg>',
     moon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 7 7 0 0 0 20 14.5z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+    tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>',
   };
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
@@ -4410,7 +6940,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     tasks: "Tasks", "task-new": "Add task", "task-edit": "Task",
     fuel: "Fuel", "fuel-new": "Log fill-up", "fuel-edit": "Fill-up",
     queue: "Work queue", calendar: "Calendar", predictions: "Predictions", analytics: "Analytics",
-    reports: "Reports", team: "Team", upgrade: "Upgrade", settings: "Settings", more: "More",
+    checklist: "Checklist", reports: "Reports", team: "Team", upgrade: "Upgrade", settings: "Settings", more: "More",
     "start-fuel": "Add fill-ups", "start-reminder": "First reminder", "start-next": "You're set up",
   };
 
@@ -4432,7 +6962,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     return n;
   }
 
-  function isTab(kind) { return ["home", "equipment", "queue", "calendar", "more"].includes(kind); }
+  function isTab(kind) { return ["home", "equipment", "checklist", "queue", "calendar", "more"].includes(kind); }
 
   function headerTitle(kind, rt) {
     if (kind === "equipment-detail") return eqName(rt.param) || "Equipment";
@@ -5900,10 +8430,386 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     return `<div class="card install-card" data-install="${where}">${inner}${dismiss}</div>`;
   }
 
+
+  /* ---------------- Offline 162-Point RV Inspection Checklist ---------------- */
+  const CHECKLIST_KEY = "riglog-checklist-v1";
+  let checklistStore = { byRig: {}, selectedRigId: "" };
+  let chkFilter = "all";
+  let chkQuery = "";
+  const chkCollapsed = new Set();
+
+  function checklistData() {
+    return window.RIG_CHECKLIST || { sections: [], filters: [], packs: [], items: [] };
+  }
+
+  function hasPaidPlan() {
+    const t = currentTier();
+    return t === "solo" || t === "pro" || t === "fleet";
+  }
+
+  function loadChecklistSync() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        checklistStore = {
+          byRig: (raw.byRig && typeof raw.byRig === "object") ? raw.byRig : {},
+          selectedRigId: typeof raw.selectedRigId === "string" ? raw.selectedRigId : "",
+        };
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  async function loadChecklistAsync() {
+    loadChecklistSync();
+    try {
+      const fromIdb = await idbGet(CHECKLIST_KEY);
+      if (fromIdb && typeof fromIdb === "object" && fromIdb.byRig) {
+        const merged = Object.assign({}, checklistStore.byRig);
+        Object.keys(fromIdb.byRig).forEach((rigKey) => {
+          const idbMap = fromIdb.byRig[rigKey] || {};
+          const lsMap = merged[rigKey] || {};
+          merged[rigKey] = Object.assign({}, idbMap, lsMap);
+        });
+        checklistStore.byRig = merged;
+        if (!checklistStore.selectedRigId && fromIdb.selectedRigId) {
+          checklistStore.selectedRigId = fromIdb.selectedRigId;
+        }
+        try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistStore)); } catch (e) { /* ignore */ }
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function saveChecklist() {
+    try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistStore)); } catch (e) { /* ignore */ }
+    if (idb) {
+      idbSet(CHECKLIST_KEY, checklistStore).catch(() => {});
+    }
+  }
+
+  function activeChecklistRigId() {
+    if (checklistStore.selectedRigId && findEq(checklistStore.selectedRigId)) {
+      return checklistStore.selectedRigId;
+    }
+    return state.equipment.length ? state.equipment[0].id : "general";
+  }
+
+  function checklistCheckedMap(rigKey) {
+    if (!checklistStore.byRig) checklistStore.byRig = {};
+    if (!checklistStore.byRig[rigKey] || typeof checklistStore.byRig[rigKey] !== "object") {
+      checklistStore.byRig[rigKey] = {};
+    }
+    return checklistStore.byRig[rigKey];
+  }
+
+  function checklistItemById(id) {
+    return checklistData().items.find((it) => it.id === id) || null;
+  }
+
+  function findChecklistReminder(item, rigId) {
+    if (!rigId || rigId === "general") return null;
+    const normTitle = String(item.title || "").trim().toLowerCase();
+    return activeReminders().find((r) =>
+      r.equipmentId === rigId && (
+        r.checklistId === item.id ||
+        String(r.title || "").trim().toLowerCase() === normTitle
+      )
+    ) || null;
+  }
+
+  function buildReminderFromChecklistItem(item, rigId) {
+    const days = Number(item.initialDays) || Number(item.intervalDays) || 30;
+    return {
+      id: uid(),
+      createdAt: Date.now(),
+      completed: false,
+      history: [],
+      title: item.title,
+      equipmentId: rigId,
+      type: "date",
+      dueDate: addDays(todayStr(), days),
+      dueMileage: null,
+      dueHours: null,
+      intervalDays: Number(item.intervalDays) || null,
+      intervalMiles: null,
+      intervalHours: null,
+      notes: (item.note ? item.note + " · " : "") + "Check every: " + item.checkEvery,
+      checklistId: item.id,
+    };
+  }
+
+  function matchesChecklistFilters(item) {
+    if (chkFilter !== "all" && !(item.tags || []).includes(chkFilter)) return false;
+    const q = chkQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      item.title.toLowerCase().includes(q) ||
+      item.note.toLowerCase().includes(q) ||
+      item.section.toLowerCase().includes(q) ||
+      item.checkEvery.toLowerCase().includes(q)
+    );
+  }
+
+  function formatCheckedStamp(entry) {
+    if (!entry) return "";
+    if (entry.date) return "Checked " + prettyDate(entry.date);
+    if (entry.at) return "Checked " + prettyDate(todayStr(new Date(entry.at)));
+    return "Checked";
+  }
+
+  function renderChecklistSectionsHtml(rigKey) {
+    const data = checklistData();
+    const checkedMap = checklistCheckedMap(rigKey);
+    const matching = data.items.filter(matchesChecklistFilters);
+    if (!matching.length) {
+      return `<div class="card empty"><h3>No matching checks</h3><p class="small">Try clearing your search or switching to All intervals.</p></div>`;
+    }
+    const bySec = new Map();
+    data.sections.forEach((sec) => bySec.set(sec, []));
+    matching.forEach((it) => {
+      if (!bySec.has(it.section)) bySec.set(it.section, []);
+      bySec.get(it.section).push(it);
+    });
+    const forceOpen = chkQuery.trim().length > 0;
+    let html = "";
+    bySec.forEach((list, sec) => {
+      if (!list.length) return;
+      const doneInSec = list.filter((it) => !!checkedMap[it.id]).length;
+      const isCollapsed = !forceOpen && chkCollapsed.has(sec);
+      const allDone = doneInSec === list.length;
+      html += `<section class="card chk-section ${isCollapsed ? "collapsed" : ""}" data-sec="${esc(sec)}">
+        <button type="button" class="chk-sec-head" data-action="chk-toggle-sec" data-sec="${esc(sec)}" aria-expanded="${isCollapsed ? "false" : "true"}">
+          <span class="chk-sec-title">${esc(sec)}</span>
+          <span class="chk-sec-right">
+            <span class="chk-sec-count ${allDone ? "all-done" : ""}" data-sec-count>${doneInSec}/${list.length}</span>
+            <span class="chk-chevron" aria-hidden="true">${ICON.chev}</span>
+          </span>
+        </button>
+        <div class="chk-sec-body">`;
+      list.forEach((it) => {
+        const entry = checkedMap[it.id];
+        const isDone = !!entry;
+        const existingRem = findChecklistReminder(it, rigKey);
+        const remLabel = existingRem ? "In Reminders ✓" : "+ Reminder";
+        html += `<div class="chk-item ${isDone ? "done" : ""}" data-chk-row="${esc(it.id)}">
+          <button type="button" class="chk-check-btn" role="checkbox" aria-checked="${isDone ? "true" : "false"}" aria-label="${esc((isDone ? "Uncheck " : "Check ") + it.title)}" data-action="chk-toggle" data-id="${esc(it.id)}">
+            <span class="chk-box" aria-hidden="true">${ICON.tick}</span>
+          </button>
+          <div class="chk-body">
+            <div class="chk-title-row">
+              <span class="chk-title">${esc(it.title)}</span>
+              <span class="chk-done-stamp" data-chk-stamp>${isDone ? esc(formatCheckedStamp(entry)) : ""}</span>
+            </div>
+            ${it.note ? `<div class="chk-note">${esc(it.note)}</div>` : ""}
+            <div class="chk-meta-row">
+              <span class="chk-every">Check every: ${esc(it.checkEvery)}</span>
+              <button type="button" class="chk-rem-btn ${existingRem ? "in-rem" : ""}" data-action="chk-add-reminder" data-id="${esc(it.id)}">${remLabel}</button>
+            </div>
+          </div>
+        </div>`;
+      });
+      html += `</div></section>`;
+    });
+    return html;
+  }
+
+  function viewChecklist() {
+    const data = checklistData();
+    const total = data.items.length;
+    const rigKey = activeChecklistRigId();
+    const checkedMap = checklistCheckedMap(rigKey);
+    const totalChecked = data.items.filter((it) => !!checkedMap[it.id]).length;
+    const pct = total ? Math.round((totalChecked / total) * 100) : 0;
+    const paid = hasPaidPlan();
+    const allCollapsed = data.sections.length > 0 && data.sections.every((s) => chkCollapsed.has(s));
+
+    // Rig selector or friendly note if no rigs yet
+    let rigBar = "";
+    if (state.equipment.length) {
+      rigBar = `<div class="chk-rig-row">
+        <label class="small muted" for="chk-rig-select">Inspecting:</label>
+        <select id="chk-rig-select" class="chk-rig-select" aria-label="Select rig for inspection checklist">
+          ${state.equipment.map((e) => `<option value="${esc(e.id)}" ${e.id === rigKey ? "selected" : ""}>${esc(e.name)}</option>`).join("")}
+        </select>
+      </div>`;
+    } else {
+      rigBar = `<div class="chk-rig-row">
+        <span class="small muted" style="flex:1">Saved offline on this device. Add a rig anytime to link reminders.</span>
+        <button type="button" class="chk-mini-btn" data-nav="#/equipment/new">+ Add rig</button>
+      </div>`;
+    }
+
+    // Curated Solo/Pro Reminder Packs
+    const packsHtml = data.packs.map((p) => {
+      const addedCount = p.items.filter((itemId) => {
+        const it = checklistItemById(itemId);
+        return it && !!findChecklistReminder(it, rigKey);
+      }).length;
+      const allLoaded = addedCount === p.items.length && p.items.length > 0;
+      let footHtml = "";
+      if (!paid) {
+        footHtml = `<span class="chk-pack-foot locked">${ICON.lock} Solo / Pro · ${p.items.length} checks</span>`;
+      } else if (allLoaded) {
+        footHtml = `<span class="chk-pack-foot">✓ All ${p.items.length} in Reminders</span>`;
+      } else if (addedCount > 0) {
+        footHtml = `<span class="chk-pack-foot">Add remaining ${p.items.length - addedCount} of ${p.items.length}</span>`;
+      } else {
+        footHtml = `<span class="chk-pack-foot">+ Load ${p.items.length} reminders</span>`;
+      }
+      return `<button type="button" class="chk-pack-btn ${paid && allLoaded ? "loaded" : ""}" data-action="chk-load-pack" data-id="${esc(p.id)}">
+        <div class="chk-pack-top"><span class="chk-pack-name">${esc(p.name)}</span></div>
+        <div class="chk-pack-desc">${esc(p.desc)}</div>
+        ${footHtml}
+      </button>`;
+    }).join("");
+
+    // Cadence filter pills with live counts
+    const pillsHtml = data.filters.map((f) => {
+      const cnt = f.id === "all" ? total : data.items.filter((it) => (it.tags || []).includes(f.id)).length;
+      return `<button type="button" class="chk-pill ${chkFilter === f.id ? "active" : ""}" data-action="chk-filter" data-filter="${esc(f.id)}">${esc(f.label)} <span class="cnt">${cnt}</span></button>`;
+    }).join("");
+
+    const matchingCount = data.items.filter(matchesChecklistFilters).length;
+    const filterStatus = (chkFilter !== "all" || chkQuery.trim())
+      ? `Showing ${matchingCount} of ${total} checks`
+      : `All ${total} checks across ${data.sections.length} sections · saved offline`;
+
+    return `
+      <div class="card chk-summary">
+        <div class="chk-summary-top">
+          <div>
+            <div class="chk-count" id="chk-count-label">${totalChecked} / ${total} <span>checked (${pct}%)</span></div>
+            <div class="small muted">Tap any box as you walk around your rig.</div>
+          </div>
+          <button type="button" class="chk-mini-btn danger-ghost" id="chk-reset-btn" data-action="chk-reset" ${totalChecked ? "" : "disabled"}>Reset checked</button>
+        </div>
+        <div class="chk-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Checklist progress">
+          <div class="chk-progress-fill" id="chk-progress-fill" style="width:${pct}%"></div>
+        </div>
+        ${rigBar}
+        <div class="chk-summary-actions">
+          <span class="small muted" id="chk-filter-status">${esc(filterStatus)}</span>
+          <button type="button" class="chk-mini-btn" data-action="chk-toggle-all">${allCollapsed ? "Expand all" : "Collapse all"}</button>
+        </div>
+      </div>
+
+      <div class="card chk-packs-card">
+        <div class="chk-packs-head">
+          <h2>1-Tap Reminder Packs</h2>
+          <span class="chk-plan-pill ${paid ? "unlocked" : ""}">${paid ? "Included" : ICON.lock + " Solo / Pro"}</span>
+        </div>
+        <p class="small muted" style="margin:0">Load a curated schedule into Reminders without flooding your phone with 162 alerts.</p>
+        <div class="chk-pack-grid">${packsHtml}</div>
+      </div>
+
+      <div class="chk-controls">
+        <div class="chk-search-wrap">
+          <input type="search" id="chk-search" class="chk-search" value="${esc(chkQuery)}" placeholder="Search 162 checks (tires, roof, propane, battery...)" aria-label="Search inspection checklist">
+          ${chkQuery ? '<button type="button" class="chk-search-clear" data-action="chk-clear-search" aria-label="Clear search">&times;</button>' : ""}
+        </div>
+        <div class="chk-filters" role="group" aria-label="Filter by check interval">${pillsHtml}</div>
+      </div>
+
+      <div id="chk-list-wrap">${renderChecklistSectionsHtml(rigKey)}</div>
+    `;
+  }
+
+  function updateChecklistSummaryDom(rigKey) {
+    const data = checklistData();
+    const checkedMap = checklistCheckedMap(rigKey);
+    const total = data.items.length;
+    const totalChecked = data.items.filter((it) => !!checkedMap[it.id]).length;
+    const pct = total ? Math.round((totalChecked / total) * 100) : 0;
+    const countEl = document.getElementById("chk-count-label");
+    if (countEl) countEl.innerHTML = `${totalChecked} / ${total} <span>checked (${pct}%)</span>`;
+    const fillEl = document.getElementById("chk-progress-fill");
+    if (fillEl) fillEl.style.width = pct + "%";
+    const barEl = fillEl && fillEl.parentElement;
+    if (barEl) barEl.setAttribute("aria-valuenow", String(pct));
+    const resetBtn = document.getElementById("chk-reset-btn");
+    if (resetBtn) resetBtn.disabled = totalChecked === 0;
+  }
+
+  function toggleChecklistItem(itemId) {
+    const rigKey = activeChecklistRigId();
+    const checkedMap = checklistCheckedMap(rigKey);
+    const wasDone = !!checkedMap[itemId];
+    if (wasDone) {
+      delete checkedMap[itemId];
+    } else {
+      checkedMap[itemId] = { at: Date.now(), date: todayStr() };
+    }
+    saveChecklist();
+
+    // Update row and section counter in-place for zero scroll jump
+    const row = document.querySelector(`[data-chk-row="${CSS.escape(itemId)}"]`);
+    if (row) {
+      const isDone = !wasDone;
+      row.classList.toggle("done", isDone);
+      const btn = row.querySelector('[data-action="chk-toggle"]');
+      const it = checklistItemById(itemId);
+      if (btn) {
+        btn.setAttribute("aria-checked", isDone ? "true" : "false");
+        if (it) btn.setAttribute("aria-label", (isDone ? "Uncheck " : "Check ") + it.title);
+      }
+      const stamp = row.querySelector("[data-chk-stamp]");
+      if (stamp) stamp.textContent = isDone ? formatCheckedStamp(checkedMap[itemId]) : "";
+
+      const secEl = row.closest(".chk-section");
+      if (secEl) {
+        const rows = [...secEl.querySelectorAll(".chk-item")];
+        const doneInSec = rows.filter((r) => r.classList.contains("done")).length;
+        const badge = secEl.querySelector("[data-sec-count]");
+        if (badge) {
+          badge.textContent = doneInSec + "/" + rows.length;
+          badge.classList.toggle("all-done", doneInSec === rows.length);
+        }
+      }
+    }
+    updateChecklistSummaryDom(rigKey);
+  }
+
+  function closePackUpgradeModal() {
+    const ov = document.getElementById("chk-upgrade-overlay");
+    if (ov) ov.remove();
+  }
+
+  function openPackUpgradeModal(pack) {
+    closePackUpgradeModal();
+    const ov = document.createElement("div");
+    ov.id = "chk-upgrade-overlay";
+    ov.className = "wn-overlay";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-labelledby", "chk-upg-title");
+    const sampleTitles = pack.items.slice(0, 5).map((id) => {
+      const it = checklistItemById(id);
+      return it ? `<li>${esc(it.title)} <span class="muted small">(${esc(it.checkEvery)})</span></li>` : "";
+    }).join("");
+    const more = pack.items.length > 5 ? `<li>…plus ${pack.items.length - 5} more curated checks</li>` : "";
+    ov.innerHTML = `<div class="wn-sheet">
+      <div class="wn-grip"></div>
+      <h2 id="chk-upg-title">1-Tap Reminder Packs are included with Solo &amp; Pro</h2>
+      <div class="wn-body">
+        <p class="small muted">Load the <strong>${esc(pack.name)}</strong> (${pack.items.length} reminders) into your rig's maintenance schedule in one tap — with repeat intervals already set.</p>
+        <ul class="chk-upgrade-list">${sampleTitles}${more}</ul>
+        <p class="small muted">Your 162-point offline checklist and individual <strong>+ Reminder</strong> buttons are always free.</p>
+      </div>
+      <div class="btn-row" style="margin-top:0">
+        <button type="button" class="btn secondary" data-action="chk-close-upgrade">Not now</button>
+        <button type="button" class="btn" data-action="chk-go-upgrade">See Solo &amp; Pro</button>
+      </div>
+    </div>`;
+    ov.addEventListener("click", (e) => {
+      if (e.target === ov) closePackUpgradeModal();
+    });
+    document.body.appendChild(ov);
+  }
+
   function viewMore() {
     const items = [
       ["#/services", "Services", "Log and browse work"],
       ["#/reminders", "Reminders", "Date, mileage, or hours"],
+      ["#/checklist", "Inspection checklist", "162-point offline RV checklist"],
       ["#/tasks", "Tasks", "To do, in progress, done"],
       ["#/fuel", "Fuel", "Fill-ups and MPG"],
       ["#/predictions", "Predictions", "Usage rate and upcoming costs"],
@@ -5949,7 +8855,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       console.error(err);
       body = `<div class="banner danger">Something went wrong drawing this screen.</div>`;
     }
-    const activeTab = ["home", "equipment", "queue", "calendar", "more"].includes(rt.name) ? (rt.name || "home") : "more";
+    const activeTab = ["home", "equipment", "checklist", "queue", "calendar", "more"].includes(rt.name) ? (rt.name || "home") : "more";
     const tabHtml = TABS.map((t) => {
       const on = (t.id === "home" && (kind === "home")) || (t.id !== "home" && activeTab === t.id);
       return `<button class="${on ? "active" : ""}" data-nav="${t.href}">${ICON[t.icon]}<span>${t.label}</span></button>`;
@@ -6000,6 +8906,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       case "fuel": return viewFuel(rt);
       case "fuel-new": return viewFuelForm();
       case "fuel-edit": return findFuel(rt.param) ? viewFuelForm(findFuel(rt.param)) : emptyBlock("Not found", "That fill-up is not in this log.", "#/fuel", "Back to fuel");
+      case "checklist": return viewChecklist();
       case "queue": return viewQueue();
       case "calendar": return viewCalendar();
       case "predictions": return viewPredictions();
@@ -7262,6 +10169,113 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         canvas.toBlob((blob) => Export.download((e.name || "equipment") + "-qr.png", blob));
         break;
       }
+      case "chk-toggle": {
+        if (id) toggleChecklistItem(id);
+        break;
+      }
+      case "chk-filter": {
+        chkFilter = btn.getAttribute("data-filter") || "all";
+        renderKeepScroll();
+        break;
+      }
+      case "chk-clear-search": {
+        chkQuery = "";
+        renderKeepScroll();
+        const inp = document.getElementById("chk-search");
+        if (inp) inp.focus();
+        break;
+      }
+      case "chk-toggle-sec": {
+        const sec = btn.getAttribute("data-sec");
+        if (!sec) break;
+        if (chkCollapsed.has(sec)) chkCollapsed.delete(sec);
+        else chkCollapsed.add(sec);
+        const card = btn.closest(".chk-section");
+        if (card) {
+          const col = chkCollapsed.has(sec);
+          card.classList.toggle("collapsed", col);
+          btn.setAttribute("aria-expanded", col ? "false" : "true");
+        }
+        break;
+      }
+      case "chk-toggle-all": {
+        const secs = checklistData().sections;
+        const allCol = secs.length > 0 && secs.every((s) => chkCollapsed.has(s));
+        chkCollapsed.clear();
+        if (!allCol) secs.forEach((s) => chkCollapsed.add(s));
+        renderKeepScroll();
+        break;
+      }
+      case "chk-reset": {
+        const rigKey = activeChecklistRigId();
+        const checkedMap = checklistCheckedMap(rigKey);
+        const count = Object.keys(checkedMap).length;
+        if (!count) break;
+        const label = rigKey === "general" ? "this checklist" : (eqName(rigKey) || "this rig");
+        if (!confirm(`Reset ${count} checked ${count === 1 ? "item" : "items"} for ${label}? Your Reminders and Service logs will not be affected.`)) break;
+        checklistStore.byRig[rigKey] = {};
+        saveChecklist();
+        renderKeepScroll();
+        toast("Checklist reset.");
+        break;
+      }
+      case "chk-add-reminder": {
+        const item = checklistItemById(id);
+        if (!item) break;
+        if (!state.equipment.length) {
+          toast("Add your rig first to save reminders.", 5000, { label: "Add rig", run: () => go("#/equipment/new") });
+          break;
+        }
+        const rigId = activeChecklistRigId();
+        const existing = findChecklistReminder(item, rigId);
+        if (existing) {
+          go("#/reminders/" + existing.id);
+          break;
+        }
+        const snap = snapshotState();
+        state.reminders.push(buildReminderFromChecklistItem(item, rigId));
+        if (!(await commit(snap))) break;
+        renderKeepScroll();
+        toast(`Added "${item.title}" to Reminders.`, 4500, { label: "View", run: () => go("#/reminders") });
+        break;
+      }
+      case "chk-load-pack": {
+        const pack = checklistData().packs.find((p) => p.id === id);
+        if (!pack) break;
+        if (!hasPaidPlan()) {
+          openPackUpgradeModal(pack);
+          break;
+        }
+        if (!state.equipment.length) {
+          toast("Add your rig first to load a reminder pack.", 5000, { label: "Add rig", run: () => go("#/equipment/new") });
+          break;
+        }
+        const rigId = activeChecklistRigId();
+        const toAdd = [];
+        pack.items.forEach((itemId) => {
+          const item = checklistItemById(itemId);
+          if (item && !findChecklistReminder(item, rigId)) {
+            toAdd.push(buildReminderFromChecklistItem(item, rigId));
+          }
+        });
+        if (!toAdd.length) {
+          toast(`All ${pack.items.length} checks from ${pack.name} are already in Reminders.`, 3500, { label: "View", run: () => go("#/reminders") });
+          break;
+        }
+        const snap = snapshotState();
+        toAdd.forEach((r) => state.reminders.push(r));
+        if (!(await commit(snap))) break;
+        renderKeepScroll();
+        toast(`Added ${toAdd.length} ${toAdd.length === 1 ? "reminder" : "reminders"} from ${pack.name}.`, 5000, { label: "View", run: () => go("#/reminders") });
+        break;
+      }
+      case "chk-close-upgrade":
+        closePackUpgradeModal();
+        break;
+      case "chk-go-upgrade":
+        closePackUpgradeModal();
+        go("#/upgrade");
+        break;
       default:
         break;
     }
@@ -7349,6 +10363,12 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       ev.target.value = "";
       importJSONFile(picked, { mode: "merge" });
     }
+    if (ev.target && ev.target.id === "chk-rig-select") {
+      checklistStore.selectedRigId = ev.target.value;
+      saveChecklist();
+      renderKeepScroll();
+      return;
+    }
     if (ev.target && ev.target.id === "report-eq") {
       const main = document.getElementById("main");
       const body = viewReports();
@@ -7412,6 +10432,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     }
     idb = await openDB();
     await load();
+    await loadChecklistAsync();
     applyTheme();
     if (window.RigStats) window.RigStats.countLaunch(isStandalone());
     try {
@@ -7443,6 +10464,22 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   window.addEventListener("pageshow", () => { maybeConsumePartnerShare(); });
   function onInput(ev) {
     const t = ev.target;
+    if (t && t.id === "chk-search") {
+      chkQuery = t.value || "";
+      const rigKey = activeChecklistRigId();
+      const wrap = document.getElementById("chk-list-wrap");
+      if (wrap) wrap.innerHTML = renderChecklistSectionsHtml(rigKey);
+      const data = checklistData();
+      const total = data.items.length;
+      const matchingCount = data.items.filter(matchesChecklistFilters).length;
+      const statusEl = document.getElementById("chk-filter-status");
+      if (statusEl) {
+        statusEl.textContent = (chkFilter !== "all" || chkQuery.trim())
+          ? `Showing ${matchingCount} of ${total} checks`
+          : `All ${total} checks across ${data.sections.length} sections · saved offline`;
+      }
+      return;
+    }
     if (t && t.closest && t.closest('form[data-form="redeem"]')) {
       const el = document.getElementById("redeem-error");
       if (el) el.hidden = true;
