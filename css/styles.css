@@ -585,3 +585,43 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   .compare-table tbody td.col-riglog::before { color: var(--green-900); }
   .compare-table tbody tr td:last-child { border-bottom: 0; }
 }
+
+/* ----- inspection checklist notice ----- */
+.notice { margin-top: 32px; }
+.notice-card {
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  background: linear-gradient(180deg, var(--green-50), var(--card) 70%);
+  border: 1px solid var(--green-200);
+  border-left: 6px solid var(--green-800);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px 22px 24px 20px;
+}
+.notice-kicker {
+  display: inline-block;
+  background: var(--green-900);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.notice h2 { font-size: clamp(1.3rem, 2.6vw, 1.7rem); line-height: 1.25; margin-bottom: 10px; }
+.notice-copy p { color: var(--ink-soft); max-width: 40em; }
+.notice-upgrade { margin-top: 10px; }
+.notice-upgrade a { font-weight: 650; }
+.notice-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.notice-actions .btn { text-align: center; }
+.notice-link { font-weight: 650; }
+#pricing { scroll-margin-top: calc(var(--header-h) + 12px); }
+@media (min-width: 860px) {
+  .notice { margin-top: 44px; }
+  .notice-card { grid-template-columns: 1fr auto; gap: 32px; padding: 30px 32px 30px 28px; }
+  .notice-actions { align-items: stretch; text-align: center; }
+  .notice-link { text-align: center; }
+}
