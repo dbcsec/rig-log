@@ -4,6 +4,8 @@ A standalone, offline-friendly maintenance tracker for an RV and the vehicles ar
 
 **Open the app:** [GetRigLog.com/app](https://www.getriglog.com/app/), or tap **Start for free** on the [homepage](https://www.getriglog.com/).
 
+**RV maintenance guides:** [GetRigLog.com/blog](https://www.getriglog.com/blog/)
+
 On iPhone Safari: Share → Add to Home Screen. On Android Chrome: Install app, or the menu → Add to Home Screen. After the first visit, it works offline.
 
 You can also download [rig-log.html](./rig-log.html) and open it from your phone’s Files app. That single file works without hosting, but it cannot be installed as a home-screen app from a `file://` page.
