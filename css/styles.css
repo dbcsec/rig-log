@@ -551,3 +551,37 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 
 .site-footer .footer-notice { font-size: 0.88rem; margin-top: 6px; }
 #advertising { scroll-margin-top: calc(var(--header-h) + 16px); }
+
+/* ----- comparison and FAQ (homepage) ----- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.compare, .faq { padding-top: 36px; padding-bottom: 16px; }
+.compare h2, .faq h2 { font-size: clamp(1.45rem, 3.5vw, 2rem); letter-spacing: -0.02em; line-height: 1.2; font-weight: 750; margin-bottom: 8px; }
+.compare .lead { color: var(--ink-soft); margin-bottom: 20px; max-width: 40em; }
+.compare-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+.compare-scroll:focus-visible { outline: 3px solid var(--green-200); outline-offset: 3px; }
+.compare-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 1rem; }
+.compare-table th, .compare-table td { text-align: left; vertical-align: top; padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
+.compare-table thead th { background: var(--cream-2); color: var(--ink); font-weight: 750; font-size: 1.05rem; }
+.compare-table thead th.col-riglog { background: var(--green-900); color: #fff; }
+.compare-table tbody th { width: 22%; color: var(--ink); font-weight: 700; background: var(--cream); }
+.compare-table td.col-riglog { background: var(--green-50); color: var(--ink); }
+.compare-table tbody tr:last-child th, .compare-table tbody tr:last-child td { border-bottom: 0; }
+.compare-takeaway { margin-top: 20px; color: var(--ink); background: var(--green-50); border: 1px solid var(--green-100); border-radius: var(--radius); padding: 14px 18px; }
+.faq h2 { margin-bottom: 20px; }
+.faq-list { display: grid; gap: 12px; }
+.faq-item { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+.faq-item h3 { font-size: 1.12rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; margin-bottom: 6px; }
+.faq-item p { color: var(--ink-soft); }
+@media (min-width: 800px) { .faq-list { grid-template-columns: 1fr 1fr; } .faq-item:first-child { grid-column: 1 / -1; } }
+@media (max-width: 699px) {
+  .compare-scroll { overflow: visible; border: 0; background: none; box-shadow: none; border-radius: 0; }
+  .compare-table { min-width: 0; display: block; }
+  .compare-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .compare-table tbody { display: grid; gap: 12px; }
+  .compare-table tbody tr { display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .compare-table tbody th { display: block; width: auto; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 1.05rem; }
+  .compare-table tbody td { display: block; padding: 10px 16px 12px; border-bottom: 1px solid var(--line); }
+  .compare-table tbody td::before { content: attr(data-label); display: block; font-weight: 750; font-size: 0.85rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--green-800); margin-bottom: 2px; }
+  .compare-table tbody td.col-riglog::before { color: var(--green-900); }
+  .compare-table tbody tr td:last-child { border-bottom: 0; }
+}
