@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Rig Log Blog</title>
+    <link>https://www.getriglog.com/blog/</link>
+    <atom:link href="https://www.getriglog.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Practical RV maintenance guides: checklists, seasonal care, storage and repairs for motorhomes, trailers and full-time rigs.</description>
+    <language>en-us</language>
+    <item>
+      <title>RV Maintenance Checklist: Monthly, Seasonal and Yearly</title>
+      <link>https://www.getriglog.com/blog/rv-maintenance-checklist/</link>
+      <guid isPermaLink="true">https://www.getriglog.com/blog/rv-maintenance-checklist/</guid>
+      <pubDate>Sat, 19 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A practical RV maintenance checklist covering monthly, seasonal and yearly tasks, from tires and roof seals to batteries, plumbing and safety detectors.</description>
+    </item>
+  </channel>
+</rss>
