@@ -1370,3 +1370,18 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
   font-size: 0.9rem;
   color: var(--ink-soft);
 }
+
+
+/* Home screen links back to the rest of getriglog.com */
+.site-links {
+  margin: 22px 0 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-align: center;
+}
+.site-links p { margin: 0 0 6px; }
+.site-links nav { line-height: 1.9; }
+.site-links a { color: var(--green-700); font-weight: 600; }
+[data-theme="dark"] .site-links a { color: var(--green-500); }

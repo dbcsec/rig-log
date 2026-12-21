@@ -2973,6 +2973,9 @@
     if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
   }
 
+  // Site links on the Home screen, so the app page links back to the rest of getriglog.com.
+  const SITE_LINKS = `<footer class="site-links" aria-label="Rig Log site"><p>Rig Log is the offline maintenance tracker for RVers. Your records stay on your phone unless you turn on encrypted backup or sync.</p><nav aria-label="Rig Log site"><a href="https://www.getriglog.com/">Rig Log home</a> · <a href="https://www.getriglog.com/blog/">RV maintenance guides</a> · <a href="https://www.getriglog.com/blog/rv-maintenance-checklist/">RV maintenance checklist</a> · <a href="https://www.getriglog.com/privacy/">Privacy</a> · <a href="https://www.getriglog.com/terms/">Terms</a></nav></footer>`;
+
   function render() {
     const root = document.getElementById("app");
     if (!root) return;
@@ -3001,7 +3004,7 @@
         ${showBack ? `<h1>${esc(headerTitle(kind, rt))}</h1>` : ""}
         <button class="icon-btn" data-action="toggle-theme" aria-label="Toggle dark mode">${state.settings.darkMode ? ICON.sun : ICON.moon}</button>
       </header>
-      <main class="main" id="main">${body}</main>
+      <main class="main" id="main">${body}${kind === "home" ? SITE_LINKS : ""}</main>
       <nav class="tabbar" aria-label="Primary">${tabHtml}</nav>
       <div class="toast" id="toast" role="status"></div>
     `;
