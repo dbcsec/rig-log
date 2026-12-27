@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.getriglog.app",
+      "sha256_cert_fingerprints": [
+        "44:51:B3:67:21:7B:75:11:60:72:B6:C0:2E:1B:E9:DA:1A:DE:B7:53:D1:57:56:0E:1B:16:46:3F:6B:40:80:65"
+      ]
+    }
+  }
+]
