@@ -16,3 +16,10 @@ node_modules/
 test/
 screens/
 .DS_Store
+# Public free RV tool pages (static HTML) are published.
+!tools/rv-mpg-calculator/
+!tools/rv-mpg-calculator/**
+!tools/rv-maintenance-schedule/
+!tools/rv-maintenance-schedule/**
+!tools/rv-pre-trip-checklist/
+!tools/rv-pre-trip-checklist/**

@@ -616,8 +616,11 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
 .report th, .report td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
 .report th { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
 
+.print-mark { display: none; }
+
 @media print {
   body { overflow: auto; background: #fff; }
+  .print-mark { display: block; margin-top: 18px; padding-top: 6px; border-top: 1px solid #ccc; font-size: 9pt; color: #555; }
   #app { max-width: none; height: auto; display: block; }
   .app-header, .tabbar, .fab, .btn-row, .report-actions, .no-print { display: none !important; }
   .main { padding: 0; overflow: visible; }

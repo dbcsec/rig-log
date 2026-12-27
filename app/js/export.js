@@ -1,6 +1,8 @@
 /* Local CSV, ICS, PDF, and Excel (.xlsx) export — no CDNs. */
 (function (global) {
   const enc = new TextEncoder();
+  // Watermark marketing: every exported log/report carries a small Rig Log credit line.
+  const RIGLOG_MARK = "Tracked with Rig Log — free offline RV maintenance log at https://getriglog.com";
 
   function download(filename, blob) {
     const url = URL.createObjectURL(blob);
@@ -25,7 +27,8 @@
 
   function downloadCSV(filename, rows) {
     const bom = "\uFEFF";
-    download(filename, new Blob([bom + toCSV(rows)], { type: "text/csv;charset=utf-8" }));
+    const withMark = rows.concat([[]], [[RIGLOG_MARK]]);
+    download(filename, new Blob([bom + toCSV(withMark)], { type: "text/csv;charset=utf-8" }));
   }
 
   function icsEscape(s) {
@@ -237,7 +240,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       { name: "xl/_rels/workbook.xml.rels", data: wbRels },
       { name: "xl/styles.xml", data: styles },
     ];
-    sheets.forEach((s, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows) }));
+    sheets.forEach((s, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml((s.rows || []).concat([[]], [[RIGLOG_MARK]])) }));
     const bytes = await zipFiles(files);
     download(filename, new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     return bytes;
@@ -302,6 +305,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         stream += `(${pdfEscape(t)}) Tj\n`;
       });
       stream += "ET\n";
+      // Small branded credit line at the bottom of every page.
+      stream += `BT\n/F1 8 Tf\n1 0 0 1 ${margin} ${margin - 18} Tm\n(${pdfEscape(RIGLOG_MARK)}) Tj\nET\n`;
       const cid = add(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
       contentIds.push(cid);
     });

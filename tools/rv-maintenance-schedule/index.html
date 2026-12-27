@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-P2Q3QJH5');</script>
+<!-- End Google Tag Manager -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RV Maintenance Schedule Generator by Rig Type & Mileage — Free | Rig Log</title>
+  <meta name="description" content="Free RV maintenance schedule generator. Pick your rig type and mileage to get a printable maintenance schedule with what is due next. No sign-up.">
+  <meta name="theme-color" content="#14532d">
+  <link rel="canonical" href="https://www.getriglog.com/tools/rv-maintenance-schedule/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="RV Maintenance Schedule Generator by Rig Type & Mileage — Free | Rig Log">
+  <meta property="og:description" content="Free RV maintenance schedule generator. Pick your rig type and mileage to get a printable maintenance schedule with what is due next. No sign-up.">
+  <meta property="og:url" content="https://www.getriglog.com/tools/rv-maintenance-schedule/">
+  <meta property="og:site_name" content="Rig Log">
+  <meta property="og:image" content="https://www.getriglog.com/assets/images/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rig Log: the offline maintenance tracker for RVers">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="RV Maintenance Schedule Generator by Rig Type & Mileage — Free | Rig Log">
+  <meta name="twitter:description" content="Free RV maintenance schedule generator. Pick your rig type and mileage to get a printable maintenance schedule with what is due next. No sign-up.">
+  <meta name="twitter:image" content="https://www.getriglog.com/assets/images/og.jpg">
+  <meta name="twitter:image:alt" content="Rig Log: the offline maintenance tracker for RVers">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/assets/icons/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1529617426493085" crossorigin="anonymous"></script>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZFD56Q5Y50"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-ZFD56Q5Y50');
+  </script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "RV Maintenance Schedule Generator", "url": "https://www.getriglog.com/tools/rv-maintenance-schedule/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web browser", "description": "Free RV maintenance schedule generator by rig type and mileage, with a printable schedule.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@id": "https://www.getriglog.com/#organization"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","@id":"https://www.getriglog.com/#organization","name":"Rig Log","url":"https://www.getriglog.com/","logo":"https://www.getriglog.com/assets/icons/icon-512.png"}</script>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P2Q3QJH5"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="/">
+        <img src="/assets/icons/icon-192.png" width="36" height="36" alt="">
+        Rig Log
+      </a>
+      <nav class="header-nav" aria-label="Site">
+        <a class="header-link nav-tools" href="/#free-tools">Free tools</a>
+        <a class="header-link" href="https://getriglog.gumroad.com">Guides</a>
+        <a class="header-link" href="/blog/">Blog</a>
+        <a class="btn header-cta" href="/app/">Start free</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap tool-page">
+    <nav class="tool-nav" aria-label="Free RV tools"><span>Free RV tools:</span><a href="/tools/rv-mpg-calculator/">RV MPG calculator</a> · <strong aria-current="page">Maintenance schedule</strong> · <a href="/tools/rv-pre-trip-checklist/">Pre-trip checklist</a> · <a href="/blog/rv-maintenance-checklist/">RV maintenance checklist guide</a></nav>
+    <h1>RV Maintenance Schedule Generator</h1>
+    <p class="lead">Pick your rig type and current mileage to get a maintenance schedule showing what is due next. Print it for your glove box or the shop. Free, no sign-up, and nothing leaves your browser.</p>
+    <div class="tool-card">
+      <div class="tool-grid">
+        <form class="tool-form" id="sch-form" novalidate>
+          <label class="tool-field span2">Rig type
+            <select id="sch-type">
+              <option value="class-a">Class A motorhome</option>
+              <option value="class-c" selected>Class C motorhome</option>
+              <option value="class-b">Class B camper van</option>
+              <option value="trailer">Travel trailer</option>
+              <option value="fifth">Fifth wheel</option>
+            </select>
+          </label>
+          <label class="tool-field">Current mileage (odometer or miles towed)
+            <input id="sch-odo" type="number" inputmode="numeric" min="0" step="1" value="48250">
+          </label>
+          <label class="tool-field">Mileage at last engine oil change
+            <input id="sch-oil" type="number" inputmode="numeric" min="0" step="1" value="44100">
+          </label>
+          <label class="tool-field">Generator hours (optional)
+            <input id="sch-gen" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 320">
+          </label>
+          <label class="tool-field">Generator hours at last service (optional)
+            <input id="sch-gensvc" type="number" inputmode="decimal" min="0" step="0.1" placeholder="e.g. 250">
+          </label>
+          <label class="tool-field">Last roof seal inspection
+            <input id="sch-roof" type="date" value="2026-05-10">
+          </label>
+          <label class="tool-field">Last tire replacement (optional)
+            <input id="sch-tires" type="month" value="2022-04">
+          </label>
+          <div class="tool-actions">
+            <button class="btn" type="submit">Generate schedule</button>
+            <button class="btn btn-outline" type="button" id="sch-print" onclick="riglogPrintTool()">Print schedule</button>
+          </div>
+        </form>
+        <div class="tool-results" aria-live="polite">
+          <h3 id="sch-title">Your maintenance schedule</h3>
+          <p class="print-only" id="sch-printhead"></p>
+          <div class="table-scroll" id="sch-out"></div>
+          <p class="tool-note">General starting intervals for planning only. Your owner&rsquo;s manual and chassis maker&rsquo;s schedule always come first.</p>
+        <p class="riglog-mark">Tracked with Rig Log — free offline RV maintenance log at <a href="https://getriglog.com">https://getriglog.com</a></p>
+        </div>
+      </div>
+        <div class="tool-cta">
+          <a class="btn" href="/app/" data-cta="cta_tool_schedule">Track this schedule offline in Rig Log &rarr;</a>
+          <span class="sub-links">Free guides: <a href="https://getriglog.gumroad.com/">Gumroad store</a> · <a href="https://getriglog.gumroad.com/subscribe" target="_blank" rel="noopener noreferrer">Gumroad Subscribe</a></span>
+        </div>
+    </div>
+    <div class="prose">
+      <h2>What an RV maintenance schedule covers</h2>
+      <p>Motorhomes need both chassis care (engine oil, filters, coolant, transmission) and coach care (roof seals, propane system, water heater, batteries, slide-outs). Travel trailers and fifth wheels have no engine, so their schedule centers on wheel bearings, brakes, tires, roof seals and the house systems.</p>
+      <h2>Let Rig Log remind you</h2>
+      <p>Rig Log is a free offline RV maintenance log. Set reminders by date, mileage or generator hours, log each service, and keep the history on your phone even with no signal. <a href="/app/">Open Rig Log free</a>.</p>
+      <h2>More free RV tools</h2>
+      <p><a href="/tools/rv-mpg-calculator/">RV MPG and fuel cost calculator</a> · <a href="/tools/rv-pre-trip-checklist/">RV pre-trip and hookup checklist</a> · <a href="/blog/rv-maintenance-checklist/">RV maintenance checklist guide</a></p>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="byline"><a href="/">Back to GetRigLog.com</a></p>
+      <p>© 2026 Rig Log · <a href="mailto:support@getriglog.com">support@getriglog.com</a> · <a href="/#free-tools">Free tools</a> · <a href="/blog/">Blog</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="https://getriglog.gumroad.com">Guides</a> · <a href="https://getriglog.gumroad.com/subscribe" target="_blank" rel="noopener noreferrer">Gumroad Subscribe</a></p>
+      <p class="footer-notice">This site uses cookies from Google Analytics to measure traffic and Google AdSense to show ads. It also uses Cloudflare Web Analytics and Rig Log’s own anonymous visit and install counter, which set no cookies. See our <a href="/privacy/#advertising">Privacy Policy</a> for details and how to opt out.</p>
+    </div>
+  </footer>
+  <script src="/app/js/stats.js"></script>
+  <script>
+    document.addEventListener("click", function (e) {
+      try {
+        var a = e.target.closest && e.target.closest("a[data-cta]");
+        if (!a || (location.hostname !== "www.getriglog.com" && location.hostname !== "getriglog.com")) return;
+        fetch("https://rig-log-stats.dbcsec.workers.dev/e", { method: "POST", body: JSON.stringify({ e: a.getAttribute("data-cta") }), keepalive: true, mode: "cors", credentials: "omit" }).catch(function () {});
+      } catch (err) { /* never block navigation */ }
+    });
+    function riglogPrintTool() {
+      document.body.classList.add("print-tool");
+      var clear = function () { document.body.classList.remove("print-tool"); window.removeEventListener("afterprint", clear); };
+      window.addEventListener("afterprint", clear);
+      window.print();
+      setTimeout(clear, 1000);
+    }
+  </script>
+  <script>
+  (function () {
+    var TYPES = { "class-a": "Class A motorhome", "class-c": "Class C motorhome", "class-b": "Class B camper van", "trailer": "Travel trailer", "fifth": "Fifth wheel" };
+    function el(id) { return document.getElementById(id); }
+    function v(id) { var x = parseFloat(el(id).value); return isFinite(x) ? x : NaN; }
+    function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function addMonths(d, m) { var x = new Date(d.getTime()); var day = x.getDate(); x.setMonth(x.getMonth() + m); if (x.getDate() < day) x.setDate(0); return x; }
+    function parseYmd(s) { var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, m[3] ? +m[3] : 1) : null; }
+    function nice(d) { return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); }
+    function today() { var t = new Date(); t.setHours(0, 0, 0, 0); return t; }
+    // item, interval text, kind
+    function items(type) {
+      var motor = type === "class-a" || type === "class-c" || type === "class-b";
+      var list = [];
+      if (motor) {
+        var oilMi = type === "class-a" ? 7500 : 5000;
+        list.push({ name: "Engine oil & filter", mi: oilMi, mo: 12, base: "oil" });
+        list.push({ name: "Engine air filter inspection", mi: 15000, mo: 12 });
+        list.push({ name: "Tire pressure, tread & condition check", mi: null, mo: 1 });
+        list.push({ name: "Coolant & brake fluid check", mi: null, mo: 6 });
+        list.push({ name: "Chassis lubrication / inspection", mi: 12000, mo: 12 });
+      } else {
+        list.push({ name: "Wheel bearing repack & brake inspection", mi: 12000, mo: 12, base: "oil" });
+        list.push({ name: "Tire pressure, tread & condition check", mi: null, mo: 1 });
+        list.push({ name: "Breakaway switch & trailer brake check", mi: null, mo: 3 });
+        list.push({ name: "Hitch, coupler & safety chains inspection", mi: null, mo: 3 });
+      }
+      var trailer = !motor;
+      list.push({ name: "Roof, seams & sealant inspection", mi: null, mo: trailer ? 3 : 6, base: "roof" });
+      list.push({ name: "Propane leak test & detector test", mi: null, mo: 12 });
+      list.push({ name: "Smoke & carbon monoxide detector test", mi: null, mo: 1 });
+      list.push({ name: "Water heater anode rod / flush", mi: null, mo: 12 });
+      list.push({ name: "Battery water level & terminal cleaning", mi: null, mo: 3 });
+      list.push({ name: "Slide-out seals & mechanism inspection", mi: null, mo: 6 });
+      list.push({ name: "Sanitize fresh water system", mi: null, mo: 6 });
+      list.push({ name: "Fire extinguisher check", mi: null, mo: 1 });
+      if (motor) list.push({ name: "Generator oil & filter service", hrs: 100, base: "gen" });
+      list.push({ name: "Tire replacement (by age, regardless of tread)", mi: null, mo: 72, base: "tires" });
+      return list;
+    }
+    function gen() {
+      var type = el("sch-type").value;
+      var odo = v("sch-odo"), oil = v("sch-oil"), genH = v("sch-gen"), genSvc = v("sch-gensvc");
+      var roof = parseYmd(el("sch-roof").value), tires = parseYmd(el("sch-tires").value);
+      var out = el("sch-out");
+      if (!(odo >= 0)) { out.innerHTML = '<p class="tool-error">Enter your current mileage.</p>'; return; }
+      var rows = "";
+      items(type).forEach(function (it) {
+        var interval = [], next = "", status = "", cls = "";
+        if (it.mi) interval.push("every " + fmt(it.mi) + " mi");
+        if (it.hrs) interval.push("every " + it.hrs + " hrs");
+        if (it.mo) interval.push(it.mo % 12 === 0 ? (it.mo === 12 ? "every year" : "every " + (it.mo / 12) + " years") : (it.mo === 1 ? "every month" : "every " + it.mo + " months"));
+        if (it.mi) {
+          var base = it.base === "oil" && oil >= 0 ? oil : Math.floor(odo / it.mi) * it.mi;
+          var due = base + it.mi;
+          while (due + it.mi <= odo && !(it.base === "oil" && oil >= 0)) due += it.mi;
+          var left = due - odo;
+          if (it.base === "oil" && oil >= 0 && oil > odo) { next = "Check: last service mileage is above current mileage"; }
+          else {
+            next = "At " + fmt(due) + " mi";
+            if (left <= 0) { status = "Overdue by " + fmt(-left) + " mi"; cls = "overdue"; }
+            else if (left <= it.mi * 0.15) { status = "Due in " + fmt(left) + " mi"; cls = "due-soon"; }
+            else { status = "In " + fmt(left) + " mi"; cls = ""; }
+            if (!(it.base === "oil" && oil >= 0)) next += " (estimated from mileage)";
+          }
+        } else if (it.hrs) {
+          if (genH >= 0) {
+            var b = genSvc >= 0 ? genSvc : Math.floor(genH / it.hrs) * it.hrs;
+            var d = b + it.hrs, l = d - genH;
+            next = "At " + fmt(d) + " hrs" + (genSvc >= 0 ? "" : " (estimated from hours)");
+            if (l <= 0) { status = "Overdue by " + fmt(-l) + " hrs"; cls = "overdue"; }
+            else if (l <= 15) { status = "Due in " + fmt(l) + " hrs"; cls = "due-soon"; }
+            else status = "In " + fmt(l) + " hrs";
+          } else { next = "Enter generator hours"; status = ""; }
+        } else if (it.base === "roof" || it.base === "tires") {
+          var last = it.base === "roof" ? roof : tires;
+          if (last) {
+            var nd = addMonths(last, it.mo);
+            var days = Math.round((nd - today()) / 86400000);
+            next = nice(nd);
+            if (days < 0) { status = "Overdue by " + (-days) + " days"; cls = "overdue"; }
+            else if (days <= 30) { status = "Due in " + days + " days"; cls = "due-soon"; }
+            else status = "In " + days + " days";
+          } else { next = interval.join(" or "); status = "Add the last date"; }
+        } else {
+          next = interval.join(" or ");
+          status = "Routine";
+        }
+        rows += '<tr class="' + cls + '"><td>' + esc(it.name) + '</td><td>' + esc(interval.join(" or ")) + '</td><td>' + esc(next) + '</td><td>' + esc(status) + '</td></tr>';
+      });
+      el("sch-title").textContent = "Maintenance schedule: " + TYPES[type];
+      el("sch-printhead").textContent = TYPES[type] + " at " + fmt(odo) + " miles. Generated " + nice(today()) + ".";
+      out.innerHTML = '<table class="sched-table"><thead><tr><th scope="col">Item</th><th scope="col">Interval</th><th scope="col">Next due</th><th scope="col">Status</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    }
+    ["sch-type", "sch-odo", "sch-oil", "sch-gen", "sch-gensvc", "sch-roof", "sch-tires"].forEach(function (id) {
+      el(id).addEventListener("input", gen); el(id).addEventListener("change", gen);
+    });
+    el("sch-form").addEventListener("submit", function (e) { e.preventDefault(); gen(); });
+    gen();
+  })();
+  </script>
+
+  <!-- Cloudflare Web Analytics: cookieless page-view counts -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2b258cea17c840bd852370a62fc8f656"}'></script>
+</body>
+</html>

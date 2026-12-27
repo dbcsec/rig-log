@@ -68,6 +68,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </a>
       <nav class="header-nav" aria-label="Site">
         <a class="header-link" href="https://getriglog.gumroad.com">Guides</a>
+        <a class="header-link nav-tools" href="#free-tools">Free tools</a>
         <a class="header-link" href="/blog/">Blog</a>
         <a class="btn header-cta" href="/app/" data-cta="cta_header">Start free</a>
       </nav>
@@ -97,6 +98,68 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </picture>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="tryit wrap" id="try-it" aria-labelledby="tryit-title">
+      <div class="tryit-card">
+        <div class="tryit-head">
+          <p class="kicker">Try it right here &middot; no sign-up</p>
+          <h2 id="tryit-title">RV Maintenance &amp; Fuel Snapshot</h2>
+          <p>We pre-filled an example rig. Change any number to match yours and tap <strong>Show my snapshot</strong> to see your MPG and what maintenance is coming due. Nothing leaves your browser.</p>
+        </div>
+        <div class="tool-grid">
+          <form class="tool-form" id="snap-form" novalidate>
+            <label class="tool-field span2">Rig type
+              <select id="snap-type" name="type">
+                <option value="class-a">Class A motorhome</option>
+                <option value="class-c" selected>Class C motorhome</option>
+                <option value="trailer">Travel trailer / fifth wheel</option>
+              </select>
+            </label>
+            <label class="tool-field">Current odometer (miles)
+              <input id="snap-odo" name="odo" type="number" inputmode="numeric" min="0" step="1" value="48250">
+            </label>
+            <label class="tool-field">Odometer at last oil change
+              <input id="snap-oil" name="oil" type="number" inputmode="numeric" min="0" step="1" value="44100">
+            </label>
+            <label class="tool-field">Oil change interval (miles)
+              <input id="snap-oilint" name="oilint" type="number" inputmode="numeric" min="500" step="500" value="5000">
+            </label>
+            <label class="tool-field">Last roof seal inspection
+              <input id="snap-roof" name="roof" type="date" value="2026-05-10">
+            </label>
+            <div class="two">
+              <label class="tool-field">Miles since last fill-up
+                <input id="snap-miles" name="miles" type="number" inputmode="decimal" min="0" step="0.1" value="312">
+              </label>
+              <label class="tool-field">Gallons added
+                <input id="snap-gal" name="gal" type="number" inputmode="decimal" min="0" step="0.01" value="38.4">
+              </label>
+            </div>
+            <label class="tool-field">Price per gallon ($)
+              <input id="snap-price" name="price" type="number" inputmode="decimal" min="0" step="0.01" value="3.79">
+            </label>
+            <div class="tool-actions">
+              <button class="btn" type="submit">Show my snapshot</button>
+              <button class="btn btn-outline" type="button" id="snap-reset">Reset example</button>
+            </div>
+          </form>
+          <div class="tool-results" id="snap-results" aria-live="polite">
+            <h3 id="snap-results-title">Your snapshot</h3>
+            <div id="snap-out"></div>
+            <div class="tool-actions">
+              <button class="btn btn-outline" type="button" id="snap-copy">Copy summary</button>
+              <button class="btn btn-outline" type="button" id="snap-print">Print summary</button>
+            </div>
+            <p class="riglog-mark">Tracked with Rig Log — free offline RV maintenance log at <a href="https://getriglog.com">https://getriglog.com</a></p>
+          </div>
+        </div>
+        <div class="tool-cta">
+          <a class="btn" href="/app/" data-cta="cta_tryit">Keep tracking in Rig Log &rarr;</a>
+          <span class="sub-links">Free guides: <a href="https://getriglog.gumroad.com/">Gumroad store</a> · <a href="https://getriglog.gumroad.com/subscribe" target="_blank" rel="noopener noreferrer">Gumroad Subscribe</a></span>
+        </div>
+        <p class="tool-note">Intervals shown are general starting points, not manufacturer specs. Always follow your owner&rsquo;s manual.</p>
       </div>
     </section>
 
@@ -372,6 +435,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
       </div>
     </section>
+    <section class="free-tools wrap" id="free-tools" aria-labelledby="free-tools-title">
+      <h2 id="free-tools-title">Free RV tools</h2>
+      <p class="lead">Quick calculators and checklists that work right in your browser. No sign-up, and they work offline once loaded.</p>
+      <div class="tool-cards">
+        <a class="tool-tile" href="/tools/rv-mpg-calculator/"><h3>RV MPG &amp; Fuel Cost Calculator</h3><p>Work out your RV&rsquo;s MPG, cost per mile, and fuel cost for any trip.</p></a>
+        <a class="tool-tile" href="/tools/rv-maintenance-schedule/"><h3>RV Maintenance Schedule Generator</h3><p>Get a printable maintenance schedule for your rig type and mileage.</p></a>
+        <a class="tool-tile" href="/tools/rv-pre-trip-checklist/"><h3>RV Pre-Trip &amp; Hookup Checklist</h3><p>Tick off pre-trip, hookup and departure safety checks, then print the list.</p></a>
+      </div>
+    </section>
+
   </main>
 
   <section class="bottom-cta" aria-labelledby="bottom-cta-title">
@@ -402,7 +475,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <footer class="site-footer">
     <div class="wrap">
       <p class="byline">Built by Rian Smith, who lives full time in a 1986 Coachmen.</p>
-      <p>© 2026 Rig Log · GetRigLog.com · <a href="mailto:support@getriglog.com">support@getriglog.com</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/blog/">Blog</a> · <a href="https://getriglog.gumroad.com">Guides</a> · <a href="https://getriglog.gumroad.com/subscribe" target="_blank" rel="noopener noreferrer">Gumroad Subscribe</a></p>
+      <p>© 2026 Rig Log · GetRigLog.com · <a href="mailto:support@getriglog.com">support@getriglog.com</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/blog/">Blog</a> · <a href="https://getriglog.gumroad.com">Guides</a> · <a href="https://getriglog.gumroad.com/subscribe" target="_blank" rel="noopener noreferrer">Gumroad Subscribe</a> · <a href="#free-tools">Free tools</a></p>
       <div class="footer-badges">
         <p class="fazier-badge"><a href="https://fazier.com/launches/www.getriglog.com" target="_blank" rel="noopener"><img src="https://fazier.com/api/v1//public/badges/launch_badges.svg?badge_type=launched&theme=light" width=120 alt="Fazier badge" /></a></p>
         <p class="saashub-badge"><a href='https://www.saashub.com/rig-log?utm_source=badge&utm_campaign=badge&utm_content=rig-log&badge_variant=color&badge_kind=approved' target='_blank' rel='noopener noreferrer'><img src="https://cdn-b.saashub.com/img/badges/approved-color.png?v=1" alt="Rig Log badge" style="max-width: 150px;"/></a></p>
@@ -451,5 +524,107 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </script>
   <!-- Cloudflare Web Analytics: cookieless page-view counts -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2b258cea17c840bd852370a62fc8f656"}'></script>
+  <script>
+  /* Homepage "Try it right here" snapshot: runs entirely in the browser, stores nothing. */
+  (function () {
+    var MARK = "Tracked with Rig Log \u2014 free offline RV maintenance log at https://getriglog.com";
+    var form = document.getElementById("snap-form");
+    if (!form) return;
+    var TYPES = { "class-a": "Class A motorhome", "class-c": "Class C motorhome", "trailer": "Travel trailer / fifth wheel" };
+    var DEFAULTS = { type: "class-c", odo: "48250", oil: "44100", oilint: "5000", roof: "2026-05-10", miles: "312", gal: "38.4", price: "3.79" };
+    function $(id) { return document.getElementById(id); }
+    function num(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : NaN; }
+    function fmt(n, d) { return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+    function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function addMonths(d, m) { var x = new Date(d.getTime()); var day = x.getDate(); x.setMonth(x.getMonth() + m); if (x.getDate() < day) x.setDate(0); return x; }
+    function parseDate(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+    function niceDate(d) { return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); }
+    var summaryText = "";
+    function compute() {
+      var type = $("snap-type").value;
+      var odo = num("snap-odo"), oil = num("snap-oil"), oilInt = num("snap-oilint");
+      var miles = num("snap-miles"), gal = num("snap-gal"), price = num("snap-price");
+      var roof = parseDate($("snap-roof").value);
+      var trailer = type === "trailer";
+      var html = "", lines = [], stats = "";
+      var errors = [];
+      if (!(odo >= 0)) errors.push("Enter your current odometer.");
+      if (!(miles > 0) || !(gal > 0)) errors.push("Enter miles driven and gallons added (both more than zero) to work out MPG.");
+      if (errors.length) {
+        $("snap-out").innerHTML = '<p class="tool-error">' + errors.join(" ") + "</p>";
+        summaryText = "";
+        return;
+      }
+      var mpg = miles / gal;
+      stats += '<div class="stat"><span class="k">MPG</span><span class="v">' + fmt(mpg, 1) + "</span></div>";
+      stats += '<div class="stat"><span class="k">Cost per mile</span><span class="v">' + (price >= 0 ? "$" + fmt(price / mpg, 2) : "\u2014") + "</span></div>";
+      if (price >= 0) stats += '<div class="stat"><span class="k">This fill-up</span><span class="v">$' + fmt(gal * price, 2) + "</span></div>";
+      lines.push("Rig Log snapshot: " + TYPES[type]);
+      lines.push("Odometer: " + fmt(odo, 0) + " mi");
+      lines.push("MPG: " + fmt(mpg, 1) + (price >= 0 ? " | Cost per mile: $" + fmt(price / mpg, 2) + " | Fill-up: $" + fmt(gal * price, 2) : ""));
+      var alerts = "";
+      function alert(cls, tag, text) {
+        alerts += '<li class="' + cls + '"><span class="tag">' + tag + "</span>" + esc(text) + "</li>";
+        lines.push(tag + ": " + text);
+      }
+      // Engine oil (motorhomes) or wheel bearings / brakes (trailers)
+      if (oil >= 0 && oilInt > 0) {
+        var since = odo - oil;
+        var left = oilInt - since;
+        var label = trailer ? "Wheel bearing repack / brake check" : "Oil change";
+        if (since < 0) {
+          alert("", "Check", label + ": the last-service odometer is higher than the current odometer.");
+        } else if (left <= 0) {
+          alert("overdue", "Overdue", label + " is " + fmt(-left, 0) + " miles past the " + fmt(oilInt, 0) + "-mile interval (due at " + fmt(oil + oilInt, 0) + " mi).");
+        } else if (left <= oilInt * 0.15) {
+          alert("due-soon", "Due soon", label + " due in " + fmt(left, 0) + " miles, at " + fmt(oil + oilInt, 0) + " mi.");
+        } else {
+          alert("", "OK", label + " due in " + fmt(left, 0) + " miles, at " + fmt(oil + oilInt, 0) + " mi.");
+        }
+      }
+      // Roof seal inspection: every 6 months for motorhomes, every 3 months for trailers (general guidance)
+      if (roof) {
+        var months = trailer ? 3 : 6;
+        var next = addMonths(roof, months);
+        var today = new Date(); today.setHours(0, 0, 0, 0);
+        var days = Math.round((next - today) / 86400000);
+        var when = "Roof seal check (every " + months + " months) ";
+        if (days < 0) alert("overdue", "Overdue", when + "was due " + niceDate(next) + ", " + (-days) + " days ago.");
+        else if (days <= 30) alert("due-soon", "Due soon", when + "is due " + niceDate(next) + ", in " + days + " days.");
+        else alert("", "OK", when + "is next due " + niceDate(next) + ", in " + days + " days.");
+      }
+      $("snap-results-title").textContent = "Snapshot: " + TYPES[type];
+      html = '<div class="stat-row">' + stats + "</div>" + (alerts ? '<ul class="alert-list">' + alerts + "</ul>" : "");
+      $("snap-out").innerHTML = html;
+      summaryText = lines.join("\n") + "\n\n" + MARK;
+    }
+    form.addEventListener("submit", function (e) { e.preventDefault(); compute(); });
+    form.addEventListener("input", compute);
+    form.addEventListener("change", compute);
+    $("snap-reset").addEventListener("click", function () {
+      Object.keys(DEFAULTS).forEach(function (k) { form.elements[k].value = DEFAULTS[k]; });
+      compute();
+    });
+    $("snap-copy").addEventListener("click", function () {
+      var b = this;
+      if (!summaryText) compute();
+      var done = function () { b.textContent = "Summary copied"; setTimeout(function () { b.textContent = "Copy summary"; }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(summaryText).then(done, fallback); else fallback();
+      function fallback() {
+        var t = document.createElement("textarea"); t.value = summaryText; document.body.appendChild(t); t.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        t.remove(); done();
+      }
+    });
+    $("snap-print").addEventListener("click", function () {
+      document.body.classList.add("print-tool");
+      var clear = function () { document.body.classList.remove("print-tool"); window.removeEventListener("afterprint", clear); };
+      window.addEventListener("afterprint", clear);
+      window.print();
+      setTimeout(clear, 1000);
+    });
+    compute();
+  })();
+  </script>
 </body>
 </html>

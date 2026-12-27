@@ -632,8 +632,11 @@ hr.sep { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
 .report th, .report td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
 .report th { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
 
+.print-mark { display: none; }
+
 @media print {
   body { overflow: auto; background: #fff; }
+  .print-mark { display: block; margin-top: 18px; padding-top: 6px; border-top: 1px solid #ccc; font-size: 9pt; color: #555; }
   #app { max-width: none; height: auto; display: block; }
   .app-header, .tabbar, .fab, .btn-row, .report-actions, .no-print { display: none !important; }
   .main { padding: 0; overflow: visible; }
@@ -2295,6 +2298,8 @@ window.RIG_CHANGELOG = {"entries":[{"version":"1.2.31","date":"2026-12-20","bull
 /* Local CSV, ICS, PDF, and Excel (.xlsx) export — no CDNs. */
 (function (global) {
   const enc = new TextEncoder();
+  // Watermark marketing: every exported log/report carries a small Rig Log credit line.
+  const RIGLOG_MARK = "Tracked with Rig Log — free offline RV maintenance log at https://getriglog.com";
 
   function download(filename, blob) {
     const url = URL.createObjectURL(blob);
@@ -2319,7 +2324,8 @@ window.RIG_CHANGELOG = {"entries":[{"version":"1.2.31","date":"2026-12-20","bull
 
   function downloadCSV(filename, rows) {
     const bom = "\uFEFF";
-    download(filename, new Blob([bom + toCSV(rows)], { type: "text/csv;charset=utf-8" }));
+    const withMark = rows.concat([[]], [[RIGLOG_MARK]]);
+    download(filename, new Blob([bom + toCSV(withMark)], { type: "text/csv;charset=utf-8" }));
   }
 
   function icsEscape(s) {
@@ -2531,7 +2537,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       { name: "xl/_rels/workbook.xml.rels", data: wbRels },
       { name: "xl/styles.xml", data: styles },
     ];
-    sheets.forEach((s, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml(s.rows) }));
+    sheets.forEach((s, i) => files.push({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheetXml((s.rows || []).concat([[]], [[RIGLOG_MARK]])) }));
     const bytes = await zipFiles(files);
     download(filename, new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
     return bytes;
@@ -2596,6 +2602,8 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         stream += `(${pdfEscape(t)}) Tj\n`;
       });
       stream += "ET\n";
+      // Small branded credit line at the bottom of every page.
+      stream += `BT\n/F1 8 Tf\n1 0 0 1 ${margin} ${margin - 18} Tm\n(${pdfEscape(RIGLOG_MARK)}) Tj\nET\n`;
       const cid = add(`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
       contentIds.push(cid);
     });
@@ -8889,6 +8897,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         <button class="icon-btn" data-action="toggle-theme" aria-label="Toggle dark mode">${state.settings.darkMode ? ICON.sun : ICON.moon}</button>
       </header>
       <main class="main" id="main">${body}${kind === "home" ? SITE_LINKS : ""}</main>
+      <p class="print-mark">Tracked with Rig Log — free offline RV maintenance log at https://getriglog.com</p>
       <nav class="tabbar" aria-label="Primary">${tabHtml}</nav>
       <div class="toast" id="toast" role="status"></div>
     `;

@@ -3005,6 +3005,7 @@
         <button class="icon-btn" data-action="toggle-theme" aria-label="Toggle dark mode">${state.settings.darkMode ? ICON.sun : ICON.moon}</button>
       </header>
       <main class="main" id="main">${body}${kind === "home" ? SITE_LINKS : ""}</main>
+      <p class="print-mark">Tracked with Rig Log — free offline RV maintenance log at https://getriglog.com</p>
       <nav class="tabbar" aria-label="Primary">${tabHtml}</nav>
       <div class="toast" id="toast" role="status"></div>
     `;
