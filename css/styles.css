@@ -756,3 +756,29 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   .check-list label { border: none; padding: 3px 0; }
   a { color: inherit; }
 }
+
+
+/* ----- newsletter signup (Beehiiv) ----- */
+.newsletter { margin-top: 40px; scroll-margin-top: calc(var(--header-h) + 12px); }
+.newsletter-card {
+  display: grid;
+  gap: 20px;
+  align-items: center;
+  background: var(--green-900);
+  color: #f4f2eb;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 28px 22px;
+}
+.newsletter-card .notice-kicker { background: #fff; color: var(--green-900); }
+.newsletter h2 { font-size: clamp(1.35rem, 2.8vw, 1.85rem); line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 10px; }
+.newsletter-copy p { color: var(--green-100); max-width: 40em; }
+.newsletter-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.newsletter-actions .btn { background: #fff; color: var(--green-900); text-align: center; }
+.newsletter-actions .btn:hover { background: var(--green-50); }
+.newsletter-note { font-size: 0.9rem; color: var(--green-200); }
+@media (min-width: 860px) {
+  .newsletter { margin-top: 56px; }
+  .newsletter-card { grid-template-columns: 1fr auto; gap: 36px; padding: 36px 36px; }
+  .newsletter-actions { align-items: stretch; text-align: center; }
+}
