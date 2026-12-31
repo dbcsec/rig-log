@@ -1,0 +1,1536 @@
+{
+ "systems": [
+  {
+   "id": "12v",
+   "name": "12V house power",
+   "icon": "🔋",
+   "intro": "Lights, pump and other gear that run on your house batteries.",
+   "chassis": false,
+   "symptoms": [
+    {
+     "id": "dead",
+     "name": "No house power at all",
+     "pro": "Tell the shop that nothing on the house batteries works. Include where the disconnect switch was set, any battery readings, and whether plugging into shore power changes anything.",
+     "checks": [
+      {
+       "title": "Check the house battery disconnect",
+       "text": "Find the house battery disconnect switch and set it to the on position shown in your manual. Some rigs have a second switch near the batteries.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Turn off high-draw accessories",
+       "text": "Turn off the inverter, furnace and other big loads, then try one small light. Note whether anything at all comes on, so you can describe it later.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Measure the battery voltage",
+       "text": "Set a multimeter to DC volts and touch red to the positive battery terminal and black to the negative. A rested lead-acid battery near 12.6V is full; below about 12V usually means it needs charging. Lithium batteries follow different numbers, so check their manual.",
+       "cost": "$0",
+       "tools": "Multimeter",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Recharge the house batteries",
+       "text": "Connect to a safe shore-power outlet or run the generator, if you have one, and give the batteries time to charge. Watch for heat or a sulfur smell.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro. 120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Clean battery connections",
+       "text": "Disconnect charging sources and the battery cables as your manual describes, negative first. Clean corrosion from the terminals, reconnect positive first, and tighten the clamps.",
+       "cost": "Under $20",
+       "tools": "Wrench, terminal brush, gloves",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Replace a worn house battery",
+       "text": "If a load test at a battery store shows the battery no longer holds a charge, replace it with the type and size your system supports.",
+       "cost": "$100–$300",
+       "tools": "None",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      }
+     ]
+    },
+    {
+     "id": "drain",
+     "name": "Batteries die overnight",
+     "pro": "Tell the shop how quickly the batteries lose charge, the battery type and age, and which devices were left on. Bring your evening and morning voltage readings.",
+     "checks": [
+      {
+       "title": "Look for hidden loads",
+       "text": "Check for porch lights, inverter displays, phone chargers, the water heater control and anything plugged into 12V outlets. Unplug or switch off what you don't need and note the reading before bed and in the morning.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Check charging time",
+       "text": "Charge on a known good shore-power connection during the day. If the batteries still start the night low, the problem may be charging rather than draining.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Measure evening and morning voltage",
+       "text": "Compare rested readings with no big loads running. Record both numbers for two nights.",
+       "cost": "$0",
+       "tools": "Multimeter",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Top up flooded batteries",
+       "text": "Only if you have serviceable flooded lead-acid batteries, check the water level as the battery maker describes and add distilled water to the marked level. Do not open sealed or lithium batteries.",
+       "cost": "Under $20",
+       "tools": "Distilled water, gloves, goggles",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Clean and tighten terminals",
+       "text": "Look for white or green crust and loose clamps. Disconnect all power, clean the terminals and reconnect them.",
+       "cost": "Under $20",
+       "tools": "Wrench, terminal brush",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Test or replace the batteries",
+       "text": "Ask a battery store for a load test. Replace matched batteries together if one bank has failed and the maker recommends it.",
+       "cost": "$100–$300",
+       "tools": "None",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      }
+     ]
+    },
+    {
+     "id": "lights",
+     "name": "One light or 12V outlet is dead",
+     "pro": "Tell the shop which light or outlet failed, which fuse you checked, and whether a replacement fuse blew again.",
+     "checks": [
+      {
+       "title": "Check the switch and plug",
+       "text": "Try the switch again and make sure the door or cabinet switch is set correctly. For an outlet, try a different device that you know works.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Replace the bulb",
+       "text": "Turn off the light and let it cool. Swap in a bulb of the correct size and voltage. If the fixture has a built-in LED, move on to the fuse.",
+       "cost": "Under $20",
+       "tools": "Replacement bulb",
+       "safety": ""
+      },
+      {
+       "title": "Check the 12V fuse panel",
+       "text": "Find the fuse for that circuit on the panel label, or in your manual. Turn off the load, pull the fuse and replace it if it is blown.",
+       "cost": "Under $20",
+       "tools": "Fuse puller, matching spare fuse",
+       "safety": "Use only a fuse of the same type and rating listed by the maker. If the new fuse blows, or the breaker trips again, stop and call a pro. Turn off the 12V loads and use the battery disconnect before handling wiring. Never bridge battery terminals with a tool."
+      },
+      {
+       "title": "Replace a simple switch",
+       "text": "If the manual allows an owner to replace this low-voltage switch, cut 12V power, take a photo of the wiring, and install an identical switch. Leave hidden wiring to a technician.",
+       "cost": "$20–$100",
+       "tools": "Screwdriver, matching switch",
+       "safety": "Turn off the 12V loads and use the battery disconnect before handling wiring. Never bridge battery terminals with a tool."
+      }
+     ]
+    },
+    {
+     "id": "dim",
+     "name": "Lights flicker or dim",
+     "pro": "Tell the shop when the lights flicker, whether it happens when the pump or furnace starts, and what the battery voltage was.",
+     "checks": [
+      {
+       "title": "See when it flickers",
+       "text": "Note whether the flicker starts when the water pump, furnace fan or inverter turns on. Turn that device off and see if the lights steady.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Fully charge the batteries",
+       "text": "Reduce loads and charge the house batteries. Compare the lights once charging has had time to work.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Check battery voltage",
+       "text": "Measure the battery voltage at rest and again while a normal load is running. A big drop can point to weak batteries or a poor connection.",
+       "cost": "$0",
+       "tools": "Multimeter",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Clean battery terminals",
+       "text": "Disconnect all power sources and clean corroded battery terminals and cable ends. If a terminal feels hot, stop and call a pro.",
+       "cost": "Under $20",
+       "tools": "Wrench, terminal brush, gloves",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Replace a failing battery",
+       "text": "Have the battery load-tested. Replace it if it fails the test.",
+       "cost": "$100–$300",
+       "tools": "None",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shore",
+   "name": "Shore power and converter",
+   "icon": "🔌",
+   "intro": "Campground power, 120V outlets and charging from the converter.",
+   "chassis": false,
+   "symptoms": [
+    {
+     "id": "none",
+     "name": "No power from shore hookup",
+     "pro": "Tell the shop whether the campground pedestal worked for a neighbor or at another site, which breakers and GFCIs you reset, and whether your generator works.",
+     "checks": [
+      {
+       "title": "Unplug and look over the cord",
+       "text": "Turn off the pedestal breaker before unplugging. Look at the plug, cord and RV inlet for melted plastic, bent prongs or scorch marks. Stop using a damaged cord.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Ask about the campground supply",
+       "text": "Ask the campground whether other sites have power or try a different site if you can move safely. Make sure the pedestal breaker is switched on.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Reset breakers and GFCI outlets",
+       "text": "Switch a tripped breaker fully off, then on, once. Press the reset button on any GFCI outlets. Some RV outlets depend on a GFCI in another part of the rig.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Check the surge protector",
+       "text": "Look at the indicator lights on your surge protector or power management device. Some wait a few minutes before allowing power through. Follow its manual if it reports a fault.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Test the outlet with a plug-in tester",
+       "text": "Plug a simple outlet tester into the pedestal or adapter without touching the metal contacts. If it shows reverse polarity, an open ground or another fault, unplug and ask the campground for another site.",
+       "cost": "Under $20",
+       "tools": "Plug-in outlet tester",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Replace a faulty adapter or cord",
+       "text": "Replace a damaged adapter or shore cord only with one rated for your RV's amperage. Do not tape over a damaged cord and keep using it.",
+       "cost": "$20–$100",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      }
+     ]
+    },
+    {
+     "id": "outlets",
+     "name": "Some outlets don't work",
+     "pro": "Tell the shop which outlets are dead, whether the fridge and converter still work, and whether any breaker trips immediately after a reset.",
+     "checks": [
+      {
+       "title": "Unplug what is using the outlet",
+       "text": "Unplug the appliance and try another outlet with a small device you know works, such as a phone charger. Leave the first appliance unplugged if it caused a trip.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Press every GFCI reset",
+       "text": "Check the kitchen, bathroom, bedroom and outside outlets. Many outlets are fed through one GFCI farther up the line. Press Reset once.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Reset the labeled breaker",
+       "text": "Turn the affected breaker fully off and back on. If it trips again right away, leave it off.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Check air-conditioner loads",
+       "text": "If several high-power appliances stopped together, turn off the air conditioner, microwave and electric water heater, and add them back one at a time. Your rig may be shedding loads or overloading a 30-amp or adapter connection.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Replace a failed adapter",
+       "text": "If the problem appears only when you use an adapter, inspect that adapter while unplugged and replace it if it is loose or discolored.",
+       "cost": "$20–$100",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      }
+     ]
+    },
+    {
+     "id": "charge",
+     "name": "House batteries don't charge on shore",
+     "pro": "Tell the shop the battery voltage on shore power, the converter model, and whether 120V outlets and the converter's fans work.",
+     "checks": [
+      {
+       "title": "Confirm shore power is reaching the RV",
+       "text": "Try a small plug-in device in a known working 120V outlet. If that outlet is dead too, start with the shore-power checks.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Check the battery disconnect",
+       "text": "Make sure the house battery disconnect is in the position your manual calls for when charging.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Turn off the 12V loads and use the battery disconnect before handling wiring. Never bridge battery terminals with a tool."
+      },
+      {
+       "title": "Clear the converter vents",
+       "text": "Make sure nothing is stored against the converter's vents. If the converter is unusually hot, turn off power and stop using it.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Check converter breaker and fuses",
+       "text": "Look at the breaker panel for the converter breaker and reset it once if tripped. Check the reverse-polarity fuses on the outside of the converter only if your manual says they are user-replaceable and you can reach them without opening the 120V compartment.",
+       "cost": "Under $20",
+       "tools": "Matching fuses",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop. Use only a fuse of the same type and rating listed by the maker. If the new fuse blows, or the breaker trips again, stop and call a pro."
+      },
+      {
+       "title": "Measure charging voltage",
+       "text": "With shore power connected, measure at the house battery. Compare the reading with the battery voltage off shore power. A working converter usually raises the voltage; check your battery maker's charging range.",
+       "cost": "Under $20",
+       "tools": "Multimeter",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Have the battery tested",
+       "text": "Take the battery to a battery store or ask for a mobile load test. Replace it if it cannot accept a charge.",
+       "cost": "$100–$300",
+       "tools": "None",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      }
+     ]
+    },
+    {
+     "id": "trip",
+     "name": "Breaker keeps tripping",
+     "pro": "Tell the shop which breaker trips, which appliances were running, and whether it trips even with everything unplugged.",
+     "checks": [
+      {
+       "title": "Reduce the load",
+       "text": "Turn off large appliances such as the air conditioner, microwave, hair dryer and electric water heater. Reset the breaker once, then turn appliances on one at a time.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Look for heat or damage",
+       "text": "Without removing any covers, look at plugs and the breaker panel from outside. If you see discoloration, smell burning or hear buzzing, leave the breaker off.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Check which side tripped",
+       "text": "See whether the campground pedestal breaker or the RV breaker tripped. If only the campground breaker trips, ask the campground to check that pedestal.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Use a correctly rated shore cord",
+       "text": "If you are using a light extension cord, replace the setup with an RV shore cord of the correct rating. Do not use household extension cords for the whole RV.",
+       "cost": "$100–$300",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "propane",
+   "name": "Propane",
+   "icon": "♨️",
+   "intro": "Tank supply and propane appliances. Any suspected leak is an emergency.",
+   "chassis": false,
+   "symptoms": [
+    {
+     "id": "leak",
+     "name": "I smell gas or the propane alarm is on",
+     "pro": "Stay outside and call 911 if you smell gas or the alarm sounded. When talking to a propane technician, say where you smelled gas, whether the alarm went off, and whether anyone felt ill.",
+     "checks": [],
+     "emergency": "Leave the RV now and take everyone, including pets if you can do it immediately. Do not light anything, and do not turn lights, appliances or switches on or off. Close the propane tank valve only if it is on your way out and safe to reach. From well outside, call 911. Do not go back in or turn the propane on until emergency responders and a qualified propane technician say it is safe."
+    },
+    {
+     "id": "none",
+     "name": "No propane appliance will run",
+     "pro": "Tell the shop which appliances stopped, whether the tank was recently filled or swapped, and what the tank level was.",
+     "checks": [
+      {
+       "title": "Confirm there is no leak",
+       "text": "Before doing anything else, make sure you cannot smell gas and the propane detector is quiet. If either indicates a leak, leave and follow the emergency steps at the top of this page.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      },
+      {
+       "title": "Turn off appliances and check the tank",
+       "text": "Turn off all propane appliances. Check the tank gauge or lift the cylinder to judge its weight; a removable cylinder can also be weighed and compared with the tare weight stamped on it.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Open the tank valve slowly",
+       "text": "If there is no sign of a leak, close the tank valve, wait a few minutes, then open it slowly all the way as your supplier describes. Opening a valve too fast can trigger the excess-flow safety device.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      },
+      {
+       "title": "Check the changeover regulator",
+       "text": "If you have two tanks and an automatic changeover, make sure the selector is set to a tank that has propane. Follow the indicator instructions on the regulator.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      },
+      {
+       "title": "Fill or exchange the tank",
+       "text": "If the tank is empty or nearly empty, take a removable cylinder to a propane supplier or have your mounted tank filled by a professional.",
+       "cost": "$20–$100",
+       "tools": "None",
+       "safety": "Keep cylinders upright and secured during transport. If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      }
+     ]
+    },
+    {
+     "id": "some",
+     "name": "One propane appliance won't light",
+     "pro": "Tell the shop which appliance won't light, which other propane appliances still work, and whether the issue started after a refill.",
+     "checks": [
+      {
+       "title": "Check for a gas smell",
+       "text": "Stop and leave if you smell gas or hear the propane alarm. If everything seems normal, check that the appliance is set to propane mode and that 12V power is available.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      },
+      {
+       "title": "See if another appliance works",
+       "text": "If it is safe, try the stove using its normal ignition. If no appliance works, use the checks for no propane at all. Turn the stove off afterward.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      },
+      {
+       "title": "Look at the outside vent",
+       "text": "Turn the appliance off and let it cool. Look at its outside vent for leaves, nests or covers. Remove only loose debris you can reach by hand.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If a carbon monoxide alarm sounds, or anyone has a headache, dizziness or nausea, leave the RV right away and call 911 from outside. Keep vents and outside exhaust openings clear."
+      },
+      {
+       "title": "Try one normal restart",
+       "text": "Turn the appliance off, wait the time given in its manual, and try again once. Repeated attempts can allow unburned gas to collect.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again. If a carbon monoxide alarm sounds, or anyone has a headache, dizziness or nausea, leave the RV right away and call 911 from outside. Keep vents and outside exhaust openings clear."
+      },
+      {
+       "title": "Refill a low tank",
+       "text": "Check the propane level and refill if it is low. In very cold weather a low tank may not supply enough vapor.",
+       "cost": "$20–$100",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      }
+     ]
+    },
+    {
+     "id": "detector",
+     "name": "Propane detector beeps intermittently",
+     "pro": "If the alarm sounded, treat it as a possible leak first. Tell the technician the detector model and age, whether it shows a fault or low-battery code, and when it beeps.",
+     "checks": [],
+     "emergency": "Treat every propane alarm as a real leak. Get everyone out immediately. Do not touch switches or use flames. Close the outside tank valve only if you can do it safely on your way out, and call 911 from outside. A technician can tell you afterward whether the detector itself failed. Do not silence, unplug or remove the detector to make the noise stop."
+    }
+   ]
+  },
+  {
+   "id": "furnace",
+   "name": "Furnace",
+   "icon": "🔥",
+   "intro": "Blower, ignition and warm air from a propane furnace.",
+   "chassis": false,
+   "symptoms": [
+    {
+     "id": "dead",
+     "name": "Furnace won't turn on",
+     "pro": "Tell the shop whether the blower makes any sound, the thermostat setting, the house battery voltage, and which fuses you checked.",
+     "checks": [
+      {
+       "title": "Check the thermostat",
+       "text": "Set the thermostat to heat and raise the temperature a few degrees above room temperature. If it uses its own batteries, note any blank display.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Clear the return-air grille",
+       "text": "Move rugs, bags or bedding away from the furnace return-air opening and open the heat vents.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Charge the house batteries",
+       "text": "The furnace needs 12V power even though it burns propane. Charge low batteries and try again.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Replace thermostat batteries or fuse",
+       "text": "Install fresh thermostat batteries if your model uses them. Check the furnace fuse in the 12V panel and replace it with a matching one if blown.",
+       "cost": "Under $20",
+       "tools": "Batteries or matching fuse",
+       "safety": "Use only a fuse of the same type and rating listed by the maker. If the new fuse blows, or the breaker trips again, stop and call a pro."
+      },
+      {
+       "title": "Replace a faulty thermostat",
+       "text": "If you can confirm the thermostat is dead and your manual allows replacement, disconnect 12V power and install a compatible thermostat.",
+       "cost": "$20–$100",
+       "tools": "Screwdriver, compatible thermostat",
+       "safety": "Turn off the 12V loads and use the battery disconnect before handling wiring. Never bridge battery terminals with a tool."
+      }
+     ]
+    },
+    {
+     "id": "noheat",
+     "name": "Blower runs but there's no heat",
+     "pro": "Tell the shop whether the blower only runs briefly, whether any other propane appliance works, and whether you heard the igniter click.",
+     "checks": [
+      {
+       "title": "Turn it off and check propane",
+       "text": "Turn the furnace off. Check the tank level and that the tank valve is open. If you smell gas, stop and leave.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      },
+      {
+       "title": "Check the outside furnace vent",
+       "text": "With the furnace off and cool, look outside for a blocked exhaust. Clear loose snow or leaves by hand without pushing anything into the opening.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If a carbon monoxide alarm sounds, or anyone has a headache, dizziness or nausea, leave the RV right away and call 911 from outside. Keep vents and outside exhaust openings clear."
+      },
+      {
+       "title": "Wait and restart once",
+       "text": "Leave the furnace off long enough for it to cool, then restart it once. Some furnaces lock out after failed ignition attempts.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      },
+      {
+       "title": "Charge low batteries",
+       "text": "A weak 12V battery can run the fan slowly and keep the furnace from lighting. Charge the batteries and retry.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Refill the propane",
+       "text": "If the propane is low, refill or exchange the cylinder.",
+       "cost": "$20–$100",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      }
+     ]
+    },
+    {
+     "id": "weak",
+     "name": "Heat is weak or shuts off too soon",
+     "pro": "Tell the shop how long the furnace runs before shutting down, which vents blow weakly, and whether the outside exhaust was clear.",
+     "checks": [
+      {
+       "title": "Open all registers",
+       "text": "Open each heat register and make sure furniture is not blocking them. Clear the return-air grille.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Check the thermostat location",
+       "text": "Sunlight, a lamp or a draft near the thermostat can make it shut the furnace off early. Close curtains or remove the nearby heat source and compare.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Clear outside openings",
+       "text": "Turn the furnace off and let it cool. Remove loose leaves or snow around the outside intake and exhaust.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If a carbon monoxide alarm sounds, or anyone has a headache, dizziness or nausea, leave the RV right away and call 911 from outside. Keep vents and outside exhaust openings clear."
+      },
+      {
+       "title": "Improve 12V power",
+       "text": "Charge the house batteries so the blower can run at full speed. Clean visibly corroded battery terminals only after disconnecting power.",
+       "cost": "Under $20",
+       "tools": "Terminal brush, wrench",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Replace blocked-vent covers",
+       "text": "If a removable register is broken or blocked, replace that cover with a matching one. Do not open the furnace combustion chamber.",
+       "cost": "Under $20",
+       "tools": "Screwdriver",
+       "safety": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "water-heater",
+   "name": "Water heater",
+   "icon": "🚿",
+   "intro": "Tank and tankless RV water heaters on propane or electric.",
+   "chassis": false,
+   "symptoms": [
+    {
+     "id": "none",
+     "name": "No hot water on propane or electric",
+     "pro": "Tell the shop the water heater brand and model, whether it is a tank or tankless unit, and whether propane, electric, or both modes fail.",
+     "checks": [
+      {
+       "title": "Make sure the tank is full",
+       "text": "Turn both heater modes off. Open a hot-water faucet until water flows steadily with no sputtering. Confirm the water heater bypass valves are in the normal-use position.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Let the water heater and its outside vent cool before looking closely. Never turn on the water heater until the tank is full if it has been drained."
+      },
+      {
+       "title": "Check settings and fault lights",
+       "text": "Turn on the mode you want and read any fault light or code from the control panel. Note the code and turn the unit off if it shows a fault.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again. If a carbon monoxide alarm sounds, or anyone has a headache, dizziness or nausea, leave the RV right away and call 911 from outside. Keep vents and outside exhaust openings clear."
+      },
+      {
+       "title": "Try one reset",
+       "text": "Follow the reset steps in your manual once. Wait the normal heating time before checking again.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Let the water heater and its outside vent cool before looking closely. Never turn on the water heater until the tank is full if it has been drained. If a temperature or pressure safety device trips, let a technician find out why before continuing to use the heater."
+      },
+      {
+       "title": "Check the power supply",
+       "text": "Charge the house batteries, and for electric mode check the water heater breaker and reset it once if needed.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Flush the tank",
+       "text": "If your manual calls for flushing, turn off and cool the heater, relieve pressure, drain it, and rinse it with a tank rinser. Refill the tank completely before turning it back on.",
+       "cost": "Under $20",
+       "tools": "Flushing wand",
+       "safety": "Let the water heater and its outside vent cool before looking closely. Never turn on the water heater until the tank is full if it has been drained. Water and steam can scald. Never drain a hot or pressurized tank."
+      }
+     ]
+    },
+    {
+     "id": "gas",
+     "name": "Only propane mode won't heat",
+     "pro": "Tell the shop that the water heater still works on electric, if it does, and describe any clicking, fault code or other propane appliance problems.",
+     "checks": [
+      {
+       "title": "Check the propane supply",
+       "text": "Make sure the tank has propane and the valve is open. Check that the water heater's gas mode is switched on.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      },
+      {
+       "title": "Inspect the outside vent",
+       "text": "Turn the heater off and let it cool. Look through the outside cover for leaves or nests. Remove only loose debris without reaching into the burner area.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If a carbon monoxide alarm sounds, or anyone has a headache, dizziness or nausea, leave the RV right away and call 911 from outside. Keep vents and outside exhaust openings clear."
+      },
+      {
+       "title": "Level the RV if needed",
+       "text": "Park as level as you reasonably can and try the heater once more according to the manual.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Refill low propane",
+       "text": "If the tank is low, refill it. Leave burner, electrode and gas-valve repairs to a propane technician.",
+       "cost": "$20–$100",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      }
+     ]
+    },
+    {
+     "id": "electric",
+     "name": "Only electric mode won't heat",
+     "pro": "Tell the shop that electric mode fails, whether propane mode still heats, and whether the electric breaker trips.",
+     "checks": [
+      {
+       "title": "Confirm shore power",
+       "text": "Check that the RV has 120V power and that the electric water heater switch is on. Some rigs need the electric switch at a separate panel.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Check load management",
+       "text": "Turn off the air conditioner or microwave for a while. Some power management systems pause the water heater when demand is high.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Reset the breaker once",
+       "text": "If the water heater breaker has tripped, make sure the tank is full and reset the breaker once. If it trips again, leave it off.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Flush mineral buildup",
+       "text": "If the manual recommends it, cool, drain and flush the tank, then refill it fully. Leave the electric heating element itself to a technician.",
+       "cost": "Under $20",
+       "tools": "Flushing wand",
+       "safety": "Let the water heater and its outside vent cool before looking closely. Never turn on the water heater until the tank is full if it has been drained. 120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      }
+     ]
+    },
+    {
+     "id": "leak",
+     "name": "Water heater is leaking",
+     "pro": "Tell the shop where the water appears: the outside compartment, pressure relief valve, drain plug or inside fittings. Mention whether it leaks only while heating.",
+     "checks": [
+      {
+       "title": "Turn off the heater and find the drip",
+       "text": "Switch off both propane and electric modes. From a safe spot, note where the water comes from. If water is spreading, shut off the water pump and city water.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If water is near outlets or wiring, keep away and disconnect power only if it is safe to do so. Let the water heater and its outside vent cool before looking closely. Never turn on the water heater until the tank is full if it has been drained."
+      },
+      {
+       "title": "Check the pressure relief valve",
+       "text": "A little dripping from the relief valve can happen as water heats. Do not cap or block that valve. Let the heater cool completely before looking closer.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Let the water heater and its outside vent cool before looking closely. Never turn on the water heater until the tank is full if it has been drained. Do not remove or test a relief valve while the tank is hot."
+      },
+      {
+       "title": "Replace a leaking drain plug",
+       "text": "Only after the heater is fully cool and drained, replace a worn drain plug or anode with the exact part specified for your model.",
+       "cost": "Under $20",
+       "tools": "Socket wrench, matching plug",
+       "safety": "Let the water heater and its outside vent cool before looking closely. Never turn on the water heater until the tank is full if it has been drained."
+      },
+      {
+       "title": "Reduce incoming water pressure",
+       "text": "Install a pressure regulator on the city-water hose if you don't use one, and set it within the range in your RV manual.",
+       "cost": "$20–$100",
+       "tools": "Water pressure regulator",
+       "safety": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fresh",
+   "name": "Fresh water and pump",
+   "icon": "🚰",
+   "intro": "Fresh tank, city water, faucets and the water pump.",
+   "chassis": false,
+   "symptoms": [
+    {
+     "id": "nowater",
+     "name": "No water at the faucets",
+     "pro": "Tell the shop whether city water, tank water or both fail, whether the pump runs, and how many faucets are affected.",
+     "checks": [
+      {
+       "title": "Check the water supply",
+       "text": "Check the fresh tank level. If you are on city water, make sure the spigot is fully open and the hose is not kinked. Ask whether the campground supply is working.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Turn on the pump",
+       "text": "When using the fresh tank, turn on the pump switch. If the tank is empty, turn the pump off so it doesn't run dry.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Check valves after winterizing",
+       "text": "Look at the tank drain valves, low-point drains and winterizing valve. Put them back in their normal positions using your manual. If lines may be frozen, warm the RV gently.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Never use an open flame or a high-heat torch to thaw pipes."
+      },
+      {
+       "title": "Clear a single faucet",
+       "text": "If only one faucet is affected, unscrew its aerator and rinse out debris.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Replace the pump fuse",
+       "text": "If the pump is silent, check its fuse and replace a blown one with the same rating.",
+       "cost": "Under $20",
+       "tools": "Fuse puller, matching fuse",
+       "safety": "Use only a fuse of the same type and rating listed by the maker. If the new fuse blows, or the breaker trips again, stop and call a pro. Turn off the 12V loads and use the battery disconnect before handling wiring. Never bridge battery terminals with a tool."
+      },
+      {
+       "title": "Clean the pump strainer",
+       "text": "Turn off the pump and relieve pressure at a faucet. Clean the accessible pump strainer described in your manual.",
+       "cost": "Under $20",
+       "tools": "Small towels",
+       "safety": ""
+      },
+      {
+       "title": "Replace a failed pump",
+       "text": "If the pump gets power but will not run, a compatible replacement pump may be needed. Hire a technician if the wiring or fittings are hard to reach.",
+       "cost": "$20–$100",
+       "tools": "Compatible water pump",
+       "safety": "Turn off the 12V loads and use the battery disconnect before handling wiring. Never bridge battery terminals with a tool."
+      }
+     ]
+    },
+    {
+     "id": "low",
+     "name": "Water pressure is weak or sputtering",
+     "pro": "Tell the shop whether the weak flow affects hot, cold or all faucets, and whether it happens on both city water and the pump.",
+     "checks": [
+      {
+       "title": "Refill and purge air",
+       "text": "Fill the fresh tank if it is low. Open the cold and hot sides of each faucet one at a time until the flow is steady, then close them.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Check the hose and regulator",
+       "text": "Straighten kinked hoses and open the spigot fully. Look at your pressure regulator and compare its setting with your RV manual.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Clean faucet aerators",
+       "text": "Remove each affected aerator, rinse it, and reinstall it.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Clean the pump inlet strainer",
+       "text": "Turn off the pump, relieve pressure and clean the strainer. Reassemble it tightly so it doesn't draw in air.",
+       "cost": "$0",
+       "tools": "Towels",
+       "safety": ""
+      },
+      {
+       "title": "Replace a clogged water filter",
+       "text": "If pressure dropped across the whole RV, replace an overdue hose or inline water filter with a compatible one.",
+       "cost": "$20–$100",
+       "tools": "Replacement filter",
+       "safety": ""
+      },
+      {
+       "title": "Replace a worn pressure regulator",
+       "text": "If city water pressure is low only through your regulator, try a known good regulator set to a safe pressure.",
+       "cost": "$20–$100",
+       "tools": "Pressure regulator",
+       "safety": ""
+      }
+     ]
+    },
+    {
+     "id": "cycling",
+     "name": "Pump runs when all faucets are closed",
+     "pro": "Tell the shop how often the pump cycles, where you saw water, and whether the pump runs continuously or only in short bursts.",
+     "checks": [
+      {
+       "title": "Close every faucet and valve",
+       "text": "Check indoor and outdoor showers, toilet valves and faucets. Make sure the toilet flush lever has returned to its resting position.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Look for leaks",
+       "text": "Turn off the pump and use a flashlight to check under sinks, around the water heater and beneath the RV. Dry any damp spots with a paper towel and see where moisture returns.",
+       "cost": "$0",
+       "tools": "Flashlight, paper towels",
+       "safety": "If water is near outlets or wiring, keep away and disconnect power only if it is safe to do so."
+      },
+      {
+       "title": "Tighten loose accessible fittings",
+       "text": "With the pump off, hand-tighten accessible plastic fittings as the fitting maker describes. Don't force them; plastic cracks easily.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Replace a dripping faucet cartridge",
+       "text": "If a faucet drips after closing, replace the washer or cartridge with the matching part.",
+       "cost": "Under $20",
+       "tools": "Screwdriver, wrench, matching cartridge",
+       "safety": ""
+      },
+      {
+       "title": "Replace a damaged hose or fitting",
+       "text": "If you find a cracked, accessible section, replace that section with drinking-water-rated parts and check for leaks afterward.",
+       "cost": "$20–$100",
+       "tools": "Pliers, fitting or tubing",
+       "safety": ""
+      },
+      {
+       "title": "Test the pump check valve",
+       "text": "If there is no visible leak, the pump or an accumulator valve may be worn. Have its check valve tested before buying a new pump.",
+       "cost": "$20–$100",
+       "tools": "None",
+       "safety": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "waste",
+   "name": "Black and gray tanks",
+   "icon": "🚽",
+   "intro": "Holding tanks, toilet flushing, drains and odors.",
+   "chassis": false,
+   "symptoms": [
+    {
+     "id": "drain",
+     "name": "Tank won't drain",
+     "pro": "Tell the shop which tank won't drain, whether the other tank drains, whether the valve handle moves, and whether it is freezing outside.",
+     "checks": [
+      {
+       "title": "Check the setup at a dump station",
+       "text": "Confirm the hose is secured to the station and the tank valve is fully open. Drain the black tank first and the gray tank afterward when you are emptying both.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      },
+      {
+       "title": "Check for a frozen line",
+       "text": "In freezing weather, stop pulling on the valve. Warm the RV and the accessible hose gently with safe, indirect heat if possible.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Never use a flame. Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      },
+      {
+       "title": "Close, add water and try again",
+       "text": "If nothing drains and you can close the valve safely, add some water to the black tank and drive normally to the next dump station, or use the tank flush if your rig has one and you follow its manual. Don't overfill.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      },
+      {
+       "title": "Clean a kinked or blocked hose",
+       "text": "Close all tank valves before disconnecting the hose. Straighten or rinse the hose at the dump station.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      },
+      {
+       "title": "Replace a damaged sewer hose",
+       "text": "Replace a collapsed or cracked hose with a compatible RV sewer hose and check the connection.",
+       "cost": "$20–$100",
+       "tools": "Replacement sewer hose",
+       "safety": "Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      }
+     ]
+    },
+    {
+     "id": "smell",
+     "name": "Bad sewage smell inside",
+     "pro": "Tell the shop where the smell is strongest, whether it changes after draining or while driving, and whether the tanks were empty at the time.",
+     "checks": [
+      {
+       "title": "Add water to the toilet bowl",
+       "text": "Flush and leave some clean water in the toilet bowl to cover the seal. Check that the seal holds the water.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      },
+      {
+       "title": "Fill dry sink and shower traps",
+       "text": "Run a little water down each sink and the shower drain to refill the traps.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Close tank valves between dumps",
+       "text": "When hooked up, keep the black tank valve closed until dumping, unless your setup instructions say otherwise. Check that each valve is fully closed.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      },
+      {
+       "title": "Check roof plumbing vent",
+       "text": "From the ground, see whether the plumbing vent on the roof is visibly blocked. Don't climb up in unsafe conditions.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Stay on the ground unless your manual says the roof is walkable and you can get up and down safely. Never climb onto a wet, icy or windy roof."
+      },
+      {
+       "title": "Clean the toilet and check its seal",
+       "text": "Clean around the toilet and look for water on the floor. If the bowl no longer holds water, a technician can replace the seal.",
+       "cost": "Under $20",
+       "tools": "Cleaner, gloves",
+       "safety": "Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      },
+      {
+       "title": "Flush and treat the tanks",
+       "text": "Empty the tanks at a proper station. Add water back to the black tank and, if you like, use an RV-safe tank treatment according to its label.",
+       "cost": "Under $20",
+       "tools": "RV tank treatment",
+       "safety": "Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      }
+     ]
+    },
+    {
+     "id": "sensor",
+     "name": "Tank gauge reads wrong",
+     "pro": "Tell the shop which tank gauge is wrong, what it reads right after dumping, and whether the tank actually drains normally.",
+     "checks": [
+      {
+       "title": "Compare with what you know",
+       "text": "Empty the tank at a dump station and read the gauge again. Note whether other tank gauges change normally.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      },
+      {
+       "title": "Rinse the tank",
+       "text": "Use the built-in tank flush, if your RV has one, following its manual. On some gray tanks, sending clean water through the drain helps rinse residue.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      },
+      {
+       "title": "Check the monitor power",
+       "text": "Charge low house batteries and check that every monitor panel button responds. Compare readings again later.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Use a sensor cleaner",
+       "text": "If your manual allows it, use a cleaner made for RV tank sensors and follow the label.",
+       "cost": "Under $20",
+       "tools": "RV tank sensor cleaner",
+       "safety": "Wear disposable gloves and eye protection. Do not loosen a sewer hose or tank cap while a valve is open. Use a proper dump station."
+      },
+      {
+       "title": "Adjust everyday use",
+       "text": "Use enough water when flushing and only RV-safe or septic-safe toilet paper. This helps keep residue from building up.",
+       "cost": "Under $20",
+       "tools": "None",
+       "safety": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fridge",
+   "name": "Absorption fridge",
+   "icon": "🧊",
+   "intro": "Propane and electric absorption refrigerators.",
+   "chassis": false,
+   "symptoms": [
+    {
+     "id": "warm",
+     "name": "Fridge isn't cold on any mode",
+     "pro": "Tell the shop the fridge brand and model, the inside temperature, how long it has been running, and whether you saw soot, oil stains or smelled ammonia.",
+     "checks": [
+      {
+       "title": "Look and smell for warning signs",
+       "text": "If you smell ammonia or see yellow residue or heavy soot at the outside rear vent, turn the fridge off and leave it off. Otherwise, check that the fridge is switched on.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again. If a carbon monoxide alarm sounds, or anyone has a headache, dizziness or nausea, leave the RV right away and call 911 from outside. Keep vents and outside exhaust openings clear. Ammonia odor or yellow residue can mean a cooling-unit leak."
+      },
+      {
+       "title": "Level the RV",
+       "text": "Park level within the limits in the fridge manual. Absorption fridges cool poorly and can be damaged when left unlevel while running.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Give it time and reduce loading",
+       "text": "Set the control to the normal recommended setting. Avoid opening the door often, and leave space between food and the cooling fins. A warm fridge can take several hours to cool.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Check airflow and door seals",
+       "text": "Look at the outside vents for leaves or nests without removing interior panels. Close the door on a strip of paper; if it slides out very easily, the gasket may be weak.",
+       "cost": "$0",
+       "tools": "Strip of paper",
+       "safety": "If a carbon monoxide alarm sounds, or anyone has a headache, dizziness or nausea, leave the RV right away and call 911 from outside. Keep vents and outside exhaust openings clear."
+      },
+      {
+       "title": "Clean or replace the door gasket",
+       "text": "Wipe the gasket and sealing surface clean. If the gasket is torn, replace it with the model-specific part if your manual supports doing so.",
+       "cost": "$20–$100",
+       "tools": "Compatible door gasket",
+       "safety": ""
+      },
+      {
+       "title": "Install a fridge circulation fan",
+       "text": "A small battery-powered RV fridge fan can help even out temperatures inside if the fridge cools unevenly but still works.",
+       "cost": "$20–$100",
+       "tools": "RV fridge fan",
+       "safety": ""
+      }
+     ]
+    },
+    {
+     "id": "gas",
+     "name": "Fridge works on electric, not propane",
+     "pro": "Tell the shop that electric cooling works but propane cooling doesn't, and include any error code shown on the fridge.",
+     "checks": [
+      {
+       "title": "Check fridge mode and propane",
+       "text": "Set the fridge to propane or automatic mode as the manual describes. Confirm the propane tank is open and not empty.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      },
+      {
+       "title": "Check other propane appliances",
+       "text": "If it is safe, check whether the stove lights normally, then turn the stove off. This helps separate a supply problem from a fridge problem.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      },
+      {
+       "title": "Restart once after a refill",
+       "text": "After a tank change, air can be in the line. Turn the fridge off, wait as directed by the manual, and try once more.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again. If a carbon monoxide alarm sounds, or anyone has a headache, dizziness or nausea, leave the RV right away and call 911 from outside. Keep vents and outside exhaust openings clear."
+      },
+      {
+       "title": "Look at the outside vent",
+       "text": "From outside, check for debris blocking the fridge's lower and upper vents. Clear loose debris by hand.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If a carbon monoxide alarm sounds, or anyone has a headache, dizziness or nausea, leave the RV right away and call 911 from outside. Keep vents and outside exhaust openings clear."
+      },
+      {
+       "title": "Refill a low propane tank",
+       "text": "If the tank is low, refill it. Leave the burner and igniter to a qualified technician.",
+       "cost": "$20–$100",
+       "tools": "None",
+       "safety": "If you smell rotten eggs or the propane detector sounds, leave the RV with everyone now. Do not light flames or switch anything on or off. Close the propane tank valve only if you can reach it safely. Call 911 from outside, then have a propane technician check the RV before using it again."
+      }
+     ]
+    },
+    {
+     "id": "electric",
+     "name": "Fridge works on propane, not electric",
+     "pro": "Tell the shop that propane cooling works but electric cooling doesn't, and whether the RV is on shore power or driving when it fails.",
+     "checks": [
+      {
+       "title": "Check the fridge mode",
+       "text": "Make sure the control is set to electric or automatic. On some rigs, 12V cooling mode on the road depends on the engine running.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Confirm the power source",
+       "text": "Check that shore power is on by trying a small device in an outlet. If driving, follow the manual for testing the travel power mode.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      },
+      {
+       "title": "Charge low house batteries",
+       "text": "The fridge controls need 12V even when the fridge cools on another source. Charge low batteries and retry.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Check the breaker and 12V fuse",
+       "text": "Reset the fridge breaker once if it tripped. Check any user-accessible 12V fridge fuse named in the manual.",
+       "cost": "Under $20",
+       "tools": "Matching fuse, fuse puller",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop. Use only a fuse of the same type and rating listed by the maker. If the new fuse blows, or the breaker trips again, stop and call a pro."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "name": "Roof and leaks",
+   "icon": "🏠",
+   "intro": "Finding water intrusion and preventing further damage.",
+   "chassis": false,
+   "symptoms": [
+    {
+     "id": "rain",
+     "name": "Water inside during or after rain",
+     "pro": "Take photos for the shop and tell them where and when water appears, which direction the rain or wind came from, and any repairs already made. Include the roof material if you know it.",
+     "checks": [
+      {
+       "title": "Catch water and protect belongings",
+       "text": "Put a bucket under drips and move belongings away. Take photos of the wet area. Keep people away from bulging ceilings.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If water is near outlets or wiring, keep away and disconnect power only if it is safe to do so. Stay on the ground unless your manual says the roof is walkable and you can get up and down safely. Never climb onto a wet, icy or windy roof."
+      },
+      {
+       "title": "Rule out condensation",
+       "text": "Check whether the moisture is spread across windows and cold corners or comes from one drip point. Ventilate when the weather allows and compare after the next rain.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Inspect seals from the ground or a safe ladder",
+       "text": "Wait until it is dry and calm. Look at roof edges, windows, doors, vents and marker lights above the stain. Water can travel before it drips.",
+       "cost": "$0",
+       "tools": "Flashlight",
+       "safety": "Stay on the ground unless your manual says the roof is walkable and you can get up and down safely. Never climb onto a wet, icy or windy roof."
+      },
+      {
+       "title": "Clean clogged gutters",
+       "text": "Remove leaves from accessible rain gutters and window edges where water pools.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Stay on the ground unless your manual says the roof is walkable and you can get up and down safely. Never climb onto a wet, icy or windy roof."
+      },
+      {
+       "title": "Apply a temporary compatible patch",
+       "text": "For a small, reachable split, clean and dry the area and apply emergency RV tape that is compatible with your roof material. Treat this as temporary.",
+       "cost": "Under $20",
+       "tools": "RV repair tape",
+       "safety": "Stay on the ground unless your manual says the roof is walkable and you can get up and down safely. Never climb onto a wet, icy or windy roof."
+      },
+      {
+       "title": "Reseal a small damaged seam",
+       "text": "If you can safely reach the seam, prepare it as your roof maker directs and apply sealant made for that roof. Old sealant may need a specific remover.",
+       "cost": "$20–$100",
+       "tools": "Compatible RV sealant, cleaning supplies",
+       "safety": "Stay on the ground unless your manual says the roof is walkable and you can get up and down safely. Never climb onto a wet, icy or windy roof."
+      }
+     ]
+    },
+    {
+     "id": "hose",
+     "name": "Leak while connected to city water",
+     "pro": "Tell the shop whether the leak stops when city water or the pump is off, and where you first noticed moisture.",
+     "checks": [
+      {
+       "title": "Stop the water supply",
+       "text": "Close the campground spigot and turn off the water pump. Dry the area so you can see where fresh water appears.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If water is near outlets or wiring, keep away and disconnect power only if it is safe to do so."
+      },
+      {
+       "title": "Check hose connections",
+       "text": "Look at the city-water inlet, hose ends and regulator. Reconnect them gently and check for a missing or flattened washer.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Find which fixture leaks",
+       "text": "Reconnect briefly and watch under sinks and around the toilet, water heater and pump. Shut the water off again as soon as you find the leak.",
+       "cost": "$0",
+       "tools": "Flashlight, paper towels",
+       "safety": "If water is near outlets or wiring, keep away and disconnect power only if it is safe to do so."
+      },
+      {
+       "title": "Replace hose washers",
+       "text": "Replace worn washers at the water hose connections.",
+       "cost": "Under $20",
+       "tools": "Hose washers",
+       "safety": ""
+      },
+      {
+       "title": "Add or replace a pressure regulator",
+       "text": "Use a pressure regulator within your RV's rated pressure to reduce strain on fittings.",
+       "cost": "$20–$100",
+       "tools": "Pressure regulator",
+       "safety": ""
+      },
+      {
+       "title": "Replace a damaged fitting",
+       "text": "Replace only an accessible fitting with a drinking-water-rated part. Recheck for leaks under pressure.",
+       "cost": "$20–$100",
+       "tools": "Pliers, matching fitting",
+       "safety": "If water is near outlets or wiring, keep away and disconnect power only if it is safe to do so."
+      }
+     ]
+    },
+    {
+     "id": "stain",
+     "name": "Musty smell or soft wall after a leak",
+     "pro": "Tell the shop how large the stain or soft area is, how long you've noticed it, and whether it grows after rain. Photos with a ruler help.",
+     "checks": [
+      {
+       "title": "Stop active water entry",
+       "text": "Keep the affected area dry and protect it from more rain if you can do so safely.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If water is near outlets or wiring, keep away and disconnect power only if it is safe to do so. Stay on the ground unless your manual says the roof is walkable and you can get up and down safely. Never climb onto a wet, icy or windy roof."
+      },
+      {
+       "title": "Dry the area",
+       "text": "Remove wet belongings and ventilate the RV. Use fans to move air if the area is safe and dry electrically.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "If water is near outlets or wiring, keep away and disconnect power only if it is safe to do so."
+      },
+      {
+       "title": "Look for hidden moisture",
+       "text": "Empty nearby cabinets and check the backs and bottoms of walls with a flashlight. Note any spreading stains.",
+       "cost": "$0",
+       "tools": "Flashlight",
+       "safety": ""
+      },
+      {
+       "title": "Reduce humidity",
+       "text": "Run roof vents or use moisture absorbers to keep humidity down after the leak is fixed. This won't fix an active leak.",
+       "cost": "Under $20",
+       "tools": "Moisture absorber",
+       "safety": ""
+      },
+      {
+       "title": "Use a dehumidifier",
+       "text": "If the RV is on shore power, run a dehumidifier to help dry a damp space.",
+       "cost": "$20–$100",
+       "tools": "Dehumidifier",
+       "safety": "120V can kill or start a fire. Use only the normal external switches and breakers. Do not remove panels, open outlets or touch 120V wiring unless you are a qualified technician. If anything is wet, hot, scorched or sparking, unplug shore power only if you can do so safely and stop."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chassis",
+   "name": "Chassis: engine and tires",
+   "icon": "🚐",
+   "intro": "Starting problems and tire trouble on motorhomes and tow vehicles.",
+   "chassis": true,
+   "symptoms": [
+    {
+     "id": "nostart",
+     "name": "Engine won't start",
+     "pro": "Tell the shop whether you hear nothing, a click, or normal cranking; list any dashboard lights or codes; and say whether jump-starting helped.",
+     "checks": [
+      {
+       "title": "Check gear and parking brake",
+       "text": "Set the parking brake. Put an automatic in Park and try starting with your foot on the brake, or press the clutch fully on a manual. Try Neutral if the manual allows it.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Park on firm, level ground, set the parking brake and chock the wheels. Stay well away from traffic."
+      },
+      {
+       "title": "Turn off accessories",
+       "text": "Switch off headlights and other accessories. Look at the dashboard when you turn the key and note any lights or messages.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Do not run the engine in an enclosed space."
+      },
+      {
+       "title": "Look at the starter battery",
+       "text": "Check for visibly loose or corroded chassis-battery connections. Disconnect and clean them according to the vehicle manual if needed.",
+       "cost": "Under $20",
+       "tools": "Wrench, terminal brush, gloves",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Try a jump start or jump pack",
+       "text": "If the battery appears drained, jump-start using the connection points and order in your owner's manual. Don't jump a frozen, swollen or leaking battery.",
+       "cost": "$20–$100",
+       "tools": "Jump pack or jumper cables",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Test the starter battery",
+       "text": "Have the battery and charging system tested after the engine runs, or call for a mobile test. Replace the battery if it fails.",
+       "cost": "$20–$100",
+       "tools": "None",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      }
+     ]
+    },
+    {
+     "id": "crank",
+     "name": "Engine cranks but won't start",
+     "pro": "Tell the shop how long the engine cranks, the fuel level, when it was last fueled, and whether it happens when the engine is hot, cold or both.",
+     "checks": [
+      {
+       "title": "Check fuel and dashboard warnings",
+       "text": "Confirm there is enough fuel. If you may have used the wrong fuel, don't keep cranking; call for help. Note any warning lights.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Park on firm, level ground, set the parking brake and chock the wheels. Stay well away from traffic."
+      },
+      {
+       "title": "Pause between starting attempts",
+       "text": "Wait before trying again so the starter can cool. Follow the starting instructions in your owner's manual, including any steps for an older carbureted engine.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Run the engine only outdoors."
+      },
+      {
+       "title": "Check battery strength",
+       "text": "Slow cranking can still come from a weak battery. Measure the chassis battery or ask for a test.",
+       "cost": "$0",
+       "tools": "Multimeter",
+       "safety": "Take off rings and watches before working near a battery. Keep flames and sparks away, and wear eye protection. If a battery is swollen, leaking or hot, stop and call a pro."
+      },
+      {
+       "title": "Read diagnostic codes",
+       "text": "If your RV has a diagnostic port, read trouble codes with a compatible scanner and write them down. Older RVs may need a different method listed in the manual.",
+       "cost": "$20–$100",
+       "tools": "Compatible OBD scanner",
+       "safety": ""
+      }
+     ]
+    },
+    {
+     "id": "flat",
+     "name": "Flat tire or tire losing air",
+     "pro": "Tell the tire shop or roadside service which tire is affected, the tire size on the sidewall, whether you have a usable spare, and the pressure you measured.",
+     "checks": [
+      {
+       "title": "Get to a safe place",
+       "text": "If you're driving, slow down gradually and pull completely off the road if possible. Turn on hazard lights and keep everyone away from traffic.",
+       "cost": "$0",
+       "tools": "None",
+       "safety": "Park on firm, level ground, set the parking brake and chock the wheels. Stay well away from traffic. Do not drive on a flat, bulging or badly damaged tire. Never get under a rig supported only by a jack."
+      },
+      {
+       "title": "Look at the tire",
+       "text": "Check for a nail, cut, bulge or sidewall damage. Don't remove a nail while away from a tire shop; leave that to a professional.",
+       "cost": "$0",
+       "tools": "Flashlight",
+       "safety": "Do not drive on a flat, bulging or badly damaged tire. Never get under a rig supported only by a jack."
+      },
+      {
+       "title": "Check and restore pressure",
+       "text": "Measure cold pressure. Inflate to the pressure on the RV's tire placard or the value specified by the maker. If the tire loses air again, don't drive on it.",
+       "cost": "Under $20",
+       "tools": "Tire pressure gauge",
+       "safety": "Do not drive on a flat, bulging or badly damaged tire. Never get under a rig supported only by a jack."
+      },
+      {
+       "title": "Replace a leaking valve cap or stem",
+       "text": "If only the valve area leaks, a tire shop can replace the stem. Install valve caps after checking pressure.",
+       "cost": "Under $20",
+       "tools": "Valve caps",
+       "safety": ""
+      },
+      {
+       "title": "Use the spare or call roadside",
+       "text": "If you have a safe, level place, the correct jack and experience lifting a heavy RV, follow the manual to fit the spare. Otherwise call roadside assistance for heavy-duty help.",
+       "cost": "$20–$100",
+       "tools": "Jack, lug wrench, wheel chocks",
+       "safety": "Park on firm, level ground, set the parking brake and chock the wheels. Stay well away from traffic. Do not drive on a flat, bulging or badly damaged tire. Never get under a rig supported only by a jack."
+      },
+      {
+       "title": "Replace a damaged tire",
+       "text": "Replace a tire with sidewall damage, a bulge or an unrepairable puncture with one matching the required size and load rating.",
+       "cost": "$100–$300",
+       "tools": "None",
+       "safety": "Do not drive on a flat, bulging or badly damaged tire. Never get under a rig supported only by a jack."
+      }
+     ]
+    },
+    {
+     "id": "wear",
+     "name": "Tires look worn, uneven or old",
+     "pro": "Tell the shop the tire sizes, the date codes on the sidewalls, tread condition and which tires wear unevenly.",
+     "checks": [
+      {
+       "title": "Check cold tire pressures",
+       "text": "Measure every tire, including the spare, before driving. Adjust to the pressure specified for your RV and load.",
+       "cost": "$0",
+       "tools": "Tire pressure gauge",
+       "safety": ""
+      },
+      {
+       "title": "Read the tire date code",
+       "text": "Find the DOT code on the sidewall. On newer tires, the last four digits show the week and year of manufacture. Follow the tire maker's guidance on age.",
+       "cost": "$0",
+       "tools": "Flashlight",
+       "safety": ""
+      },
+      {
+       "title": "Check tread and sidewalls",
+       "text": "Look for wear bars, cracks, cuts or bulges. If any tire has a bulge or exposed cords, don't drive on it.",
+       "cost": "$0",
+       "tools": "Tread depth gauge",
+       "safety": "Do not drive on a flat, bulging or badly damaged tire. Never get under a rig supported only by a jack."
+      },
+      {
+       "title": "Rotate or rebalance tires",
+       "text": "Follow your RV manual for rotation and balancing. Ask the shop to check alignment if wear is uneven.",
+       "cost": "$20–$100",
+       "tools": "None",
+       "safety": ""
+      },
+      {
+       "title": "Replace worn or aged tires",
+       "text": "Replace tires that are worn out, cracked or beyond the tire maker's age guidance with correctly rated tires.",
+       "cost": "$100–$300",
+       "tools": "None",
+       "safety": "Do not drive on a flat, bulging or badly damaged tire. Never get under a rig supported only by a jack."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

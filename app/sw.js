@@ -48,7 +48,7 @@ const SHARE_TARGET_CACHE = "rig-log-share-target";
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE && k !== SHARE_TARGET_CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE && k !== SHARE_TARGET_CACHE && !k.startsWith("riglog-guides-")).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });

@@ -782,3 +782,40 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
   .newsletter-card { grid-template-columns: 1fr auto; gap: 36px; padding: 36px 36px; }
   .newsletter-actions { align-items: stretch; text-align: center; }
 }
+
+
+/* Keep the expanded site navigation usable on smaller screens. */
+@media (min-width: 761px) and (max-width: 1099px) {
+  .site-header .header-nav { gap: 10px; }
+  .site-header .header-link { font-size: .88rem; }
+}
+@media (max-width: 760px) {
+  .site-header .bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding: 8px 14px;
+  }
+  .site-header .header-nav { display: contents; }
+  .site-header .brand { order: 0; }
+  .site-header .header-cta { order: 1; justify-self: auto; padding: 7px 12px; }
+  .site-header .bar::after {
+    content: "";
+    order: 2;
+    flex: 0 0 100%;
+    height: 0;
+  }
+  .site-header .header-link, .site-header .header-link.nav-tools {
+    order: 3;
+    display: block;
+    flex: 1 0 auto;
+    text-align: center;
+    font-size: .88rem;
+    padding: 3px 0;
+  }
+}
+@media (max-width: 350px) {
+  .site-header .bar { padding-left: 10px; padding-right: 10px; column-gap: 4px; }
+  .site-header .header-link, .site-header .header-link.nav-tools { font-size: .78rem; }
+}
