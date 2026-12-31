@@ -637,6 +637,7 @@ button { font: inherit; color: inherit; cursor: pointer; background: none; borde
 }
 .tryit-head h2 { font-size: clamp(1.35rem, 2.8vw, 1.8rem); line-height: 1.25; margin-bottom: 8px; }
 .tryit-head p { color: var(--ink-soft); max-width: 44em; }
+.tryit-head p.kicker, .notice-copy p.notice-kicker { color: #fff; }
 .kicker {
   display: inline-block;
   background: var(--green-900);
