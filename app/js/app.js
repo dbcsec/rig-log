@@ -9,7 +9,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.31"; // keep in step with CACHE in sw.js (rig-log-v40)
+  const APP_VERSION = "1.2.32"; // keep in step with CACHE in sw.js (rig-log-v41)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -470,6 +470,9 @@
     return t === "pro" ? "Fleet" : t === "solo" ? "Pro or Fleet" : "Solo or Pro";
   }
   function fleetOn() { return !!limits().team; }
+  // Google Play build (TWA started with ?src=play): free-only, no purchase, upgrade or pricing UI.
+  // Set by js/play-mode.js. Always false on the website.
+  function playMode() { return window.RIG_PLAY === true; }
   function tierRank(t) {
     const x = String(t || "free").toLowerCase();
     if (x === "fleet") return 3;
@@ -480,6 +483,13 @@
   // Home / More / Settings upsells: Free and Solo see Upgrade, Pro sees Fleet upsell, Fleet sees none.
   function upgradeCta(kind) {
     const t = currentTier();
+    if (playMode()) {
+      // Play build: no upgrade buttons. Settings and More keep a plain "License" entry so an
+      // existing license holder can still enter a key (the key screen shows no purchase options).
+      if (kind === "settings") return `<button class="btn small secondary" data-nav="#/upgrade" data-play-keep="1">License key</button>`;
+      if (kind === "more" && t !== "fleet") return ["#/upgrade", "License", "Enter a license key", "keep"];
+      return "";
+    }
     if (t === "fleet") return "";
     if (kind === "home") {
       const label = t === "pro" ? "Upgrade to Fleet" : "Upgrade";
@@ -1097,7 +1107,7 @@
 
   function headerTitle(kind, rt) {
     if (kind === "equipment-detail") return eqName(rt.param) || "Equipment";
-    if (kind === "upgrade" && currentTier() === "fleet") return "License";
+    if (kind === "upgrade" && (currentTier() === "fleet" || playMode())) return "License";
     return TITLES[kind] || "Rig Log";
   }
 
@@ -1289,7 +1299,9 @@
     const hide = where === "home" ? `<button class="btn small ghost" data-action="ob-skip-asset" aria-label="Hide this suggestion">Not now</button>` : "";
     const picks = NUDGE_PICKS.map((p) => `<button type="button" class="nudge-pick" data-action="ob-add-asset" data-category="${esc(p.category)}" data-name="${esc(p.name)}" aria-label="Add ${esc(p.name)}">
         <span class="nudge-name">${esc(p.name)}</span><span class="nudge-sub">${esc(p.sub)}</span></button>`).join("");
-    const capNote = atCap
+    const capNote = atCap && playMode()
+      ? `<p class="help nudge-note">${esc(lim.label)} covers ${plural(lim.assets, "asset")}.</p>`
+      : atCap
       ? `<p class="help nudge-note">${esc(lim.label)} covers ${plural(lim.assets, "asset")}. ${esc(morePlansLabel())} adds more${tw.trial ? ", with a " + esc(tw.trial) + " free trial" : ""}${tw.refund ? " and a " + esc(tw.refund) + " money-back guarantee" : ""}.</p>`
       : "";
     return `<div class="card nudge-card" data-nudge="${esc(where)}">
@@ -1526,7 +1538,7 @@
   }
   function trialBanner() {
     const t = trialNotice();
-    if (!t) return "";
+    if (!t || playMode()) return "";
     const refund = refundPhrase(CONFIG.refundDays);
     const plan = License.limits(t.tier).label;
     // Cancelling a Gumroad membership ends the plan in Rig Log right away (the next license check sees the cancellation).
@@ -1575,9 +1587,9 @@
     if (info.status === "grace") {
       licBanner = `<div class="banner">You are offline. Your ${esc(lim.label)} plan stays active during a short grace period. We will re-check the license when you are back online.</div>`;
     } else if (info.status === "expired") {
-      licBanner = `<div class="banner danger">License could not be re-checked in time. Limits are back to Free until you go online or activate a key again. <button class="btn small ghost" data-nav="#/upgrade">Upgrade</button></div>`;
+      licBanner = `<div class="banner danger">License could not be re-checked in time. Limits are back to Free until you go online or activate a key again. ${playMode() ? "" : `<button class="btn small ghost" data-nav="#/upgrade">Upgrade</button>`}</div>`;
     } else if (info.status === "revoked") {
-      licBanner = `<div class="banner danger">This license is no longer active. <button class="btn small ghost" data-nav="#/upgrade">See plans</button></div>`;
+      licBanner = `<div class="banner danger">This license is no longer active.${playMode() ? "" : ` <button class="btn small ghost" data-nav="#/upgrade">See plans</button>`}</div>`;
     }
 
     const statGrid = `<div class="stat-grid">
@@ -1728,7 +1740,7 @@
         ${equipmentQrLabel(e)}
         <button class="btn small secondary" data-action="download-qr" data-id="${e.id}">Download PNG</button></div></div>`;
     } else {
-      html += `<div class="card locked"><h2>QR code</h2><p class="locked-note">QR codes are a Fleet feature. <button class="btn small" data-nav="#/upgrade">Upgrade to Fleet</button></p></div>`;
+      html += `<div class="card locked"><h2>QR code</h2><p class="locked-note">QR codes are a Fleet feature.${playMode() ? "" : ` <button class="btn small" data-nav="#/upgrade">Upgrade to Fleet</button>`}</p></div>`;
     }
     html += `<div class="card"><h2>Reminders</h2>`;
     if (!rems.length) html += '<p class="muted small">None active.</p>';
@@ -2288,7 +2300,7 @@
     if (!fleetOn()) {
       return `<div class="card locked"><h2>Reports</h2>
         <p class="locked-note">PDF and Excel reports are a Fleet feature. You can still export a JSON backup and a services CSV from Settings on any plan.</p>
-        <button class="btn" data-nav="#/upgrade">Upgrade to Fleet</button></div>`;
+        ${playMode() ? "" : `<button class="btn" data-nav="#/upgrade">Upgrade to Fleet</button>`}</div>`;
     }
     const opts = '<option value="">All equipment</option>' + state.equipment.map((e) => `<option value="${e.id}">${esc(e.name)}</option>`).join("");
     const defaultId = "";
@@ -2316,7 +2328,7 @@
         : "To keep one log on two phones, " + syncName("pro") + " needs a Pro plan. Fleet includes " + syncName("fleet") + " for up to four phones.";
       return `<div class="card locked"><h2>Team</h2>
         <p class="locked-note">Assigning work to up to 4 named people is a Fleet feature. Names stay on each device. ${syncNote}</p>
-        <button class="btn" data-nav="#/upgrade">Upgrade to Fleet</button></div>`;
+        ${playMode() ? "" : `<button class="btn" data-nav="#/upgrade">Upgrade to Fleet</button>`}</div>`;
     }
     const team = state.settings.team || [];
     let html = `<p class="lede">Up to 4 names you can assign to tasks and services. Names stay on each device.</p>
@@ -2344,6 +2356,14 @@
     }
     function planCard(key) {
       const t = c.tiers[key];
+      if (playMode()) {
+        // Play build: feature list only, no prices, trials or checkout buttons.
+        const pf = (t.features || []).map((f) => `<li>${esc(/sync/i.test(f) ? syncFeature(key) : f)}</li>`).join("");
+        return `<div class="plan ${current === key ? "current" : ""}">
+        <h3>${esc(t.label)} ${current === key ? '<span class="badge ok">Current</span>' : ""}</h3>
+        <ul>${pf}</ul>
+      </div>`;
+      }
       const isCur = current === key;
       const featured = key === "pro";
       const budget = key === "solo";
@@ -2416,24 +2436,26 @@
         ${buys}
       </div>`;
     }
-    let status = `<p class="lede">You are on <strong>${esc(limits().label)}</strong>. Paste a Gumroad license key or an offline unlock code below.</p>`;
+    let status = playMode()
+      ? `<p class="lede">You are on <strong>${esc(limits().label)}</strong>. If you already have a license key or unlock code, enter it below.</p>`
+      : `<p class="lede">You are on <strong>${esc(limits().label)}</strong>. Paste a Gumroad license key or an offline unlock code below.</p>`;
     if (info.status === "grace") status += `<div class="banner">Offline grace period is in effect. We will re-check your Gumroad license when you are online.</div>`;
-    if (info.status === "expired" || info.status === "revoked") status += `<div class="banner danger">Your paid license is not active right now. Enter the key again after you are online, or buy a plan.</div>`;
+    if (info.status === "expired" || info.status === "revoked") status += `<div class="banner danger">Your paid license is not active right now. Enter the key again after you are online${playMode() ? "" : ", or buy a plan"}.</div>`;
     const lic = state.settings.license || {};
     if (lic.source === "gumroad" && lic.key) status += `<p class="small muted">Gumroad key ending in ${esc(String(lic.key).slice(-4))} · last checked ${lic.lastOnlineCheck ? prettyDate(todayStr(new Date(lic.lastOnlineCheck))) : "—"}</p>`;
     if (lic.source === "offline") status += `<p class="small muted">Unlocked with an offline code (${esc(lic.tier)}).</p>`;
     return status + `<div class="plan-grid">${planCard("free")}${planCard("solo")}${planCard("pro")}${planCard("fleet")}</div>
-      <p class="plan-foot">Free stays free forever, so try logging there as long as you like.</p>
+      ${playMode() ? "" : `<p class="plan-foot">Free stays free forever, so try logging there as long as you like.</p>`}
       <div class="card" style="margin-top:12px">
         <h2>Activate a key</h2>
         <form data-form="redeem">
-          <label class="field">Gumroad license key or offline unlock code
+          <label class="field">${playMode() ? "License key or unlock code" : "Gumroad license key or offline unlock code"}
             <input name="code" required autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX or RIG-PRO-…">
           </label>
           <p class="form-error" id="redeem-error" role="alert" hidden></p>
           <button class="btn block" type="submit">Activate</button>
         </form>
-        <p class="help" style="margin-top:8px">Gumroad keys and unlock codes are checked online (Gumroad uses are not incremented). You can clear a license in Settings.</p>
+        <p class="help" style="margin-top:8px">${playMode() ? "Keys and unlock codes are checked online." : "Gumroad keys and unlock codes are checked online (Gumroad uses are not incremented)."} You can clear a license in Settings.</p>
       </div>`;
   }
 
@@ -2492,7 +2514,7 @@
         <span class="app-version muted small" aria-label="Rig Log version ${esc(APP_VERSION)}">V ${esc(APP_VERSION)}</span>
       </div>
     </div>
-    <div class="card saashub-card"><a href='https://www.saashub.com/rig-log?utm_source=badge&utm_campaign=badge&utm_content=rig-log&badge_variant=color&badge_kind=approved' target='_blank' rel='noopener noreferrer'><img src="https://cdn-b.saashub.com/img/badges/approved-color.png?v=1" alt="Rig Log badge" style="max-width: 150px;"/></a></div>`;
+    ${playMode() ? "" : `<div class="card saashub-card"><a href='https://www.saashub.com/rig-log?utm_source=badge&utm_campaign=badge&utm_content=rig-log&badge_variant=color&badge_kind=approved' target='_blank' rel='noopener noreferrer'><img src="https://cdn-b.saashub.com/img/badges/approved-color.png?v=1" alt="Rig Log badge" style="max-width: 150px;"/></a></div>`}`;
   }
 
   /* ---------------- version and updates ---------------- */
@@ -2927,7 +2949,7 @@
       </div>
       <div class="btn-row" style="margin-top:0">
         <button type="button" class="btn secondary" data-action="chk-close-upgrade">Not now</button>
-        <button type="button" class="btn" data-action="chk-go-upgrade">See Solo &amp; Pro</button>
+        ${playMode() ? "" : `<button type="button" class="btn" data-action="chk-go-upgrade">See Solo &amp; Pro</button>`}
       </div>
     </div>`;
     ov.addEventListener("click", (e) => {
@@ -2950,11 +2972,11 @@
     ];
     const moreUpgrade = upgradeCta("more");
     if (moreUpgrade) items.push(moreUpgrade);
-    else items.push(["#/upgrade", "License", "Fleet plan"]);
+    else if (!playMode() || currentTier() === "fleet") items.push(["#/upgrade", "License", "Fleet plan", "keep"]);
     items.push(["#/settings", "Settings", "Backup, theme, notifications"]);
     let html = installCard("more") + '<div class="card menu">';
     items.forEach((it, i) => {
-      html += `<a class="menu-item" href="${it[0]}" style="${i === 0 ? "border-top:0" : ""}"><span class="ico">${ICON.more}</span><span class="grow"><span class="name">${esc(it[1])}</span><div class="meta">${esc(it[2])}</div></span></a>`;
+      html += `<a class="menu-item" href="${it[0]}"${it[3] === "keep" ? ` data-play-keep="1"` : ""} style="${i === 0 ? "border-top:0" : ""}"><span class="ico">${ICON.more}</span><span class="grow"><span class="name">${esc(it[1])}</span><div class="meta">${esc(it[2])}</div></span></a>`;
     });
     html += "</div>";
     return html + `<p class="app-version more-version muted small" aria-label="Rig Log version ${esc(APP_VERSION)}">V ${esc(APP_VERSION)}</p>`;
@@ -4250,6 +4272,7 @@
         go("#/");
         break;
       case "buy": {
+        if (playMode()) break; // no checkout in the Play build
         const tier = btn.getAttribute("data-tier");
         const plan = btn.getAttribute("data-plan");
         if (window.RigStats) window.RigStats.track("buy_" + tier);

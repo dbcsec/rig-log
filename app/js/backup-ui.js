@@ -104,7 +104,7 @@
     if (!info.on) {
       if (!allowed()) {
         h += `<p class="small muted">Solo, Pro and Fleet keep an encrypted copy of your log in the cloud, updated automatically, so a lost or broken phone doesn't cost you your records.</p>
-          <div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div>`;
+          ${(typeof window !== "undefined" && window.RIG_PLAY === true) ? "" : '<div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div>'}`;
       } else {
         h += `<p class="small muted">Keep an encrypted copy of your log in the cloud, updated automatically. Only you can unlock it, with your recovery code.</p>
           <div class="btn-row"><button class="btn small" data-backup="on">Turn on backup</button></div>`;

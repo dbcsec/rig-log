@@ -82,7 +82,7 @@
     const n = maxDevices();
     if (!allowed()) return `<div class="card"><h2>${esc(label)} <span class="chip">Pro &amp; Fleet</span></h2>
       <p class="small muted">${esc(syncName("pro"))} keeps one log on two phones. Fleet includes ${esc(syncName("fleet"))} for up to four phones. Encrypted on your phones, so the server only ever sees scrambled data. Works offline.</p>
-      <div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div></div>`;
+      ${(typeof window !== "undefined" && window.RIG_PLAY === true) ? "" : '<div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div>'}</div>`;
     let h = `<div class="card"><h2>${esc(label)}</h2>`;
     if (!status.paired) {
       h += `<p class="small muted">Share one log between ${n === 2 ? "two phones" : "up to " + n + " phones"}. Your data is encrypted on this phone before it leaves. The key never goes to the server.</p>`;

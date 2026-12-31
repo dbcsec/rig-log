@@ -3,7 +3,7 @@
 (function (root) {
   root.RIG_CONFIG = {
     currency: "USD",
-    supportEmail: "support@getriglog.com",
+    supportEmail: "hello@getriglog.com",
     refundDays: 30,
     tiers: {
       free: {

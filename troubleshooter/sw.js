@@ -1,5 +1,5 @@
 /* Offline support for Rig Log's public troubleshooting and insurance pages. */
-const CACHE = "riglog-guides-v1";
+const CACHE = "riglog-guides-v2";
 const ASSETS = [
   "/troubleshooter/",
   "/troubleshooter/index.html",
@@ -13,7 +13,8 @@ const ASSETS = [
   "/assets/fonts/source-sans-3.woff",
   "/assets/icons/icon-192.png",
   "/assets/icons/favicon.png",
-  "/app/js/stats.js"
+  "/app/js/stats.js",
+  "/app/js/play-mode.js"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache =>
