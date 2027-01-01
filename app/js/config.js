@@ -79,6 +79,13 @@
     backup: { enabled: true, autoOn: true, tiers: ["solo", "pro", "fleet"] },
     // Unlock codes are verified by this server endpoint (signing secret lives only on the server).
     unlock: { url: "https://rig-log-unlock.dbcsec.workers.dev/verify" },
+    affiliate: {
+      enabled: true,
+      commissionPercent: 30,
+      signupUrl: "https://getriglog.gumroad.com/affiliates",
+      attributionDays: 30,
+      termsVersion: 1
+    },
     gumroad: {
       // Live check (Dec 2, 2026): this endpoint sends Access-Control-Allow-Origin: *
       // and can be called directly from the browser. If that ever changes, set

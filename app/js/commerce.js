@@ -50,10 +50,28 @@
     const fallback = checkoutUrl(tier, "monthly") ? "monthly" : "yearly";
     const url = checkoutUrl(tier, plan || fallback);
     if (!url) return { ok: false, status: "unconfigured" };
-    if (typeof window !== "undefined") {
-      window.open(url, "_blank", "noopener,noreferrer");
+    let openUrl = url;
+    const play = typeof window !== "undefined" && window.RIG_PLAY === true;
+    const affId = !play && typeof window !== "undefined" && window.RigShare && typeof window.RigShare.affiliateIdForCheckout === "function"
+      ? String(window.RigShare.affiliateIdForCheckout() || "")
+      : "";
+    if (affId && /^[0-9]{1,20}$/.test(affId)) {
+      try {
+        const parsed = new URL(url);
+        const host = parsed.hostname.toLowerCase();
+        const path = parsed.pathname.replace(/\/+$/, "");
+        const knownHost = host === "getriglog.gumroad.com" || host === "gumroad.com" || host === "www.gumroad.com";
+        const knownPath = path === "/l/yluamj" || path === "/l/jlbbsw" || path === "/l/upfqsv";
+        if (knownHost && knownPath) {
+          parsed.searchParams.set("affiliate_id", affId);
+          openUrl = parsed.toString();
+        }
+      } catch (e) { openUrl = url; }
     }
-    return { ok: true, status: "opened-checkout", url };
+    if (typeof window !== "undefined") {
+      window.open(openUrl, "_blank", "noopener,noreferrer");
+    }
+    return { ok: true, status: "opened-checkout", url: openUrl };
   }
 
   function purchaseBlocked(purchase) {

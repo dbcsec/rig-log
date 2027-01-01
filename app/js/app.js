@@ -9,7 +9,7 @@
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.32"; // keep in step with CACHE in sw.js (rig-log-v41)
+  const APP_VERSION = "1.2.33"; // keep in step with CACHE in sw.js (rig-log-v42)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -2514,7 +2514,25 @@
         <span class="app-version muted small" aria-label="Rig Log version ${esc(APP_VERSION)}">V ${esc(APP_VERSION)}</span>
       </div>
     </div>
+    ${shareSettingsCard()}
     ${playMode() ? "" : `<div class="card saashub-card"><a href='https://www.saashub.com/rig-log?utm_source=badge&utm_campaign=badge&utm_content=rig-log&badge_variant=color&badge_kind=approved' target='_blank' rel='noopener noreferrer'><img src="https://cdn-b.saashub.com/img/badges/approved-color.png?v=1" alt="Rig Log badge" style="max-width: 150px;"/></a></div>`}`;
+  }
+
+  function shareSettingsCard() {
+    const Share = window.RigShare;
+    if (!Share) return "";
+    const partnerBtn = Share.partnersEnabled()
+      ? (Share.hasPartnerLink()
+        ? `<button class="btn small secondary" data-action="share-manage-partner">Manage partner link</button>`
+        : `<button class="btn small secondary" data-action="share-become-partner">Become a partner</button>`)
+      : "";
+    return `<div class="card">
+      <h2>Share Rig Log</h2>
+      <div class="btn-row">
+        <button class="btn small" data-action="share-riglog">Share Rig Log</button>
+        ${partnerBtn}
+      </div>
+    </div>`;
   }
 
   /* ---------------- version and updates ---------------- */
@@ -2633,10 +2651,23 @@
   }
 
   function saveChecklist() {
-    try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistStore)); } catch (e) { /* ignore */ }
-    if (idb) {
-      idbSet(CHECKLIST_KEY, checklistStore).catch(() => {});
+    let lsOk = false;
+    try {
+      localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistStore));
+      lsOk = true;
+    } catch (e) { /* ignore */ }
+    if (lsOk) {
+      if (idb) idbSet(CHECKLIST_KEY, checklistStore).catch(() => {});
+      return Promise.resolve(true);
     }
+    if (!idb) return Promise.resolve(false);
+    return idbSet(CHECKLIST_KEY, checklistStore).then(() => true).catch(() => false);
+  }
+
+  function checklistSectionComplete(rigKey, section) {
+    const map = checklistCheckedMap(rigKey);
+    const items = checklistData().items.filter((it) => it.section === section);
+    return items.length > 0 && items.every((it) => !!map[it.id]);
   }
 
   function activeChecklistRigId() {
@@ -2886,12 +2917,14 @@
     const rigKey = activeChecklistRigId();
     const checkedMap = checklistCheckedMap(rigKey);
     const wasDone = !!checkedMap[itemId];
+    const item = checklistItemById(itemId);
+    const sectionWasIncomplete = !!(item && item.section && !checklistSectionComplete(rigKey, item.section));
     if (wasDone) {
       delete checkedMap[itemId];
     } else {
       checkedMap[itemId] = { at: Date.now(), date: todayStr() };
     }
-    saveChecklist();
+    const saved = saveChecklist();
 
     // Update row and section counter in-place for zero scroll jump
     const row = document.querySelector(`[data-chk-row="${CSS.escape(itemId)}"]`);
@@ -2919,6 +2952,11 @@
       }
     }
     updateChecklistSummaryDom(rigKey);
+    if (!wasDone && sectionWasIncomplete && item && checklistSectionComplete(rigKey, item.section)) {
+      Promise.resolve(saved).then((ok) => {
+        if (ok && window.RigShare) window.RigShare.afterWin("checklist");
+      });
+    }
   }
 
   function closePackUpgradeModal() {
@@ -3195,6 +3233,7 @@
     if (!(await commit(snap))) { await deleteFiles(written); return; }
     toast("Service logged.");
     go("#/services/" + s.id);
+    if (window.RigShare) window.RigShare.afterWin("service");
   }
 
   async function addReminderFromForm(form) {
@@ -3412,6 +3451,7 @@
     if (!(await commit(snap))) return;
     toast(isNew ? "Fill-up saved." : "Fill-up updated.");
     go("#/fuel");
+    if (isNew && window.RigShare) window.RigShare.afterWin("fuel");
   }
 
   async function redeemFromForm(form) {
@@ -4200,6 +4240,9 @@
         break;
       }
       case "share-partner": await shareWithPartner(); break;
+      case "share-riglog": if (window.RigShare) window.RigShare.openManualShare(); break;
+      case "share-become-partner":
+      case "share-manage-partner": if (window.RigShare) window.RigShare.openPartner(); break;
       case "import-partner": {
         const inp = document.getElementById("import-partner-file");
         if (inp) inp.click();
@@ -4590,8 +4633,10 @@
     }
     idb = await openDB();
     await load();
+    const hadShareData = state.equipment.length + state.services.length + state.reminders.length + state.tasks.length + state.fuel.length > 0;
     await loadChecklistAsync();
     applyTheme();
+    if (window.RigShare) window.RigShare.init({ toast, isBlocked: formIsDirty, hadData: hadShareData });
     if (window.RigStats) window.RigStats.countLaunch(isStandalone());
     try {
       if (window.RigSyncUI) await window.RigSyncUI.init({ getState: () => state, save, render, toast, tier: currentTier, QR, confirm: (m) => window.confirm(m),

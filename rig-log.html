@@ -945,6 +945,51 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
 .wn-date { font-weight: 500; color: var(--muted); font-size: 0.8rem; margin-left: 6px; }
 .wn-entry ul { padding-left: 20px; display: grid; gap: 6px; font-size: 0.93rem; line-height: 1.4; }
 
+.share-dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
+.share-dialog::backdrop { background: rgba(10, 20, 14, 0.5); }
+.share-dialog[open] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.share-sheet { width: 100%; }
+.share-actions { display: flex; flex-direction: column; gap: 8px; }
+.share-actions .btn { width: 100%; min-height: 44px; }
+.share-terms { padding-left: 20px; display: grid; gap: 8px; font-size: 0.93rem; line-height: 1.4; margin: 0 0 12px; }
+.share-agree { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-size: 0.93rem; }
+.share-agree input { width: 22px; height: 22px; margin-top: 2px; flex-shrink: 0; }
+.share-copy-fallback { margin-top: 12px; }
+.share-copy-text {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.share-saved-link { overflow-wrap: anywhere; font-weight: 650; }
+.share-dialog .field { margin-bottom: 8px; }
+.share-dialog .form-error { color: var(--danger); font-size: 0.88rem; margin-top: 8px; }
+@media (min-width: 720px) {
+  .share-dialog[open] { align-items: center; padding: 24px; }
+  .share-sheet {
+    max-width: 480px;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .share-sheet .wn-grip { display: none; }
+}
+
 
 /* ---------------- Offline 162-Point RV Inspection Checklist ---------------- */
 .chk-summary {
@@ -1411,13 +1456,13 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
   <div id="app"></div>
   <script>
 window.RIG_LOG_SINGLE = true;
-window.RIG_CHANGELOG = {"entries":[{"version":"1.2.31","date":"2026-12-20","bullets":["Added a free offline 162-point RV inspection checklist with tap-to-check progress saved on your phone.","Turn any checklist item into a Reminder with one tap, or load curated Reminder Packs on Solo and Pro."]},{"version":"1.2.30","date":"2026-12-14","bullets":["The app now anonymously counts HTML downloads, iPhone vs Android installs, and Android install offers."]},{"version":"1.2.29","date":"2026-12-07","bullets":["Updated the plan checkout links to the new Gumroad address, getriglog.gumroad.com."]},{"version":"1.2.28","date":"2026-12-07","bullets":["Added a Launched on Fazier badge to the website footer."]},{"version":"1.2.27","date":"2026-12-07","bullets":["Added anonymous visit and install counts (Cloudflare Web Analytics, no cookies), and updated the privacy page"]},{"version":"1.2.26","date":"2026-12-06","bullets":["Fleet's sync feature is now called Team sync, the same wording as on the website."]},{"version":"1.2.25","date":"2026-12-06","bullets":["The Solo plan card now lists exactly what Solo includes: up to 4 rigs, encrypted cloud backup, one-tap partner share, and no Phone Sync.","When you reach your plan's rig limit, the message now points to the plans that actually raise it."]},{"version":"1.2.24","date":"2026-12-06","bullets":["Questions or a problem? Email support@getriglog.com. You'll find the address in Settings and on the website."]},{"version":"1.2.23","date":"2026-12-06","bullets":["Link previews of Rig Log now show a proper title, description and picture when someone shares it."]},{"version":"1.2.22","date":"2026-12-06","bullets":["Rig Log now opens at getriglog.com/app. Your Home Screen icon, data and offline use carry over as before.","Old links, QR codes and shared files still find their way into the app."]},{"version":"1.2.21","date":"2026-12-05","bullets":["Fleet trials now get the same reminder two days before the trial renews.","The trial reminder now says plainly that cancelling in Gumroad ends your plan's access right away."]},{"version":"1.2.20","date":"2026-12-05","bullets":["Cloud backup for Solo, Pro and Fleet: your log is encrypted on your phone and backed up automatically. The server only ever stores scrambled data.","Got a new phone? Open Rig Log, go to Settings, Cloud backup, and paste your recovery code (or scan its QR code) to get everything back, photos included.","Save your recovery code when Rig Log asks. It's the only key to your backup."]},{"version":"1.2.19","date":"2026-12-05","bullets":["When a new version of Rig Log is ready, you'll see a banner with an Update button. Nothing reloads while you're typing.","After an update, a short What's new note tells you what changed.","Settings has a new Version and check for updates row.","Behind the scenes: your saved data now carries a version number so future updates can change it safely."]},{"version":"1.2.18","date":"2026-12-04","bullets":["Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.","A reminder in the app before a Solo or Pro free trial ends.","You can restart the setup guide any time from Settings."]},{"version":"1.2.17","date":"2026-12-03","bullets":["Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."]},{"version":"1.2.16","date":"2026-12-03","bullets":["Share and QR links now point to GetRigLog.com."]}]};
+window.RIG_CHANGELOG = {"entries":[{"version":"1.2.33","date":"2027-01-01","bullets":["After you log a service, finish a checklist section, or save a fill-up, Rig Log can ask if you want to share it with a fellow RV owner.","You can share a plain link, or become a partner and earn 30% when a friend buys a paid subscription through your Gumroad affiliate link."]},{"version":"1.2.31","date":"2026-12-20","bullets":["Added a free offline 162-point RV inspection checklist with tap-to-check progress saved on your phone.","Turn any checklist item into a Reminder with one tap, or load curated Reminder Packs on Solo and Pro."]},{"version":"1.2.30","date":"2026-12-14","bullets":["The app now anonymously counts HTML downloads, iPhone vs Android installs, and Android install offers."]},{"version":"1.2.29","date":"2026-12-07","bullets":["Updated the plan checkout links to the new Gumroad address, getriglog.gumroad.com."]},{"version":"1.2.28","date":"2026-12-07","bullets":["Added a Launched on Fazier badge to the website footer."]},{"version":"1.2.27","date":"2026-12-07","bullets":["Added anonymous visit and install counts (Cloudflare Web Analytics, no cookies), and updated the privacy page"]},{"version":"1.2.26","date":"2026-12-06","bullets":["Fleet's sync feature is now called Team sync, the same wording as on the website."]},{"version":"1.2.25","date":"2026-12-06","bullets":["The Solo plan card now lists exactly what Solo includes: up to 4 rigs, encrypted cloud backup, one-tap partner share, and no Phone Sync.","When you reach your plan's rig limit, the message now points to the plans that actually raise it."]},{"version":"1.2.24","date":"2026-12-06","bullets":["Questions or a problem? Email support@getriglog.com. You'll find the address in Settings and on the website."]},{"version":"1.2.23","date":"2026-12-06","bullets":["Link previews of Rig Log now show a proper title, description and picture when someone shares it."]},{"version":"1.2.22","date":"2026-12-06","bullets":["Rig Log now opens at getriglog.com/app. Your Home Screen icon, data and offline use carry over as before.","Old links, QR codes and shared files still find their way into the app."]},{"version":"1.2.21","date":"2026-12-05","bullets":["Fleet trials now get the same reminder two days before the trial renews.","The trial reminder now says plainly that cancelling in Gumroad ends your plan's access right away."]},{"version":"1.2.20","date":"2026-12-05","bullets":["Cloud backup for Solo, Pro and Fleet: your log is encrypted on your phone and backed up automatically. The server only ever stores scrambled data.","Got a new phone? Open Rig Log, go to Settings, Cloud backup, and paste your recovery code (or scan its QR code) to get everything back, photos included.","Save your recovery code when Rig Log asks. It's the only key to your backup."]},{"version":"1.2.19","date":"2026-12-05","bullets":["When a new version of Rig Log is ready, you'll see a banner with an Update button. Nothing reloads while you're typing.","After an update, a short What's new note tells you what changed.","Settings has a new Version and check for updates row.","Behind the scenes: your saved data now carries a version number so future updates can change it safely."]},{"version":"1.2.18","date":"2026-12-04","bullets":["Day-one setup guide: add recent fill-ups all at once so your MPG chart isn't blank, set a first reminder, and add a second rig, toad, or generator.","A reminder in the app before a Solo or Pro free trial ends.","You can restart the setup guide any time from Settings."]},{"version":"1.2.17","date":"2026-12-03","bullets":["Rig Log now lives at www.getriglog.com. Your logs stay on your phone and nothing needs to be moved."]},{"version":"1.2.16","date":"2026-12-03","bullets":["Share and QR links now point to GetRigLog.com."]}]};
 /* All sellable pricing, Gumroad IDs, and checkout URLs live here.
    Replace placeholder product IDs and URLs before listing on Gumroad. */
 (function (root) {
   root.RIG_CONFIG = {
     currency: "USD",
-    supportEmail: "support@getriglog.com",
+    supportEmail: "hello@getriglog.com",
     refundDays: 30,
     tiers: {
       free: {
@@ -1493,6 +1538,13 @@ window.RIG_CHANGELOG = {"entries":[{"version":"1.2.31","date":"2026-12-20","bull
     backup: { enabled: true, autoOn: true, tiers: ["solo", "pro", "fleet"] },
     // Unlock codes are verified by this server endpoint (signing secret lives only on the server).
     unlock: { url: "https://rig-log-unlock.dbcsec.workers.dev/verify" },
+    affiliate: {
+      enabled: true,
+      commissionPercent: 30,
+      signupUrl: "https://getriglog.gumroad.com/affiliates",
+      attributionDays: 30,
+      termsVersion: 1
+    },
     gumroad: {
       // Live check (Dec 2, 2026): this endpoint sends Access-Control-Allow-Origin: *
       // and can be called directly from the browser. If that ever changes, set
@@ -2092,6 +2144,750 @@ window.RIG_CHANGELOG = {"entries":[{"version":"1.2.31","date":"2026-12-20","bull
 });
 
 
+/* Rig Log — share with friends, partner links, and Gumroad affiliate attribution.
+   Storage stays in localStorage / sessionStorage and is never part of backups. */
+(function (root) {
+  "use strict";
+
+  const SHARE_KEY = "riglog-share-v1";
+  const PARTNER_KEY = "riglog-partner-v1";
+  const REF_KEY = "riglog-referred-by-v1";
+  const SESSION_KEY = "riglog-share-session";
+  const SESSION_GAP_MS = 30 * 60 * 1000;
+  const SHOW_DELAY_MS = 1500;
+  const COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
+  const ID_RE = /^[0-9]{1,20}$/;
+  const PRODUCT_PATHS = { yluamj: 1, jlbbsw: 1, upfqsv: 1 };
+  const AFFILIATE_HOSTS = { "gumroad.com": 1, "www.gumroad.com": 1, "getriglog.gumroad.com": 1 };
+  const PLAIN_URL = "https://www.getriglog.com/?ref=share";
+  const PLAIN_TITLE = "Rig Log";
+  const PLAIN_TEXT = "I've been using Rig Log to keep track of my RV's maintenance and fuel, even without signal. Thought you might like it:";
+  const AFF_TEXT = "I've been using Rig Log to keep track of my RV's maintenance and fuel, even without signal. Thought you might like it (this is my affiliate link, so I earn a commission if you buy a paid plan):";
+
+  let opts = { toast: function () {}, isBlocked: function () { return false; } };
+  let storageOk = true;
+  let pendingTimer = 0;
+  let pendingHash = "";
+  let dialogEl = null;
+  let lastFocus = null;
+  let automaticOpen = false;
+  let closedByShare = false;
+  let view = "share";
+  let hiddenAt = 0;
+
+  function cfg() {
+    return (root.RIG_CONFIG && root.RIG_CONFIG.affiliate) || {};
+  }
+  function playMode() {
+    return root.RIG_PLAY === true;
+  }
+  function partnersEnabled() {
+    if (playMode()) return false;
+    const a = cfg();
+    return a.enabled !== false && String(a.signupUrl || "").trim() !== "";
+  }
+  function commissionPercent() {
+    const n = Number(cfg().commissionPercent);
+    return isFinite(n) && n > 0 ? n : 30;
+  }
+  function attributionDays() {
+    const n = Number(cfg().attributionDays);
+    return isFinite(n) && n > 0 ? n : 30;
+  }
+  function termsVersion() {
+    const n = Number(cfg().termsVersion);
+    return isFinite(n) && n > 0 ? n : 1;
+  }
+  function signupUrl() {
+    return String(cfg().signupUrl || "").trim();
+  }
+  function toast(msg, ms) {
+    try { opts.toast(msg, ms); } catch (e) { /* ignore */ }
+  }
+  function validId(id) {
+    return ID_RE.test(String(id || ""));
+  }
+
+  function lsGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { storageOk = false; return null; }
+  }
+  function lsSet(key, val) {
+    try { localStorage.setItem(key, val); return true; } catch (e) { storageOk = false; return false; }
+  }
+  function lsDel(key) {
+    try { localStorage.removeItem(key); return true; } catch (e) { storageOk = false; return false; }
+  }
+  function ssGet(key) {
+    try { return sessionStorage.getItem(key); } catch (e) { return null; }
+  }
+  function ssSet(key, val) {
+    try { sessionStorage.setItem(key, val); return true; } catch (e) { return false; }
+  }
+  function readJson(raw) {
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+
+  function ownAffiliateId() {
+    const p = readPartner();
+    return p && validId(p.affiliateId) ? String(p.affiliateId) : "";
+  }
+
+  function readShareState() {
+    const raw = readJson(lsGet(SHARE_KEY));
+    const s = raw && typeof raw === "object" ? raw : {};
+    return {
+      firstSeen: typeof s.firstSeen === "number" ? s.firstSeen : 0,
+      sessions: typeof s.sessions === "number" ? s.sessions : 0,
+      lastShownAt: typeof s.lastShownAt === "number" ? s.lastShownAt : 0,
+      dismissals: typeof s.dismissals === "number" ? s.dismissals : 0,
+      disabled: !!s.disabled,
+    };
+  }
+  function writeShareState(s) {
+    return lsSet(SHARE_KEY, JSON.stringify(s));
+  }
+
+  function readPartner() {
+    const raw = readJson(lsGet(PARTNER_KEY));
+    if (!raw || typeof raw !== "object") return null;
+    const out = {
+      affiliateId: validId(raw.affiliateId) ? String(raw.affiliateId) : "",
+      termsVersion: typeof raw.termsVersion === "number" ? raw.termsVersion : 0,
+      acceptedAt: typeof raw.acceptedAt === "number" ? raw.acceptedAt : 0,
+    };
+    return out;
+  }
+  function writePartner(p) {
+    return lsSet(PARTNER_KEY, JSON.stringify({
+      affiliateId: p && validId(p.affiliateId) ? String(p.affiliateId) : "",
+      termsVersion: p && p.termsVersion ? p.termsVersion : 0,
+      acceptedAt: p && p.acceptedAt ? p.acceptedAt : 0,
+    }));
+  }
+  function hasPartnerLink() {
+    return !!ownAffiliateId();
+  }
+
+  function readReferral() {
+    const raw = readJson(lsGet(REF_KEY));
+    if (!raw || typeof raw !== "object" || !validId(raw.id) || typeof raw.at !== "number") {
+      if (raw) lsDel(REF_KEY);
+      return null;
+    }
+    if (Date.now() - raw.at > attributionDays() * 86400000) {
+      lsDel(REF_KEY);
+      return null;
+    }
+    const own = ownAffiliateId();
+    if (own && String(raw.id) === own) {
+      lsDel(REF_KEY);
+      return null;
+    }
+    return { id: String(raw.id), at: raw.at };
+  }
+
+  function captureReferral() {
+    let ref = "";
+    try { ref = new URLSearchParams(root.location.search).get("ref") || ""; } catch (e) { ref = ""; }
+    if (!validId(ref)) return;
+    const own = ownAffiliateId();
+    if (own && String(ref) === own) return;
+    lsSet(REF_KEY, JSON.stringify({ id: String(ref), at: Date.now() }));
+  }
+
+  function affiliateIdForCheckout() {
+    if (playMode()) return "";
+    const rec = readReferral();
+    return rec ? rec.id : "";
+  }
+
+  function readSession() {
+    const raw = readJson(ssGet(SESSION_KEY));
+    if (!raw || typeof raw !== "object") return null;
+    return {
+      startedAt: typeof raw.startedAt === "number" ? raw.startedAt : Date.now(),
+      shown: !!raw.shown,
+      hiddenAt: typeof raw.hiddenAt === "number" ? raw.hiddenAt : 0,
+    };
+  }
+  function writeSession(s) {
+    ssSet(SESSION_KEY, JSON.stringify(s));
+  }
+
+  function startSession(increment) {
+    const state = readShareState();
+    if (increment) {
+      state.sessions = (state.sessions || 0) + 1;
+      writeShareState(state);
+    }
+    writeSession({ startedAt: Date.now(), shown: false, hiddenAt: 0 });
+  }
+
+  function ensureSession(hadData) {
+    const existing = readSession();
+    let state = readShareState();
+    const first = !state.firstSeen;
+    if (first) {
+      state.firstSeen = Date.now();
+      state.sessions = hadData ? 2 : 1;
+      writeShareState(state);
+    }
+    if (existing) {
+      if (existing.hiddenAt && Date.now() - existing.hiddenAt >= SESSION_GAP_MS) {
+        startSession(!first);
+      } else {
+        existing.hiddenAt = 0;
+        writeSession(existing);
+      }
+      return;
+    }
+    if (first) writeSession({ startedAt: Date.now(), shown: false, hiddenAt: 0 });
+    else startSession(true);
+  }
+
+  function onVisibility() {
+    const sess = readSession() || { startedAt: Date.now(), shown: false, hiddenAt: 0 };
+    if (document.hidden) {
+      hiddenAt = Date.now();
+      sess.hiddenAt = hiddenAt;
+      writeSession(sess);
+      cancelPending();
+      return;
+    }
+    const away = sess.hiddenAt || hiddenAt;
+    if (away && Date.now() - away >= SESSION_GAP_MS) startSession(true);
+    else {
+      sess.hiddenAt = 0;
+      writeSession(sess);
+    }
+    hiddenAt = 0;
+  }
+
+  function otherOverlayOpen() {
+    try {
+      if (document.querySelector("dialog[open]")) return true;
+      if (document.querySelector('[role="dialog"]')) return true;
+      if (document.querySelector(".wn-overlay")) return true;
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+
+  function blockedNow() {
+    try { if (opts.isBlocked && opts.isBlocked()) return true; } catch (e) { /* ignore */ }
+    const hash = String(root.location.hash || "");
+    if (hash.indexOf("#/start/") === 0) return true;
+    if (document.hidden) return true;
+    if (otherOverlayOpen()) return true;
+    return false;
+  }
+
+  function frequencyEligible() {
+    if (!storageOk) return false;
+    try { localStorage.getItem(SHARE_KEY); } catch (e) { storageOk = false; return false; }
+    const state = readShareState();
+    if (state.disabled) return false;
+    if (state.dismissals >= 2) return false;
+    if ((state.sessions || 0) < 2) return false;
+    if (state.lastShownAt && Date.now() - state.lastShownAt < COOLDOWN_MS) return false;
+    const sess = readSession();
+    if (sess && sess.shown) return false;
+    return true;
+  }
+
+  function autoEligible() {
+    return frequencyEligible() && !blockedNow();
+  }
+
+  function cancelPending() {
+    if (pendingTimer) {
+      clearTimeout(pendingTimer);
+      pendingTimer = 0;
+    }
+    pendingHash = "";
+  }
+
+  function afterWin(kind) {
+    void kind;
+    cancelPending();
+    if (!frequencyEligible()) return;
+    pendingHash = String(root.location.hash || "");
+    pendingTimer = setTimeout(function () {
+      pendingTimer = 0;
+      if (String(root.location.hash || "") !== pendingHash) { pendingHash = ""; return; }
+      pendingHash = "";
+      if (!autoEligible()) return;
+      openShareDialog(true);
+    }, SHOW_DELAY_MS);
+  }
+
+  function parseAffiliateLink(raw) {
+    const text = String(raw || "").trim();
+    if (!text) return "";
+    let u;
+    try { u = new URL(text); } catch (e) { return ""; }
+    if (u.protocol !== "https:") return "";
+    if (u.username || u.password) return "";
+    if (u.port) return "";
+    const host = u.hostname.toLowerCase();
+    if (!AFFILIATE_HOSTS[host]) return "";
+    const path = u.pathname.replace(/\/+$/, "") || "/";
+    const aMatch = path.match(/^\/a\/([0-9]{1,20})$/);
+    if (aMatch) return aMatch[1];
+    const lMatch = path.match(/^\/l\/([A-Za-z0-9]+)$/);
+    if (lMatch && PRODUCT_PATHS[lMatch[1]]) {
+      const id = u.searchParams.get("affiliate_id") || "";
+      if (validId(id)) return id;
+    }
+    return "";
+  }
+
+  function affiliateShareUrl(id) {
+    return "https://www.getriglog.com/?ref=" + encodeURIComponent(id);
+  }
+
+  function sharePayload(kind) {
+    if (kind === "affiliate") {
+      const id = ownAffiliateId();
+      if (id) return { title: PLAIN_TITLE, text: AFF_TEXT, url: affiliateShareUrl(id) };
+    }
+    return { title: PLAIN_TITLE, text: PLAIN_TEXT, url: PLAIN_URL };
+  }
+
+  function markShared() {
+    const state = readShareState();
+    state.disabled = true;
+    writeShareState(state);
+  }
+
+  function recordDismissal() {
+    const state = readShareState();
+    state.dismissals = (state.dismissals || 0) + 1;
+    writeShareState(state);
+  }
+
+  function disableForever() {
+    const state = readShareState();
+    state.disabled = true;
+    writeShareState(state);
+  }
+
+  function restoreFocus() {
+    const el = lastFocus;
+    lastFocus = null;
+    if (el && typeof el.focus === "function") {
+      try { el.focus(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function closeDialog(optsClose) {
+    const o = optsClose || {};
+    if (!dialogEl) return;
+    const wasAuto = automaticOpen;
+    const el = dialogEl;
+    dialogEl = null;
+    automaticOpen = false;
+    view = "share";
+    try { if (el.open) el.close(); } catch (e) { /* ignore */ }
+    if (el.parentNode) el.parentNode.removeChild(el);
+    if (wasAuto && o.dismiss) recordDismissal();
+    restoreFocus();
+  }
+
+  function btn(label, className, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = className || "btn";
+    b.textContent = label;
+    b.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      onClick(ev);
+    });
+    return b;
+  }
+
+  function linkBtn(label, href) {
+    const a = document.createElement("a");
+    a.className = "btn";
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = label;
+    a.addEventListener("click", function (ev) { ev.stopPropagation(); });
+    return a;
+  }
+
+  function addText(parent, tag, text, className) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+
+  function showCopyFallback(payload) {
+    if (!dialogEl) return;
+    let box = dialogEl.querySelector(".share-copy-fallback");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "share-copy-fallback";
+      const help = document.createElement("p");
+      help.className = "help";
+      help.textContent = "Select and copy this link.";
+      const ta = document.createElement("textarea");
+      ta.readOnly = true;
+      ta.rows = 4;
+      ta.className = "share-copy-text";
+      box.appendChild(help);
+      box.appendChild(ta);
+      const body = dialogEl.querySelector(".share-body") || dialogEl;
+      body.appendChild(box);
+    }
+    const ta = box.querySelector("textarea");
+    ta.value = payload.text + " " + payload.url;
+    ta.focus();
+    ta.select();
+  }
+
+  function onShareSuccess(kind) {
+    closedByShare = true;
+    markShared();
+    closeDialog({ dismiss: false });
+    toast(kind === "copy" ? "Link copied." : "Thanks for spreading the word.");
+  }
+
+  async function copyFallback(payload) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(payload.text + " " + payload.url);
+        onShareSuccess("copy");
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    showCopyFallback(payload);
+  }
+
+  function startShare(kind) {
+    const payload = sharePayload(kind);
+    if (typeof navigator.share === "function") {
+      let p;
+      try {
+        p = navigator.share({ title: payload.title, text: payload.text, url: payload.url });
+      } catch (e) {
+        copyFallback(payload);
+        return;
+      }
+      Promise.resolve(p).then(function () {
+        onShareSuccess("native");
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") return;
+        copyFallback(payload);
+      });
+      return;
+    }
+    copyFallback(payload);
+  }
+
+  function renderShareView(sheet) {
+    const partner = partnersEnabled() && hasPartnerLink();
+    addText(sheet, "h2", "Think your friends should use this?").id = "rig-share-title";
+    const body = document.createElement("div");
+    body.className = "share-body wn-body";
+    if (partner) {
+      addText(body, "p", "Glad Rig Log is making life on the road a little easier. Share it with a fellow RV owner and earn " + commissionPercent() + "% when they buy a paid subscription through your link.");
+    } else if (partnersEnabled()) {
+      addText(body, "p", "Glad Rig Log is making life on the road a little easier. Pass it along to a fellow RV owner. Become a partner and you can earn " + commissionPercent() + "% when a friend buys a paid subscription.");
+    } else {
+      addText(body, "p", "Glad Rig Log is making life on the road a little easier. Pass it along to a fellow RV owner.");
+    }
+    sheet.appendChild(body);
+    const actions = document.createElement("div");
+    actions.className = "share-actions";
+    if (partner) {
+      actions.appendChild(btn("Share and earn", "btn block", function () { startShare("affiliate"); }));
+      actions.appendChild(btn("Share plain link", "btn secondary block", function () { startShare("plain"); }));
+    } else {
+      actions.appendChild(btn("Share Rig Log", "btn block", function () { startShare("plain"); }));
+      if (partnersEnabled()) {
+        actions.appendChild(btn("Become a partner", "btn secondary block", function () { setView("partner-1"); }));
+      }
+    }
+    actions.appendChild(btn("Maybe later", "btn ghost block", function () { closeDialog({ dismiss: true }); }));
+    actions.appendChild(btn("Don't ask again", "btn ghost block", function () { disableForever(); closeDialog({ dismiss: false }); }));
+    sheet.appendChild(actions);
+  }
+
+  function renderPartner1(sheet) {
+    addText(sheet, "h2", "Become a Rig Log partner").id = "rig-share-title";
+    const body = document.createElement("div");
+    body.className = "share-body wn-body";
+    addText(body, "p", "Earn " + commissionPercent() + "% on paid Rig Log subscriptions from friends who sign up through your link. That includes renewals for as long as they're subscribed and you're still a partner. Gumroad, not Rig Log, tracks your sales and pays you.");
+    addText(body, "p", "Your friends can still start with Rig Log for free. Free starts don't earn a commission. Payouts and sales reporting are in your Gumroad account.", "small muted");
+    sheet.appendChild(body);
+    const actions = document.createElement("div");
+    actions.className = "share-actions";
+    actions.appendChild(btn("Continue", "btn block", function () { setView("partner-2"); }));
+    actions.appendChild(btn("Share plain link", "btn secondary block", function () { startShare("plain"); }));
+    actions.appendChild(btn("Not now", "btn ghost block", function () { closeDialog({ dismiss: automaticOpen }); }));
+    sheet.appendChild(actions);
+  }
+
+  function renderPartner2(sheet) {
+    addText(sheet, "h2", "Partner terms").id = "rig-share-title";
+    const body = document.createElement("div");
+    body.className = "share-body wn-body";
+    const ul = document.createElement("ul");
+    ul.className = "share-terms";
+    [
+      "No self-referral. Don't use your own affiliate link to earn commission on your own purchases.",
+      "No spam. Share only with people who want to hear from you. Don't send unsolicited messages or make misleading claims.",
+      "Be upfront. Tell people when your link is an affiliate link.",
+      "Payouts through Gumroad. Gumroad tracks sales and pays commissions under its payout rules. Refunds can reverse commissions. Rig Log never collects your bank or payment details.",
+      "You must also follow Gumroad's terms. Rig Log or Gumroad may remove partners who break these rules.",
+    ].forEach(function (t) {
+      const li = document.createElement("li");
+      li.textContent = t;
+      ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    const lab = document.createElement("label");
+    lab.className = "share-agree";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.id = "rig-share-agree";
+    const span = document.createElement("span");
+    span.textContent = "I agree to the Rig Log partner terms.";
+    lab.appendChild(cb);
+    lab.appendChild(span);
+    body.appendChild(lab);
+    sheet.appendChild(body);
+    const actions = document.createElement("div");
+    actions.className = "share-actions";
+    const agree = btn("Agree and continue", "btn block", function () {
+      if (!cb.checked) return;
+      const prev = readPartner() || {};
+      writePartner({ affiliateId: prev.affiliateId || "", termsVersion: termsVersion(), acceptedAt: Date.now() });
+      setView("partner-3");
+    });
+    agree.disabled = true;
+    cb.addEventListener("change", function () { agree.disabled = !cb.checked; });
+    cb.addEventListener("click", function (ev) { ev.stopPropagation(); });
+    actions.appendChild(agree);
+    actions.appendChild(btn("Back", "btn secondary block", function () { setView("partner-1"); }));
+    sheet.appendChild(actions);
+  }
+
+  function renderPartner3(sheet) {
+    addText(sheet, "h2", "Get your affiliate link from Gumroad").id = "rig-share-title";
+    const body = document.createElement("div");
+    body.className = "share-body wn-body";
+    addText(body, "p", "1. Create a Gumroad account or sign in, and confirm your email. 2. Apply to become a Rig Log affiliate. 3. Once you're approved, Gumroad will email you your affiliate link. You can also find it in your Gumroad Affiliated Products dashboard. 4. Set up your bank account or PayPal payout in Gumroad.");
+    sheet.appendChild(body);
+    const actions = document.createElement("div");
+    actions.className = "share-actions";
+    actions.appendChild(linkBtn("Apply on Gumroad", signupUrl()));
+    actions.appendChild(btn("I have my link", "btn secondary block", function () { setView("partner-4"); }));
+    actions.appendChild(btn("Do this later", "btn ghost block", function () { closeDialog({ dismiss: automaticOpen }); }));
+    sheet.appendChild(actions);
+  }
+
+  function renderPartner4(sheet) {
+    addText(sheet, "h2", "Paste your Rig Log affiliate link").id = "rig-share-title";
+    const body = document.createElement("div");
+    body.className = "share-body wn-body";
+    const lab = document.createElement("label");
+    lab.className = "field";
+    const cap = document.createElement("span");
+    cap.textContent = "Your Gumroad affiliate link";
+    const input = document.createElement("input");
+    input.type = "url";
+    input.id = "rig-share-aff-input";
+    input.placeholder = "https://gumroad.com/a/1234567";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    lab.appendChild(cap);
+    lab.appendChild(input);
+    body.appendChild(lab);
+    addText(body, "p", "Copy it from Gumroad's approval email or your Affiliated Products dashboard. Don't enter bank details here.", "help");
+    const err = document.createElement("p");
+    err.className = "form-error";
+    err.id = "rig-share-aff-error";
+    err.hidden = true;
+    err.setAttribute("role", "alert");
+    body.appendChild(err);
+    sheet.appendChild(body);
+    const actions = document.createElement("div");
+    actions.className = "share-actions";
+    actions.appendChild(btn("Save my link", "btn block", function () {
+      const id = parseAffiliateLink(input.value);
+      if (!id) {
+        err.hidden = false;
+        err.textContent = "That doesn't look like a Gumroad affiliate link. Paste the link from your Gumroad approval email. It should look like https://gumroad.com/a/1234567.";
+        return;
+      }
+      const prev = readPartner() || {};
+      writePartner({
+        affiliateId: id,
+        termsVersion: prev.termsVersion || termsVersion(),
+        acceptedAt: prev.acceptedAt || Date.now(),
+      });
+      const rec = readJson(lsGet(REF_KEY));
+      if (rec && String(rec.id) === id) lsDel(REF_KEY);
+      toast("You're all set. Your share button now uses your affiliate link.");
+      setView("share");
+    }));
+    actions.appendChild(linkBtn("Go to Gumroad", signupUrl()));
+    actions.lastChild.className = "btn secondary";
+    actions.appendChild(btn("Share plain link instead", "btn ghost block", function () { startShare("plain"); }));
+    sheet.appendChild(actions);
+    setTimeout(function () { try { input.focus(); } catch (e) { /* ignore */ } }, 0);
+  }
+
+  function renderManage(sheet) {
+    addText(sheet, "h2", "Manage partner link").id = "rig-share-title";
+    const body = document.createElement("div");
+    body.className = "share-body wn-body";
+    addText(body, "p", "Your affiliate share link:");
+    const id = ownAffiliateId();
+    const link = document.createElement("p");
+    link.className = "share-saved-link";
+    link.textContent = id ? affiliateShareUrl(id) : "";
+    body.appendChild(link);
+    sheet.appendChild(body);
+    const actions = document.createElement("div");
+    actions.className = "share-actions";
+    actions.appendChild(btn("Update link", "btn block", function () { setView("partner-4"); }));
+    actions.appendChild(btn("Stop sharing my affiliate link", "btn secondary block", function () {
+      const prev = readPartner() || {};
+      writePartner({ affiliateId: "", termsVersion: prev.termsVersion || 0, acceptedAt: prev.acceptedAt || 0 });
+      toast("Affiliate link removed. Sharing now uses the plain Rig Log link.");
+      closeDialog({ dismiss: false });
+    }));
+    actions.appendChild(btn("Not now", "btn ghost block", function () { closeDialog({ dismiss: false }); }));
+    sheet.appendChild(actions);
+  }
+
+  function fillSheet(sheet) {
+    sheet.textContent = "";
+    const grip = document.createElement("div");
+    grip.className = "wn-grip";
+    grip.setAttribute("aria-hidden", "true");
+    sheet.appendChild(grip);
+    switch (view) {
+      case "partner-1": renderPartner1(sheet); break;
+      case "partner-2": renderPartner2(sheet); break;
+      case "partner-3": renderPartner3(sheet); break;
+      case "partner-4": renderPartner4(sheet); break;
+      case "manage": renderManage(sheet); break;
+      case "share":
+      default:
+        renderShareView(sheet);
+        break;
+    }
+  }
+
+  function setView(next) {
+    view = next;
+    if (!dialogEl) return;
+    const sheet = dialogEl.querySelector(".share-sheet");
+    if (sheet) fillSheet(sheet);
+    const focusable = dialogEl.querySelector("button, a, input, textarea");
+    if (focusable) try { focusable.focus(); } catch (e) { /* ignore */ }
+  }
+
+  function openDialog(startView, automatic) {
+    cancelPending();
+    if (dialogEl) closeDialog({ dismiss: false });
+    lastFocus = document.activeElement;
+    automaticOpen = !!automatic;
+    closedByShare = false;
+    view = startView || "share";
+    const dlg = document.createElement("dialog");
+    dlg.id = "rig-share-dialog";
+    dlg.className = "share-dialog";
+    dlg.setAttribute("aria-labelledby", "rig-share-title");
+    const sheet = document.createElement("div");
+    sheet.className = "share-sheet wn-sheet";
+    dlg.appendChild(sheet);
+    fillSheet(sheet);
+    dlg.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (ev.target === dlg) closeDialog({ dismiss: automaticOpen });
+    });
+    dlg.addEventListener("cancel", function (ev) {
+      ev.preventDefault();
+      closeDialog({ dismiss: automaticOpen });
+    });
+    dlg.addEventListener("close", function () {
+      if (dialogEl === dlg) closeDialog({ dismiss: automaticOpen && !closedByShare });
+    });
+    document.body.appendChild(dlg);
+    dialogEl = dlg;
+    if (automatic) {
+      const state = readShareState();
+      state.lastShownAt = Date.now();
+      writeShareState(state);
+      const sess = readSession() || { startedAt: Date.now(), shown: false, hiddenAt: 0 };
+      sess.shown = true;
+      writeSession(sess);
+    }
+    try {
+      if (typeof dlg.showModal === "function") dlg.showModal();
+      else dlg.setAttribute("open", "");
+    } catch (e) {
+      dlg.setAttribute("open", "");
+    }
+    const focusable = dlg.querySelector("button, a, input");
+    if (focusable) try { focusable.focus(); } catch (e) { /* ignore */ }
+  }
+
+  function openShareDialog(automatic) {
+    openDialog("share", automatic);
+  }
+
+  function openManualShare() {
+    openShareDialog(false);
+  }
+
+  function openPartner() {
+    if (!partnersEnabled()) {
+      openManualShare();
+      return;
+    }
+    if (hasPartnerLink()) {
+      openDialog("manage", false);
+      return;
+    }
+    const p = readPartner();
+    if (p && p.acceptedAt && p.termsVersion === termsVersion()) openDialog("partner-3", false);
+    else openDialog("partner-1", false);
+  }
+
+  function init(o) {
+    opts = o || opts;
+    try { localStorage.getItem(SHARE_KEY); } catch (e) { storageOk = false; }
+    captureReferral();
+    readReferral();
+    ensureSession(!!(o && o.hadData));
+    document.addEventListener("visibilitychange", onVisibility);
+  }
+
+  captureReferral();
+
+  root.RigShare = {
+    init: init,
+    afterWin: afterWin,
+    openManualShare: openManualShare,
+    openPartner: openPartner,
+    affiliateIdForCheckout: affiliateIdForCheckout,
+    partnersEnabled: partnersEnabled,
+    hasPartnerLink: hasPartnerLink,
+    parseAffiliateLink: parseAffiliateLink,
+  };
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+
 /* Redeem Gumroad keys or offline signed codes; checkout hook. */
 (function (root) {
   const enc = new TextEncoder();
@@ -2144,10 +2940,28 @@ window.RIG_CHANGELOG = {"entries":[{"version":"1.2.31","date":"2026-12-20","bull
     const fallback = checkoutUrl(tier, "monthly") ? "monthly" : "yearly";
     const url = checkoutUrl(tier, plan || fallback);
     if (!url) return { ok: false, status: "unconfigured" };
-    if (typeof window !== "undefined") {
-      window.open(url, "_blank", "noopener,noreferrer");
+    let openUrl = url;
+    const play = typeof window !== "undefined" && window.RIG_PLAY === true;
+    const affId = !play && typeof window !== "undefined" && window.RigShare && typeof window.RigShare.affiliateIdForCheckout === "function"
+      ? String(window.RigShare.affiliateIdForCheckout() || "")
+      : "";
+    if (affId && /^[0-9]{1,20}$/.test(affId)) {
+      try {
+        const parsed = new URL(url);
+        const host = parsed.hostname.toLowerCase();
+        const path = parsed.pathname.replace(/\/+$/, "");
+        const knownHost = host === "getriglog.gumroad.com" || host === "gumroad.com" || host === "www.gumroad.com";
+        const knownPath = path === "/l/yluamj" || path === "/l/jlbbsw" || path === "/l/upfqsv";
+        if (knownHost && knownPath) {
+          parsed.searchParams.set("affiliate_id", affId);
+          openUrl = parsed.toString();
+        }
+      } catch (e) { openUrl = url; }
     }
-    return { ok: true, status: "opened-checkout", url };
+    if (typeof window !== "undefined") {
+      window.open(openUrl, "_blank", "noopener,noreferrer");
+    }
+    return { ok: true, status: "opened-checkout", url: openUrl };
   }
 
   function purchaseBlocked(purchase) {
@@ -3354,7 +4168,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const n = maxDevices();
     if (!allowed()) return `<div class="card"><h2>${esc(label)} <span class="chip">Pro &amp; Fleet</span></h2>
       <p class="small muted">${esc(syncName("pro"))} keeps one log on two phones. Fleet includes ${esc(syncName("fleet"))} for up to four phones. Encrypted on your phones, so the server only ever sees scrambled data. Works offline.</p>
-      <div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div></div>`;
+      ${(typeof window !== "undefined" && window.RIG_PLAY === true) ? "" : '<div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div>'}</div>`;
     let h = `<div class="card"><h2>${esc(label)}</h2>`;
     if (!status.paired) {
       h += `<p class="small muted">Share one log between ${n === 2 ? "two phones" : "up to " + n + " phones"}. Your data is encrypted on this phone before it leaves. The key never goes to the server.</p>`;
@@ -3733,7 +4547,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (!info.on) {
       if (!allowed()) {
         h += `<p class="small muted">Solo, Pro and Fleet keep an encrypted copy of your log in the cloud, updated automatically, so a lost or broken phone doesn't cost you your records.</p>
-          <div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div>`;
+          ${(typeof window !== "undefined" && window.RIG_PLAY === true) ? "" : '<div class="btn-row"><button class="btn small" data-nav="#/upgrade">See plans</button></div>'}`;
       } else {
         h += `<p class="small muted">Keep an encrypted copy of your log in the cloud, updated automatically. Only you can unlock it, with your recovery code.</p>
           <div class="btn-row"><button class="btn small" data-backup="on">Turn on backup</button></div>`;
@@ -5901,7 +6715,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   const QR = window.RigQR;
 
   const CATS = ["RV", "Car", "Truck", "Trailer", "Generator", "Heavy Equipment", "Other"];
-  const APP_VERSION = "1.2.31"; // keep in step with CACHE in sw.js (rig-log-v40)
+  const APP_VERSION = "1.2.33"; // keep in step with CACHE in sw.js (rig-log-v42)
   const STATE_KEY = "riglog-state";
   const DB_NAME = "rig-log";
   const DB_STORE = "kv";
@@ -6362,6 +7176,9 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     return t === "pro" ? "Fleet" : t === "solo" ? "Pro or Fleet" : "Solo or Pro";
   }
   function fleetOn() { return !!limits().team; }
+  // Google Play build (TWA started with ?src=play): free-only, no purchase, upgrade or pricing UI.
+  // Set by js/play-mode.js. Always false on the website.
+  function playMode() { return window.RIG_PLAY === true; }
   function tierRank(t) {
     const x = String(t || "free").toLowerCase();
     if (x === "fleet") return 3;
@@ -6372,6 +7189,13 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   // Home / More / Settings upsells: Free and Solo see Upgrade, Pro sees Fleet upsell, Fleet sees none.
   function upgradeCta(kind) {
     const t = currentTier();
+    if (playMode()) {
+      // Play build: no upgrade buttons. Settings and More keep a plain "License" entry so an
+      // existing license holder can still enter a key (the key screen shows no purchase options).
+      if (kind === "settings") return `<button class="btn small secondary" data-nav="#/upgrade" data-play-keep="1">License key</button>`;
+      if (kind === "more" && t !== "fleet") return ["#/upgrade", "License", "Enter a license key", "keep"];
+      return "";
+    }
     if (t === "fleet") return "";
     if (kind === "home") {
       const label = t === "pro" ? "Upgrade to Fleet" : "Upgrade";
@@ -6989,7 +7813,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
 
   function headerTitle(kind, rt) {
     if (kind === "equipment-detail") return eqName(rt.param) || "Equipment";
-    if (kind === "upgrade" && currentTier() === "fleet") return "License";
+    if (kind === "upgrade" && (currentTier() === "fleet" || playMode())) return "License";
     return TITLES[kind] || "Rig Log";
   }
 
@@ -7181,7 +8005,9 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const hide = where === "home" ? `<button class="btn small ghost" data-action="ob-skip-asset" aria-label="Hide this suggestion">Not now</button>` : "";
     const picks = NUDGE_PICKS.map((p) => `<button type="button" class="nudge-pick" data-action="ob-add-asset" data-category="${esc(p.category)}" data-name="${esc(p.name)}" aria-label="Add ${esc(p.name)}">
         <span class="nudge-name">${esc(p.name)}</span><span class="nudge-sub">${esc(p.sub)}</span></button>`).join("");
-    const capNote = atCap
+    const capNote = atCap && playMode()
+      ? `<p class="help nudge-note">${esc(lim.label)} covers ${plural(lim.assets, "asset")}.</p>`
+      : atCap
       ? `<p class="help nudge-note">${esc(lim.label)} covers ${plural(lim.assets, "asset")}. ${esc(morePlansLabel())} adds more${tw.trial ? ", with a " + esc(tw.trial) + " free trial" : ""}${tw.refund ? " and a " + esc(tw.refund) + " money-back guarantee" : ""}.</p>`
       : "";
     return `<div class="card nudge-card" data-nudge="${esc(where)}">
@@ -7418,7 +8244,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   }
   function trialBanner() {
     const t = trialNotice();
-    if (!t) return "";
+    if (!t || playMode()) return "";
     const refund = refundPhrase(CONFIG.refundDays);
     const plan = License.limits(t.tier).label;
     // Cancelling a Gumroad membership ends the plan in Rig Log right away (the next license check sees the cancellation).
@@ -7467,9 +8293,9 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (info.status === "grace") {
       licBanner = `<div class="banner">You are offline. Your ${esc(lim.label)} plan stays active during a short grace period. We will re-check the license when you are back online.</div>`;
     } else if (info.status === "expired") {
-      licBanner = `<div class="banner danger">License could not be re-checked in time. Limits are back to Free until you go online or activate a key again. <button class="btn small ghost" data-nav="#/upgrade">Upgrade</button></div>`;
+      licBanner = `<div class="banner danger">License could not be re-checked in time. Limits are back to Free until you go online or activate a key again. ${playMode() ? "" : `<button class="btn small ghost" data-nav="#/upgrade">Upgrade</button>`}</div>`;
     } else if (info.status === "revoked") {
-      licBanner = `<div class="banner danger">This license is no longer active. <button class="btn small ghost" data-nav="#/upgrade">See plans</button></div>`;
+      licBanner = `<div class="banner danger">This license is no longer active.${playMode() ? "" : ` <button class="btn small ghost" data-nav="#/upgrade">See plans</button>`}</div>`;
     }
 
     const statGrid = `<div class="stat-grid">
@@ -7620,7 +8446,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         ${equipmentQrLabel(e)}
         <button class="btn small secondary" data-action="download-qr" data-id="${e.id}">Download PNG</button></div></div>`;
     } else {
-      html += `<div class="card locked"><h2>QR code</h2><p class="locked-note">QR codes are a Fleet feature. <button class="btn small" data-nav="#/upgrade">Upgrade to Fleet</button></p></div>`;
+      html += `<div class="card locked"><h2>QR code</h2><p class="locked-note">QR codes are a Fleet feature.${playMode() ? "" : ` <button class="btn small" data-nav="#/upgrade">Upgrade to Fleet</button>`}</p></div>`;
     }
     html += `<div class="card"><h2>Reminders</h2>`;
     if (!rems.length) html += '<p class="muted small">None active.</p>';
@@ -8180,7 +9006,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (!fleetOn()) {
       return `<div class="card locked"><h2>Reports</h2>
         <p class="locked-note">PDF and Excel reports are a Fleet feature. You can still export a JSON backup and a services CSV from Settings on any plan.</p>
-        <button class="btn" data-nav="#/upgrade">Upgrade to Fleet</button></div>`;
+        ${playMode() ? "" : `<button class="btn" data-nav="#/upgrade">Upgrade to Fleet</button>`}</div>`;
     }
     const opts = '<option value="">All equipment</option>' + state.equipment.map((e) => `<option value="${e.id}">${esc(e.name)}</option>`).join("");
     const defaultId = "";
@@ -8208,7 +9034,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         : "To keep one log on two phones, " + syncName("pro") + " needs a Pro plan. Fleet includes " + syncName("fleet") + " for up to four phones.";
       return `<div class="card locked"><h2>Team</h2>
         <p class="locked-note">Assigning work to up to 4 named people is a Fleet feature. Names stay on each device. ${syncNote}</p>
-        <button class="btn" data-nav="#/upgrade">Upgrade to Fleet</button></div>`;
+        ${playMode() ? "" : `<button class="btn" data-nav="#/upgrade">Upgrade to Fleet</button>`}</div>`;
     }
     const team = state.settings.team || [];
     let html = `<p class="lede">Up to 4 names you can assign to tasks and services. Names stay on each device.</p>
@@ -8236,6 +9062,14 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     }
     function planCard(key) {
       const t = c.tiers[key];
+      if (playMode()) {
+        // Play build: feature list only, no prices, trials or checkout buttons.
+        const pf = (t.features || []).map((f) => `<li>${esc(/sync/i.test(f) ? syncFeature(key) : f)}</li>`).join("");
+        return `<div class="plan ${current === key ? "current" : ""}">
+        <h3>${esc(t.label)} ${current === key ? '<span class="badge ok">Current</span>' : ""}</h3>
+        <ul>${pf}</ul>
+      </div>`;
+      }
       const isCur = current === key;
       const featured = key === "pro";
       const budget = key === "solo";
@@ -8308,24 +9142,26 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         ${buys}
       </div>`;
     }
-    let status = `<p class="lede">You are on <strong>${esc(limits().label)}</strong>. Paste a Gumroad license key or an offline unlock code below.</p>`;
+    let status = playMode()
+      ? `<p class="lede">You are on <strong>${esc(limits().label)}</strong>. If you already have a license key or unlock code, enter it below.</p>`
+      : `<p class="lede">You are on <strong>${esc(limits().label)}</strong>. Paste a Gumroad license key or an offline unlock code below.</p>`;
     if (info.status === "grace") status += `<div class="banner">Offline grace period is in effect. We will re-check your Gumroad license when you are online.</div>`;
-    if (info.status === "expired" || info.status === "revoked") status += `<div class="banner danger">Your paid license is not active right now. Enter the key again after you are online, or buy a plan.</div>`;
+    if (info.status === "expired" || info.status === "revoked") status += `<div class="banner danger">Your paid license is not active right now. Enter the key again after you are online${playMode() ? "" : ", or buy a plan"}.</div>`;
     const lic = state.settings.license || {};
     if (lic.source === "gumroad" && lic.key) status += `<p class="small muted">Gumroad key ending in ${esc(String(lic.key).slice(-4))} · last checked ${lic.lastOnlineCheck ? prettyDate(todayStr(new Date(lic.lastOnlineCheck))) : "—"}</p>`;
     if (lic.source === "offline") status += `<p class="small muted">Unlocked with an offline code (${esc(lic.tier)}).</p>`;
     return status + `<div class="plan-grid">${planCard("free")}${planCard("solo")}${planCard("pro")}${planCard("fleet")}</div>
-      <p class="plan-foot">Free stays free forever, so try logging there as long as you like.</p>
+      ${playMode() ? "" : `<p class="plan-foot">Free stays free forever, so try logging there as long as you like.</p>`}
       <div class="card" style="margin-top:12px">
         <h2>Activate a key</h2>
         <form data-form="redeem">
-          <label class="field">Gumroad license key or offline unlock code
+          <label class="field">${playMode() ? "License key or unlock code" : "Gumroad license key or offline unlock code"}
             <input name="code" required autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX or RIG-PRO-…">
           </label>
           <p class="form-error" id="redeem-error" role="alert" hidden></p>
           <button class="btn block" type="submit">Activate</button>
         </form>
-        <p class="help" style="margin-top:8px">Gumroad keys and unlock codes are checked online (Gumroad uses are not incremented). You can clear a license in Settings.</p>
+        <p class="help" style="margin-top:8px">${playMode() ? "Keys and unlock codes are checked online." : "Gumroad keys and unlock codes are checked online (Gumroad uses are not incremented)."} You can clear a license in Settings.</p>
       </div>`;
   }
 
@@ -8384,7 +9220,25 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         <span class="app-version muted small" aria-label="Rig Log version ${esc(APP_VERSION)}">V ${esc(APP_VERSION)}</span>
       </div>
     </div>
-    <div class="card saashub-card"><a href='https://www.saashub.com/rig-log?utm_source=badge&utm_campaign=badge&utm_content=rig-log&badge_variant=color&badge_kind=approved' target='_blank' rel='noopener noreferrer'><img src="https://cdn-b.saashub.com/img/badges/approved-color.png?v=1" alt="Rig Log badge" style="max-width: 150px;"/></a></div>`;
+    ${shareSettingsCard()}
+    ${playMode() ? "" : `<div class="card saashub-card"><a href='https://www.saashub.com/rig-log?utm_source=badge&utm_campaign=badge&utm_content=rig-log&badge_variant=color&badge_kind=approved' target='_blank' rel='noopener noreferrer'><img src="https://cdn-b.saashub.com/img/badges/approved-color.png?v=1" alt="Rig Log badge" style="max-width: 150px;"/></a></div>`}`;
+  }
+
+  function shareSettingsCard() {
+    const Share = window.RigShare;
+    if (!Share) return "";
+    const partnerBtn = Share.partnersEnabled()
+      ? (Share.hasPartnerLink()
+        ? `<button class="btn small secondary" data-action="share-manage-partner">Manage partner link</button>`
+        : `<button class="btn small secondary" data-action="share-become-partner">Become a partner</button>`)
+      : "";
+    return `<div class="card">
+      <h2>Share Rig Log</h2>
+      <div class="btn-row">
+        <button class="btn small" data-action="share-riglog">Share Rig Log</button>
+        ${partnerBtn}
+      </div>
+    </div>`;
   }
 
   /* ---------------- version and updates ---------------- */
@@ -8503,10 +9357,23 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
   }
 
   function saveChecklist() {
-    try { localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistStore)); } catch (e) { /* ignore */ }
-    if (idb) {
-      idbSet(CHECKLIST_KEY, checklistStore).catch(() => {});
+    let lsOk = false;
+    try {
+      localStorage.setItem(CHECKLIST_KEY, JSON.stringify(checklistStore));
+      lsOk = true;
+    } catch (e) { /* ignore */ }
+    if (lsOk) {
+      if (idb) idbSet(CHECKLIST_KEY, checklistStore).catch(() => {});
+      return Promise.resolve(true);
     }
+    if (!idb) return Promise.resolve(false);
+    return idbSet(CHECKLIST_KEY, checklistStore).then(() => true).catch(() => false);
+  }
+
+  function checklistSectionComplete(rigKey, section) {
+    const map = checklistCheckedMap(rigKey);
+    const items = checklistData().items.filter((it) => it.section === section);
+    return items.length > 0 && items.every((it) => !!map[it.id]);
   }
 
   function activeChecklistRigId() {
@@ -8756,12 +9623,14 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     const rigKey = activeChecklistRigId();
     const checkedMap = checklistCheckedMap(rigKey);
     const wasDone = !!checkedMap[itemId];
+    const item = checklistItemById(itemId);
+    const sectionWasIncomplete = !!(item && item.section && !checklistSectionComplete(rigKey, item.section));
     if (wasDone) {
       delete checkedMap[itemId];
     } else {
       checkedMap[itemId] = { at: Date.now(), date: todayStr() };
     }
-    saveChecklist();
+    const saved = saveChecklist();
 
     // Update row and section counter in-place for zero scroll jump
     const row = document.querySelector(`[data-chk-row="${CSS.escape(itemId)}"]`);
@@ -8789,6 +9658,11 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       }
     }
     updateChecklistSummaryDom(rigKey);
+    if (!wasDone && sectionWasIncomplete && item && checklistSectionComplete(rigKey, item.section)) {
+      Promise.resolve(saved).then((ok) => {
+        if (ok && window.RigShare) window.RigShare.afterWin("checklist");
+      });
+    }
   }
 
   function closePackUpgradeModal() {
@@ -8819,7 +9693,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
       </div>
       <div class="btn-row" style="margin-top:0">
         <button type="button" class="btn secondary" data-action="chk-close-upgrade">Not now</button>
-        <button type="button" class="btn" data-action="chk-go-upgrade">See Solo &amp; Pro</button>
+        ${playMode() ? "" : `<button type="button" class="btn" data-action="chk-go-upgrade">See Solo &amp; Pro</button>`}
       </div>
     </div>`;
     ov.addEventListener("click", (e) => {
@@ -8842,11 +9716,11 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     ];
     const moreUpgrade = upgradeCta("more");
     if (moreUpgrade) items.push(moreUpgrade);
-    else items.push(["#/upgrade", "License", "Fleet plan"]);
+    else if (!playMode() || currentTier() === "fleet") items.push(["#/upgrade", "License", "Fleet plan", "keep"]);
     items.push(["#/settings", "Settings", "Backup, theme, notifications"]);
     let html = installCard("more") + '<div class="card menu">';
     items.forEach((it, i) => {
-      html += `<a class="menu-item" href="${it[0]}" style="${i === 0 ? "border-top:0" : ""}"><span class="ico">${ICON.more}</span><span class="grow"><span class="name">${esc(it[1])}</span><div class="meta">${esc(it[2])}</div></span></a>`;
+      html += `<a class="menu-item" href="${it[0]}"${it[3] === "keep" ? ` data-play-keep="1"` : ""} style="${i === 0 ? "border-top:0" : ""}"><span class="ico">${ICON.more}</span><span class="grow"><span class="name">${esc(it[1])}</span><div class="meta">${esc(it[2])}</div></span></a>`;
     });
     html += "</div>";
     return html + `<p class="app-version more-version muted small" aria-label="Rig Log version ${esc(APP_VERSION)}">V ${esc(APP_VERSION)}</p>`;
@@ -9065,6 +9939,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (!(await commit(snap))) { await deleteFiles(written); return; }
     toast("Service logged.");
     go("#/services/" + s.id);
+    if (window.RigShare) window.RigShare.afterWin("service");
   }
 
   async function addReminderFromForm(form) {
@@ -9282,6 +10157,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     if (!(await commit(snap))) return;
     toast(isNew ? "Fill-up saved." : "Fill-up updated.");
     go("#/fuel");
+    if (isNew && window.RigShare) window.RigShare.afterWin("fuel");
   }
 
   async function redeemFromForm(form) {
@@ -10070,6 +10946,9 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         break;
       }
       case "share-partner": await shareWithPartner(); break;
+      case "share-riglog": if (window.RigShare) window.RigShare.openManualShare(); break;
+      case "share-become-partner":
+      case "share-manage-partner": if (window.RigShare) window.RigShare.openPartner(); break;
       case "import-partner": {
         const inp = document.getElementById("import-partner-file");
         if (inp) inp.click();
@@ -10142,6 +11021,7 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
         go("#/");
         break;
       case "buy": {
+        if (playMode()) break; // no checkout in the Play build
         const tier = btn.getAttribute("data-tier");
         const plan = btn.getAttribute("data-plan");
         if (window.RigStats) window.RigStats.track("buy_" + tier);
@@ -10459,8 +11339,10 @@ ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Co
     }
     idb = await openDB();
     await load();
+    const hadShareData = state.equipment.length + state.services.length + state.reminders.length + state.tasks.length + state.fuel.length > 0;
     await loadChecklistAsync();
     applyTheme();
+    if (window.RigShare) window.RigShare.init({ toast, isBlocked: formIsDirty, hadData: hadShareData });
     if (window.RigStats) window.RigStats.countLaunch(isStandalone());
     try {
       if (window.RigSyncUI) await window.RigSyncUI.init({ getState: () => state, save, render, toast, tier: currentTier, QR, confirm: (m) => window.confirm(m),
