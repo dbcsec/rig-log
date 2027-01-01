@@ -551,6 +551,54 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- Cloudflare Web Analytics: cookieless page-view counts -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "2b258cea17c840bd852370a62fc8f656"}'></script>
   <script>
+  /* Capture a numeric partner referral and carry it onto /app/ links. Same rules as app/js/share.js. */
+  (function () {
+    var REF_KEY = "riglog-referred-by-v1";
+    var PARTNER_KEY = "riglog-partner-v1";
+    var DAYS = 30;
+    function validId(id) { return /^[0-9]{1,20}$/.test(String(id || "")); }
+    function ownId() {
+      try {
+        var p = JSON.parse(localStorage.getItem(PARTNER_KEY) || "null");
+        return p && validId(p.affiliateId) ? String(p.affiliateId) : "";
+      } catch (e) { return ""; }
+    }
+    function readStored() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(REF_KEY) || "null");
+        if (!raw || !validId(raw.id) || typeof raw.at !== "number") {
+          if (raw) localStorage.removeItem(REF_KEY);
+          return "";
+        }
+        if (Date.now() - raw.at > DAYS * 86400000) { localStorage.removeItem(REF_KEY); return ""; }
+        var own = ownId();
+        if (own && String(raw.id) === own) { localStorage.removeItem(REF_KEY); return ""; }
+        return String(raw.id);
+      } catch (e) { return ""; }
+    }
+    try {
+      var ref = new URLSearchParams(location.search).get("ref") || "";
+      if (validId(ref) && !(ownId() && ref === ownId())) {
+        localStorage.setItem(REF_KEY, JSON.stringify({ id: String(ref), at: Date.now() }));
+      }
+    } catch (e) { /* storage blocked */ }
+    readStored();
+    document.addEventListener("click", function (e) {
+      try {
+        var a = e.target.closest && e.target.closest("a[href]");
+        if (!a) return;
+        var u = new URL(a.getAttribute("href"), location.href);
+        if (u.origin !== location.origin) return;
+        if (u.pathname !== "/app/" && u.pathname !== "/app") return;
+        var id = readStored();
+        if (!id || u.searchParams.get("ref")) return;
+        u.searchParams.set("ref", id);
+        a.setAttribute("href", u.pathname + u.search + u.hash);
+      } catch (err) { /* never block navigation */ }
+    }, true);
+  })();
+  </script>
+  <script>
   /* Homepage "Try it right here" snapshot: runs entirely in the browser, stores nothing. */
   (function () {
     var MARK = "Tracked with Rig Log \u2014 free offline RV maintenance log at https://getriglog.com";

@@ -929,6 +929,51 @@ a.hbar.x-row:focus-visible { outline: 2px solid var(--green-800); outline-offset
 .wn-date { font-weight: 500; color: var(--muted); font-size: 0.8rem; margin-left: 6px; }
 .wn-entry ul { padding-left: 20px; display: grid; gap: 6px; font-size: 0.93rem; line-height: 1.4; }
 
+.share-dialog {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
+.share-dialog::backdrop { background: rgba(10, 20, 14, 0.5); }
+.share-dialog[open] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.share-sheet { width: 100%; }
+.share-actions { display: flex; flex-direction: column; gap: 8px; }
+.share-actions .btn { width: 100%; min-height: 44px; }
+.share-terms { padding-left: 20px; display: grid; gap: 8px; font-size: 0.93rem; line-height: 1.4; margin: 0 0 12px; }
+.share-agree { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-size: 0.93rem; }
+.share-agree input { width: 22px; height: 22px; margin-top: 2px; flex-shrink: 0; }
+.share-copy-fallback { margin-top: 12px; }
+.share-copy-text {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.share-saved-link { overflow-wrap: anywhere; font-weight: 650; }
+.share-dialog .field { margin-bottom: 8px; }
+.share-dialog .form-error { color: var(--danger); font-size: 0.88rem; margin-top: 8px; }
+@media (min-width: 720px) {
+  .share-dialog[open] { align-items: center; padding: 24px; }
+  .share-sheet {
+    max-width: 480px;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .share-sheet .wn-grip { display: none; }
+}
+
 
 /* ---------------- Offline 162-Point RV Inspection Checklist ---------------- */
 .chk-summary {

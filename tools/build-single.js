@@ -24,6 +24,7 @@ const scripts = [
   "js/migrate.js",
   "js/updates.js",
   "js/license.js",
+  "js/share.js",
   "js/commerce.js",
   "js/export.js",
   "js/qr.js",

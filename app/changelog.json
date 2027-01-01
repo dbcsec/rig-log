@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "version": "1.2.33",
+      "date": "2027-01-01",
+      "bullets": [
+        "After you log a service, finish a checklist section, or save a fill-up, Rig Log can ask if you want to share it with a fellow RV owner.",
+        "You can share a plain link, or become a partner and earn 30% when a friend buys a paid subscription through your Gumroad affiliate link."
+      ]
+    },
+    {
       "version": "1.2.31",
       "date": "2026-12-20",
       "bullets": [
